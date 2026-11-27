@@ -1,5 +1,5 @@
 """
-Yoga Kailasa — Custom middleware.
+Yoga Kailaasa — Custom middleware.
 """
 import logging
 import secrets

@@ -42,11 +42,11 @@ def send_verification_email(user, request):
         user.username, user.email, verification_url
     )
 
-    subject = "Verify Your Email - Yoga Kailasa"
+    subject = "Verify Your Email - Yoga Kailaasa"
     message = f"""
 Hello {user.username},
 
-Thank you for registering with Yoga Kailasa! Please verify your email address by clicking the link below:
+Thank you for registering with Yoga Kailaasa! Please verify your email address by clicking the link below:
 
 {verification_url}
 
@@ -55,20 +55,20 @@ This link will expire in 3 days.
 If you did not create an account, please ignore this email.
 
 Namaste,
-The Yoga Kailasa Team
+The Yoga Kailaasa Team
 """
     html_message = f"""
 <html>
 <body style="font-family: 'Manrope', sans-serif; background-color: #fff8f3; padding: 40px;">
     <div style="max-width: 500px; margin: 0 auto; background: white; border-radius: 12px; padding: 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.08);">
-        <h1 style="font-family: 'Noto Serif', serif; color: #855300; margin-bottom: 16px;">Welcome to Yoga Kailasa</h1>
+        <h1 style="font-family: 'Noto Serif', serif; color: #855300; margin-bottom: 16px;">Welcome to Yoga Kailaasa</h1>
         <p style="color: #534434; line-height: 1.6;">Hello <strong>{user.username}</strong>,</p>
         <p style="color: #534434; line-height: 1.6;">Thank you for joining our community! Please verify your email address to complete your registration.</p>
         <div style="text-align: center; margin: 32px 0;">
             <a href="{verification_url}" style="background: linear-gradient(135deg, #855300, #f59e0b); color: white; padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-block;">Verify Email</a>
         </div>
         <p style="color: #534434; font-size: 14px;">This link expires in 3 days. If you didn't create an account, you can safely ignore this email.</p>
-        <p style="color: #855300; font-family: 'Noto Serif', serif; margin-top: 24px;">Namaste,<br>The Yoga Kailasa Team</p>
+        <p style="color: #855300; font-family: 'Noto Serif', serif; margin-top: 24px;">Namaste,<br>The Yoga Kailaasa Team</p>
     </div>
 </body>
 </html>
@@ -166,7 +166,7 @@ def verify_email_view(request, uidb64, token):
         user.is_active = True
         user.save(update_fields=['is_active'])
         login(request, user)
-        messages.success(request, "Email verified successfully! Welcome to Yoga Kailasa.")
+        messages.success(request, "Email verified successfully! Welcome to Yoga Kailaasa.")
         return redirect('home')
     else:
         messages.error(request, "Invalid or expired verification link. Please request a new one.")

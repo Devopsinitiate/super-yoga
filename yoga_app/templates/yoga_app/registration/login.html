@@ -2,7 +2,7 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block title %}Login - Yoga Kailasa{% endblock %}
+{% block title %}Login - Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
@@ -61,18 +61,6 @@
         border-top: 1px solid rgba(216, 195, 173, 0.3);
     }
     
-    /* Hide base.html elements */
-    .login-page > header,
-    .login-page > #mobile-menu,
-    .login-page > #mobile-menu-overlay,
-    .login-page > #backToTopBtn,
-    .login-page > #toast-container,
-    .login-page > #global-ajax-spinner {
-        display: none !important;
-    }
-    .login-page > main {
-        padding: 0 !important;
-    }
     .login-page body {
         overflow: hidden;
     }
@@ -89,9 +77,9 @@
         {# Brand Anchor #}
         <div class="text-center mb-12">
             <a href="{% url 'home' %}" class="inline-block">
-                <img src="{% static 'yoga_app/images/logo.jpg' %}" alt="Yoga Kailasa Logo" class="w-16 h-16 rounded-full object-cover mx-auto mb-4 shadow-lg">
+                <img src="{% static 'yoga_app/images/logo.jpg' %}" alt="Yoga Kailaasa Logo" class="w-16 h-16 rounded-full object-cover mx-auto mb-4 shadow-lg">
             </a>
-            <h1 class="rs-headline font-bold text-4xl rs-text-primary tracking-tight mb-2">Yoga Kailasa</h1>
+            <h1 class="rs-headline font-bold text-4xl rs-text-primary tracking-tight mb-2">Yoga Kailaasa</h1>
             <p class="font-body rs-text-secondary text-sm tracking-widest uppercase">The Radiant Sanctuary</p>
         </div>
         
@@ -167,7 +155,7 @@
             
             <div class="mt-10 text-center">
                 <p class="rs-text-on-surface-variant text-sm">
-                    New to Kailasa? 
+                    New to Kailaasa?
                     <a href="{% url 'register' %}" class="rs-text-secondary font-bold ml-1 hover:underline underline-offset-4 decoration-secondary/30">Create Account</a>
                 </p>
             </div>
@@ -175,7 +163,7 @@
         
         {# Footer #}
         <div class="mt-12 text-center">
-            <p class="font-label text-xs rs-text-outline tracking-widest uppercase">&copy; {% now "Y" %} Yoga Kailasa. Radiant Sanctuary.</p>
+            <p class="font-label text-xs rs-text-outline tracking-widest uppercase">&copy; {% now "Y" %} Yoga Kailaasa. Radiant Sanctuary.</p>
         </div>
     </div>
 </div>

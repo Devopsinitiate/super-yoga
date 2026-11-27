@@ -2,20 +2,19 @@
 {% load static %}
 {% load app_filters %}
 
-{% block base_header %}{% endblock %}
 {% block title %}
     {% if current_lesson %}
-        {{ current_lesson.title }} - {{ course.title }} Content - Yoga Kailasa
+        {{ current_lesson.title }} - {{ course.title }} Content - Yoga Kailaasa
     {% else %}
-        {{ course.title }} Content - Yoga Kailasa
+        {{ course.title }} Content - Yoga Kailaasa
     {% endif %}
 {% endblock %}
 
 {% block meta_description %}
     {% if current_lesson %}
-        Learn about "{{ current_lesson.title }}" in the "{{ course.title }}" course. {{ current_lesson.content|striptags|truncatechars:160 }}
+        Learn about "{{ current_lesson.title }}" in the "{{ course.title }}" course. {{ current_lesson.content|plain_text|truncatechars:160 }}
     {% else %}
-        Explore the detailed content of the "{{ course.title }}" course. {{ course.description|striptags|truncatechars:160 }}
+        Explore the detailed content of the "{{ course.title }}" course. {{ course.description|plain_text|truncatechars:160 }}
     {% endif %}
 {% endblock %}
 
@@ -29,9 +28,9 @@
 
 {% block og_description %}
     {% if current_lesson %}
-        Learn about "{{ current_lesson.title }}" in the "{{ course.title }}" course. {{ current_lesson.content|striptags|truncatechars:200 }}
+        Learn about "{{ current_lesson.title }}" in the "{{ course.title }}" course. {{ current_lesson.content|plain_text|truncatechars:200 }}
     {% else %}
-        Explore the detailed content of the "{{ course.title }}" course. {{ course.description|striptags|truncatechars:200 }}
+        Explore the detailed content of the "{{ course.title }}" course. {{ course.description|plain_text|truncatechars:200 }}
     {% endif %}
 {% endblock %}
 
@@ -126,14 +125,6 @@
         background-color: #ffffff;
     }
     
-    /* Hide base.html elements */
-    .course-content-page > header,
-    .course-content-page > #mobile-menu,
-    .course-content-page > #mobile-menu-overlay,
-    .course-content-page > #backToTopBtn {
-        display: none !important;
-    }
-    
     /* CKEditor content styling */
     .rs-lesson-content h1, .rs-lesson-content h2, .rs-lesson-content h3 {
         font-family: 'Noto Serif', serif;
@@ -172,32 +163,6 @@
 {% block content %}
 <div class="course-content-page rs-surface min-h-screen">
     {# Top Navigation Bar #}
-    <header class="rs-glass fixed top-0 left-0 right-0 z-50 border-b border-[#d8c3ad]/10">
-        <nav class="flex justify-between items-center px-6 md:px-8 h-20 max-w-screen-2xl mx-auto">
-            <div class="flex items-center gap-8">
-                <a href="{% url 'home' %}" class="rs-headline text-2xl font-semibold italic rs-primary">Yoga Kailasa</a>
-                <nav class="hidden md:flex gap-6 rs-headline text-lg tracking-tight">
-                    <a href="{% url 'dashboard' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">My Practice</a>
-                    <a href="{% url 'course_discussion_list' course.id %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Community</a>
-                </nav>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'dashboard' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">
-                    <i class="fas fa-arrow-left text-lg"></i>
-                </a>
-                {% if user_profile.profile_picture %}
-                <img src="{{ user_profile.profile_picture.url }}" alt="Profile" class="w-10 h-10 rounded-full object-cover">
-                {% else %}
-                <div class="w-10 h-10 rounded-full rs-surface-container flex items-center justify-center">
-                    <i class="fas fa-user rs-on-surface-variant"></i>
-                </div>
-                {% endif %}
-            </div>
-        </nav>
-    </header>
 
     <div class="flex pt-20">
         {# Side Navigation Bar #}
@@ -257,7 +222,7 @@
         </aside>
 
         {# Main Content Area #}
-        <main class="flex-1 md:ml-80 min-h-screen">
+        <div class="flex-1 md:ml-80 min-h-screen">
             <div class="max-w-5xl mx-auto px-6 py-10">
                 {% if current_lesson %}
                 {# Video Section #}
@@ -495,16 +460,7 @@
             </div>
             
             {# Footer #}
-            <footer class="rs-surface-dim mt-24 py-12 px-8 text-center">
-                <p class="rs-headline italic rs-primary text-xl mb-4">Yoga Kailasa</p>
-                <div class="flex justify-center gap-8 text-xs font-bold rs-on-surface-variant tracking-widest uppercase mb-8">
-                    <a href="{% url 'dashboard' %}" class="hover:rs-primary transition-colors">Dashboard</a>
-                    <a href="{% url 'course_discussion_list' course.id %}" class="hover:rs-primary transition-colors">Community</a>
-                    <a href="{% url 'courses' %}" class="hover:rs-primary transition-colors">All Courses</a>
-                </div>
-                <p class="text-[10px] rs-on-surface-variant/60">&copy; {% now "Y" %} Yoga Kailasa. Built for the modern practitioner.</p>
-            </footer>
-        </main>
+</div>
     </div>
     
     {# Mobile Navigation #}

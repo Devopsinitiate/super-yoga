@@ -1,5 +1,5 @@
 """
-Certificate generation utility for Yoga Kailasa.
+Certificate generation utility for Yoga Kailaasa.
 Produces a branded A4-landscape PDF using ReportLab.
 """
 from __future__ import annotations
@@ -70,8 +70,8 @@ def generate_certificate(user, course, completion_date: datetime.date | None = N
             c.setFillColorRGB(*colour)
             c.drawCentredString(page_w / 2, y, text)
 
-        # --- Header: "Yoga Kailasa" ---
-        draw_centred("Yoga Kailasa", page_h - 80, "Times-Bold", 36, BRAND)
+        # --- Header: "Yoga Kailaasa" ---
+        draw_centred("Yoga Kailaasa", page_h - 80, "Times-Bold", 36, BRAND)
 
         # --- Subtitle: "Certificate of Completion" ---
         draw_centred("Certificate of Completion", page_h - 120, "Times-Roman", 24, SUBTITLE_C)

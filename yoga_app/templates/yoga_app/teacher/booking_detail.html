@@ -1,8 +1,7 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Booking #{{ booking.id }} — Yoga Kailasa{% endblock %}
+{% block title %}Booking #{{ booking.id }} — Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,30 +13,13 @@
     .status-confirmed { background:#d1fae5; color:#065f46; }
     .status-cancelled { background:#fee2e2; color:#991b1b; }
     .status-completed { background:#ede9fe; color:#4c1d95; }
-    .teacher-page > header, .teacher-page > #mobile-menu, .teacher-page > #mobile-menu-overlay, .teacher-page > #backToTopBtn { display:none !important; }
-    .teacher-page > main { padding:0 !important; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="teacher-page min-h-screen" style="background:#fff8f3;">
 
-    <nav class="fixed top-0 w-full z-50 shadow-sm" style="background:rgba(255,248,243,0.92);backdrop-filter:blur(20px);">
-        <div class="flex justify-between items-center px-6 md:px-10 py-4 max-w-7xl mx-auto">
-            <div class="flex items-center gap-6">
-                <a href="{% url 'home' %}" class="rs-headline text-xl font-bold" style="color:#855300;">Yoga Kailasa</a>
-                <span class="text-xs uppercase tracking-widest font-semibold px-3 py-1 rounded-full" style="background:#f1e7db;color:#534434;">Staff Portal</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'teacher_dashboard' %}" class="text-sm font-medium" style="color:#534434;">← All Bookings</a>
-            </div>
-        </div>
-    </nav>
-
-    <main class="pt-24 pb-20 px-6 md:px-10 max-w-4xl mx-auto">
+    <div class="pt-6 pb-20 px-6 md:px-10 max-w-4xl mx-auto">
 
         <div class="mb-6 flex items-center justify-between">
             <div>
@@ -151,7 +133,7 @@
                        style="background:#f1e7db;color:#534434;">
                         Back to List
                     </a>
-                    <a href="mailto:{{ booking.email }}?subject=Your Yoga Kailasa Booking on {{ booking.preferred_date|date:'M j, Y' }}"
+                    <a href="mailto:{{ booking.email }}?subject=Your Yoga Kailaasa Booking on {{ booking.preferred_date|date:'M j, Y' }}"
                        class="px-8 py-3 rounded-xl font-bold text-sm flex items-center gap-2"
                        style="background:#fdf2e7;color:#855300;">
                         <i class="fas fa-envelope text-xs"></i> Email Student
@@ -160,7 +142,7 @@
             </form>
         </div>
 
-    </main>
+    </div>
 </div>
 
 <script nonce="{{ request.csp_nonce }}">

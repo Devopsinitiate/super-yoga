@@ -1,4 +1,4 @@
-# Yoga Kailasa — Complete Project Documentation
+# Yoga Kailaasa — Complete Project Documentation
 
 > Last updated: April 13, 2026. This document reflects the full current state of the codebase.
 
@@ -6,7 +6,7 @@
 
 ## 1. Project Overview
 
-Yoga Kailasa is a full-stack Django web platform for online yoga education, wellness practice, and community engagement. It provides:
+Yoga Kailaasa is a full-stack Django web platform for online yoga education, wellness practice, and community engagement. It provides:
 
 - A structured course platform with video lessons, progress tracking, and PDF certificates
 - A wellness library covering yoga poses, breathing techniques (pranayama), mudras, guided meditations, chakra guide, and Kriya sessions

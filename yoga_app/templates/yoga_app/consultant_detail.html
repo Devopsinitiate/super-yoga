@@ -1,12 +1,11 @@
 {% extends 'yoga_app/base.html' %}
-{% load static %}
+{% load static app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}{{ consultant.name }} - Yoga Kailasa{% endblock %}
+{% block title %}{{ consultant.name }} - Yoga Kailaasa{% endblock %}
 
 {% block meta_description %}Learn more about {{ consultant.name }}, our expert in {{ consultant.specialty }}. View their bio and contact information for personalized sessions.{% endblock %}
 
-{% block og_title %}{{ consultant.name }} - Yoga Kailasa{% endblock %}
+{% block og_title %}{{ consultant.name }} - Yoga Kailaasa{% endblock %}
 {% block og_description %}Learn more about {{ consultant.name }}, our expert in {{ consultant.specialty }}. View their bio and contact information for personalized sessions.{% endblock %}
 {% block og_image %}{% if consultant.profile_picture_url %}{{ consultant.profile_picture_url }}{% else %}{% static 'yoga_app/images/default_consultant_og_image.jpg' %}{% endif %}{% endblock %}
 
@@ -102,50 +101,14 @@
     }
     .consultant-detail-page .editorial-leading { line-height: 1.4; }
     
-    /* Hide base.html elements */
-    .consultant-detail-page > header,
-    .consultant-detail-page > #mobile-menu,
-    .consultant-detail-page > #mobile-menu-overlay,
-    .consultant-detail-page > #backToTopBtn {
-        display: none !important;
-    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="consultant-detail-page">
     {# Top Navigation Bar #}
-    <nav class="fixed top-0 w-full z-50 rs-glass flex justify-between items-center px-6 md:px-8 py-4 max-w-full mx-auto">
-        <a href="{% url 'home' %}" class="text-2xl rs-headline tracking-tight rs-text-primary">Yoga Kailasa</a>
-        <div class="hidden md:flex gap-10 items-center">
-            <a href="{% url 'courses' %}" class="rs-text-on-surface-variant/60 font-medium hover:rs-text-primary transition-colors duration-300">Practice</a>
-            <a href="{% url 'consultant_list' %}" class="rs-text-primary border-b-2 rs-border-primary font-semibold hover:rs-text-primary transition-colors duration-300">Teachers</a>
-            <a href="{% url 'booking' %}" class="rs-text-on-surface-variant/60 font-medium hover:rs-text-primary transition-colors duration-300">Retreats</a>
-            <a href="{% url 'blog_list' %}" class="rs-text-on-surface-variant/60 font-medium hover:rs-text-primary transition-colors duration-300">Schedule</a>
-        </div>
-        <div class="flex items-center gap-6">
-            <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none mr-2">
-                <i class="fas fa-bars"></i>
-            </button>
-            <div class="flex gap-4 items-center">
-                <a href="{% url 'all_notifications' %}" class="rs-text-on-surface-variant cursor-pointer hover:rs-text-primary transition-colors">
-                    <i class="fas fa-bell"></i>
-                </a>
-                {% if user.is_authenticated %}
-                <a href="{% url 'profile_edit' %}" class="rs-text-on-surface-variant cursor-pointer hover:rs-text-primary transition-colors">
-                    <i class="fas fa-user-circle"></i>
-                </a>
-                {% else %}
-                <a href="{% url 'login' %}" class="rs-text-on-surface-variant hover:rs-text-primary font-medium transition-all">Sign In</a>
-                {% endif %}
-            </div>
-            <a href="{% url 'booking' %}" class="rs-btn-primary px-6 py-2.5 rounded-lg font-semibold tracking-wide">
-                Book Now
-            </a>
-        </div>
-    </nav>
 
-    <main class="pt-24 pb-32">
+    <div class="pt-6 pb-32">
         {# Back to Consultants #}
         <div class="max-w-7xl mx-auto px-6 md:px-8 mb-8">
             <a href="{% url 'consultant_list' %}" class="inline-flex items-center gap-2 rs-text-secondary font-medium group transition-all duration-300">
@@ -178,7 +141,7 @@
                 <div class="space-y-4">
                     <h2 class="text-5xl rs-headline editorial-leading tracking-tight rs-text-on-surface">Guiding your journey inward.</h2>
                     {% if consultant.bio %}
-                    <p class="text-lg rs-text-on-surface-variant editorial-leading font-light">{{ consultant.bio|striptags|truncatechars:200 }}</p>
+                    <p class="text-lg rs-text-on-surface-variant editorial-leading font-light">{{ consultant.bio|plain_text|truncatechars:200 }}</p>
                     {% endif %}
                 </div>
                 <div class="flex flex-wrap gap-4">
@@ -277,22 +240,8 @@
                 <i class="fas fa-arrow-left mr-2"></i> Back to All Consultants
             </a>
         </div>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="rs-bg-surface-dim w-full py-12 px-6 md:px-8">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-6 max-w-7xl mx-auto">
-            <div class="rs-headline text-lg italic rs-text-primary">Yoga Kailasa.</div>
-            <div class="flex gap-8">
-                <a href="{% url 'privacy_policy' %}" class="rs-text-on-surface-variant/50 hover:rs-text-primary font-sans text-sm tracking-normal transition-colors">Privacy</a>
-                <a href="{% url 'about' %}" class="rs-text-on-surface-variant/50 hover:rs-text-primary font-sans text-sm tracking-normal transition-colors">Ethics</a>
-                <a href="{% url 'contact' %}" class="rs-text-on-surface-variant/50 hover:rs-text-primary font-sans text-sm tracking-normal transition-colors">Contact</a>
-                <a href="{% url 'home' %}" class="rs-text-on-surface-variant/50 hover:rs-text-primary font-sans text-sm tracking-normal transition-colors">Careers</a>
-            </div>
-            <div class="rs-text-on-surface-variant/50 font-sans text-sm tracking-normal">
-                &copy; {% now "Y" %} Yoga Kailasa. The Radiant Sanctuary.
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}

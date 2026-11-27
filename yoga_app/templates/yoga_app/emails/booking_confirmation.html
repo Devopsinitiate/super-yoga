@@ -38,6 +38,6 @@
   </tr>
 </table>
 <p style="margin:0;font-size:14px;color:#867461;line-height:1.6;">
-  Need to reschedule? Reply to this email or contact us at <a href="mailto:support@yogakailasa.com" style="color:#855300;text-decoration:none;">support@yogakailasa.com</a>
+  Need to reschedule? Reply to this email{% if company.email %} or contact us at <a href="mailto:{{ company.email }}" style="color:#855300;text-decoration:none;">{{ company.email }}</a>{% else %} or reach us through the contact form on our website{% endif %}.
 </p>
 {% endblock %}

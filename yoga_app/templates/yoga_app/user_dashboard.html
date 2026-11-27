@@ -1,13 +1,12 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Dashboard - {{ user.username }} - Yoga Kailasa{% endblock %}
+{% block title %}Dashboard - {{ user.username }} - Yoga Kailaasa{% endblock %}
 
-{% block meta_description %}Welcome to your Yoga Kailasa dashboard, {{ user.username }}. Track your course progress, view recent notifications, manage payments, and continue your learning journey.{% endblock %}
+{% block meta_description %}Welcome to your Yoga Kailaasa dashboard, {{ user.username }}. Track your course progress, view recent notifications, manage payments, and continue your learning journey.{% endblock %}
 
-{% block og_title %}Dashboard - {{ user.username }} - Yoga Kailasa{% endblock %}
-{% block og_description %}Welcome to your Yoga Kailasa dashboard, {{ user.username }}. Track your course progress, view recent notifications, manage payments, and continue your learning journey.{% endblock %}
+{% block og_title %}Dashboard - {{ user.username }} - Yoga Kailaasa{% endblock %}
+{% block og_description %}Welcome to your Yoga Kailaasa dashboard, {{ user.username }}. Track your course progress, view recent notifications, manage payments, and continue your learning journey.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_dashboard_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -122,7 +121,6 @@
         background-color: #ebe1d6;
     }
     
-    /* Hide base.html elements that conflict with dashboard layout */
     .dashboard-page #main-content {
         padding: 0;
     }
@@ -131,53 +129,10 @@
 
 {% block content %}
 <div class="dashboard-page rs-surface min-h-screen">
-    {# Override base.html header for dashboard - hide it #}
-    <style>
-        .dashboard-page > header,
-        .dashboard-page > #mobile-menu,
-        .dashboard-page > #mobile-menu-overlay,
-        .dashboard-page > #backToTopBtn {
-            display: none !important;
-        }
-    </style>
-
     {# Dashboard-specific top navigation #}
-    <nav class="fixed top-0 left-0 right-0 z-50 rs-glass border-b border-[#d8c3ad]/10">
-        <div class="max-w-7xl mx-auto px-6 md:px-12 py-4 flex justify-between items-center">
-            <div class="flex items-center gap-8">
-                <a href="{% url 'home' %}" class="rs-headline italic text-2xl rs-primary">Yoga Kailasa</a>
-                <div class="hidden md:flex gap-6">
-                    <a href="{% url 'courses' %}" class="rs-headline text-lg tracking-tight rs-on-surface-variant hover:rs-primary transition-colors duration-300">Courses</a>
-                    <a href="{% url 'poses' %}" class="rs-headline text-lg tracking-tight rs-on-surface-variant hover:rs-primary transition-colors duration-300">Poses</a>
-                    <a href="{% url 'blog_list' %}" class="rs-headline text-lg tracking-tight rs-on-surface-variant hover:rs-primary transition-colors duration-300">Blog</a>
-                </div>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#855300] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'all_notifications' %}" class="relative text-[#855300] hover:text-[#a73a00] transition-colors duration-300">
-                    <i class="fas fa-bell text-xl"></i>
-                    {% if unread_notifications_count > 0 %}
-                    <span class="absolute -top-2 -right-2 bg-[#a73a00] text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">{{ unread_notifications_count }}</span>
-                    {% endif %}
-                </a>
-                <a href="{% url 'profile_edit' %}" class="text-[#855300] hover:text-[#a73a00] transition-colors duration-300">
-                    <i class="fas fa-cog text-xl"></i>
-                </a>
-                {% if user_profile.profile_picture %}
-                <img src="{{ user_profile.profile_picture.url }}" alt="Profile" class="w-10 h-10 rounded-full object-cover">
-                {% else %}
-                <div class="w-10 h-10 rounded-full bg-[#f7ece1] flex items-center justify-center">
-                    <i class="fas fa-user rs-on-surface-variant"></i>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
 
     {# Main Content #}
-    <main class="pt-24 px-6 md:px-12 pb-20 max-w-7xl mx-auto">
+    <div class="pt-6 px-6 md:px-12 pb-20 max-w-7xl mx-auto">
         {# Welcome Section #}
         <header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 rs-animate-in">
             <div class="space-y-2">
@@ -485,43 +440,10 @@
             </div>
             {% endif %}
         </section>
-    </main>
+    </div>
 
     {# Footer Area (Tonal Shift) #}
-    <footer class="rs-surface-dim pt-16 pb-12 mt-20">
-        <div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-4 gap-12">
-            <div class="md:col-span-2 space-y-6">
-                <span class="rs-headline italic text-3xl rs-primary">Yoga Kailasa</span>
-                <p class="rs-on-surface-variant max-w-sm leading-relaxed">Cultivating a digital space that mirrors the tranquility of the mat. Join us in the journey of self-discovery.</p>
-            </div>
-            <div class="space-y-4">
-                <h4 class="text-xs uppercase tracking-[0.2em] font-bold rs-secondary">Quick Links</h4>
-                <ul class="space-y-2 text-sm rs-on-surface-variant">
-                    <li><a href="{% url 'courses' %}" class="hover:rs-primary transition-colors">Courses</a></li>
-                    <li><a href="{% url 'poses' %}" class="hover:rs-primary transition-colors">Yoga Poses</a></li>
-                    <li><a href="{% url 'blog_list' %}" class="hover:rs-primary transition-colors">Blog</a></li>
-                </ul>
-            </div>
-            <div class="space-y-4">
-                <h4 class="text-xs uppercase tracking-[0.2em] font-bold rs-secondary">Support</h4>
-                <ul class="space-y-2 text-sm rs-on-surface-variant">
-                    <li><a href="{% url 'contact' %}" class="hover:rs-primary transition-colors">Contact Us</a></li>
-                    <li><a href="{% url 'about' %}" class="hover:rs-primary transition-colors">About</a></li>
-                    <li><a href="{% url 'booking' %}" class="hover:rs-primary transition-colors">Book a Session</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="max-w-7xl mx-auto px-12 mt-16 pt-8 border-t border-[#d8c3ad]/30 flex flex-col md:flex-row justify-between gap-4">
-            <p class="text-xs rs-on-surface-variant/60 uppercase tracking-widest">&copy; {% now "Y" %} Yoga Kailasa. All rights reserved.</p>
-            <div class="flex gap-6">
-                <a href="#" class="rs-on-surface-variant hover:rs-primary transition-colors"><i class="fab fa-facebook-f"></i></a>
-                <a href="#" class="rs-on-surface-variant hover:rs-primary transition-colors"><i class="fab fa-instagram"></i></a>
-                <a href="#" class="rs-on-surface-variant hover:rs-primary transition-colors"><i class="fab fa-youtube"></i></a>
-            </div>
-        </div>
-    </footer>
-
-    {# Mobile Bottom Navigation #}
+{# Mobile Bottom Navigation #}
     <div class="fixed bottom-0 left-0 right-0 rs-surface/80 backdrop-blur-lg lg:hidden flex justify-around items-center py-4 border-t border-[#d8c3ad]/10 z-50">
         <a href="{% url 'home' %}" class="flex flex-col items-center gap-1 rs-on-surface-variant hover:rs-primary transition-colors">
             <i class="fas fa-home"></i>

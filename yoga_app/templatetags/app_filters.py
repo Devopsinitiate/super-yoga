@@ -1,8 +1,35 @@
 # yoga_app/templatetags/app_filters.py
 
+import html as _html
+import re
+
 from django import template
 
 register = template.Library()
+
+_BLOCK_BOUNDARY = re.compile(
+    r"</(?:p|div|li|ul|ol|h[1-6]|blockquote|tr|td|th|section|article|header|footer)\s*>"
+    r"|<\s*br\s*/?\s*>",
+    re.IGNORECASE,
+)
+_ANY_TAG = re.compile(r"<[^>]*>")
+
+
+@register.filter
+def plain_text(value):
+    """
+    Flatten rich text (CKEditor HTML) into readable single-line plain text.
+
+    Unlike ``striptags``, block boundaries become spaces, so paragraphs do not
+    run together ("Name: JaneProfession: Doctor"). Use before ``truncatechars``
+    for previews and meta descriptions.
+    """
+    if value is None:
+        return ""
+    text = _BLOCK_BOUNDARY.sub(" ", str(value))
+    text = _ANY_TAG.sub("", text)
+    text = _html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
 
 @register.filter
 def split_lines(value):

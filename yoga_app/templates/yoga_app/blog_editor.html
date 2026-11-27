@@ -1,8 +1,7 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block base_header %}{% endblock %}
-{% block title %}{{ page_title }} — Yoga Kailasa{% endblock %}
+{% block title %}{{ page_title }} — Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,8 +12,6 @@
     .rs-btn-primary:hover { opacity:.92; transform:scale(1.02); }
     .rs-btn-secondary { background-color:#f1e7db; color:#855300; transition:all .3s; }
     .rs-btn-secondary:hover { background-color:#ebe1d6; }
-    .editor-page > header, .editor-page > #mobile-menu, .editor-page > #mobile-menu-overlay, .editor-page > #backToTopBtn { display:none !important; }
-    .editor-page > main { padding:0 !important; }
     .field-label { display:block; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; font-weight:600; color:#534434; margin-bottom:.4rem; }
     .field-input { width:100%; padding:.75rem 1rem; border-radius:.5rem; border:none; outline:none; background:#fdf2e7; color:#1f1b14; font-size:.9rem; }
     .field-input:focus { box-shadow:0 0 0 2px #855300; }
@@ -45,20 +42,7 @@
 {% block content %}
 <div class="editor-page min-h-screen" style="background:#fff8f3;">
 
-    <nav class="fixed top-0 w-full z-50 shadow-sm" style="background:rgba(255,248,243,0.92);backdrop-filter:blur(20px);">
-        <div class="flex justify-between items-center px-6 md:px-10 py-4 max-w-5xl mx-auto">
-            <a href="{% url 'home' %}" class="rs-headline text-xl font-bold" style="color:#855300;">Yoga Kailasa</a>
-            <div class="flex items-center gap-4 text-sm" style="color:#534434;">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'my_blog_posts' %}" class="hover:underline">My Posts</a>
-                <a href="{% url 'blog_list' %}" class="hover:underline">Blog</a>
-            </div>
-        </div>
-    </nav>
-
-    <main class="pt-24 pb-20 px-6 md:px-10 max-w-4xl mx-auto">
+    <div class="pt-6 pb-20 px-6 md:px-10 max-w-4xl mx-auto">
 
         <div class="mb-8">
             <p class="text-xs uppercase tracking-widest font-semibold mb-1" style="color:#867461;">
@@ -167,6 +151,6 @@
                 </a>
             </div>
         </form>
-    </main>
+    </div>
 </div>
 {% endblock %}

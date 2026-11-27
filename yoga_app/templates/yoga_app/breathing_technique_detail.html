@@ -2,8 +2,7 @@
 {% load static %}
 {% load app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}{{ technique.name }} - Yoga Kailasa{% endblock %}
+{% block title %}{{ technique.name }} - Yoga Kailaasa{% endblock %}
 
 {% block meta_description %}Learn the {{ technique.name }} ({{ technique.sanskrit_name }}) breathing technique. Detailed instructions and video demonstration for mastering this pranayama.{% endblock %}
 
@@ -63,14 +62,6 @@
         background-color: #ebe1d6;
     }
     
-    /* Hide base.html elements */
-    .breathing-detail-page > header,
-    .breathing-detail-page > #mobile-menu,
-    .breathing-detail-page > #mobile-menu-overlay,
-    .breathing-detail-page > #backToTopBtn {
-        display: none !important;
-    }
-    
     /* CKEditor content styling */
     .rs-lesson-content h1, .rs-lesson-content h2, .rs-lesson-content h3 {
         font-family: 'Noto Serif', serif;
@@ -97,32 +88,8 @@
 {% block content %}
 <div class="breathing-detail-page rs-surface min-h-screen selection:bg-[#f59e0b]/30">
     {# Top Navigation Bar #}
-    <nav class="fixed top-0 w-full z-50 rs-glass bg-gradient-to-b from-[#f1e7db]/50 to-transparent">
-        <div class="flex justify-between items-center px-6 md:px-8 py-6 max-w-7xl mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl font-bold tracking-tight rs-primary rs-headline">
-                Yoga Kailasa
-            </a>
-            <div class="hidden md:flex items-center gap-10">
-                <a href="{% url 'breathing' %}" class="rs-primary font-medium transition-transform duration-200 scale-95">Practices</a>
-                <a href="{% url 'courses' %}" class="rs-on-surface-variant/60 hover:rs-secondary transition-colors duration-300">Courses</a>
-                <a href="{% url 'blog_list' %}" class="rs-on-surface-variant/60 hover:rs-secondary transition-colors duration-300">Community</a>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                {% if user.is_authenticated %}
-                <a href="{% url 'profile_edit' %}" class="rs-on-surface-variant hover:rs-primary transition-colors scale-95 p-2">
-                    <i class="fas fa-user-circle text-xl"></i>
-                </a>
-                {% else %}
-                <a href="{% url 'login' %}" class="rs-on-surface-variant hover:rs-primary font-medium transition-all">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
 
-    <main class="pt-32 pb-20">
+    <div class="pt-12 pb-20">
         {# Back Navigation #}
         <div class="max-w-5xl mx-auto px-6 mb-8">
             <a href="{% url 'breathing' %}" class="flex items-center gap-2 group rs-secondary font-medium transition-all duration-300">
@@ -149,7 +116,7 @@
                     <p class="rs-secondary font-semibold text-xs tracking-widest uppercase mb-2">Duration</p>
                     <p class="text-3xl rs-headline rs-primary mb-4">{{ technique.duration }}</p>
                     {% endif %}
-                    <p class="rs-on-surface-variant text-sm leading-relaxed">{{ technique.description|striptags|truncatechars:120 }}</p>
+                    <p class="rs-on-surface-variant text-sm leading-relaxed">{{ technique.description|plain_text|truncatechars:120 }}</p>
                 </div>
             </div>
             <div class="lg:col-span-5 pt-12 lg:pt-0">
@@ -226,23 +193,8 @@
             </div>
             {% endif %}
         </section>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="w-full mt-20 rs-surface-dim">
-        <div class="flex flex-col md:flex-row justify-between items-center px-6 md:px-12 py-10 max-w-7xl mx-auto font-['Manrope'] text-sm tracking-wide">
-            <div class="rs-headline text-lg italic rs-primary mb-6 md:mb-0">
-                Yoga Kailasa.
-            </div>
-            <div class="rs-on-surface-variant/70 opacity-80 hover:opacity-100 transition-all mb-6 md:mb-0">
-                &copy; {% now "Y" %} Yoga Kailasa. The Radiant Sanctuary.
-            </div>
-            <div class="flex gap-8">
-                <a href="{% url 'contact' %}" class="rs-on-surface-variant/70 hover:rs-secondary transition-all">Support</a>
-                <a href="{% url 'privacy_policy' %}" class="rs-on-surface-variant/70 hover:rs-secondary transition-all">Privacy Policy</a>
-                <a href="{% url 'home' %}" class="rs-on-surface-variant/70 hover:rs-secondary transition-all">Terms of Service</a>
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}

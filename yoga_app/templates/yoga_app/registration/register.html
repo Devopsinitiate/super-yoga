@@ -2,7 +2,7 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block title %}Register - Yoga Kailasa{% endblock %}
+{% block title %}Register - Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -89,11 +89,6 @@
     .register-page footer,
     .register-page #backToTopBtn,
     .register-page #toast-container,
-    .register-page #mobile-menu,
-    .register-page #mobile-menu-overlay {
-        display: none !important;
-    }
-
     .register-page {
         min-height: 100vh;
     }
@@ -157,7 +152,7 @@
 
 {% block content %}
 <div class="register-page">
-    <main class="min-h-screen flex flex-col lg:flex-row">
+    <div class="min-h-screen flex flex-col lg:flex-row">
         {# Left Side: Brand & Serenity #}
         <section class="relative w-full lg:w-1/2 min-h-[320px] lg:min-h-screen flex items-center justify-center p-8 lg:p-12 xl:p-16 overflow-hidden bg-gradient-to-br from-[#855300] via-[#a76900] to-[#f59e0b]">
             {# Decorative background pattern #}
@@ -252,8 +247,8 @@
             <div class="w-full max-w-md">
                 <div class="mb-10">
                     <a href="{% url 'home' %}" class="inline-flex items-center gap-3 mb-8">
-                        <img src="{% static 'yoga_app/images/logo.jpg' %}" alt="Yoga Kailasa Logo" class="h-10 w-10 rounded-full object-cover">
-                        <span class="rs-headline text-2xl font-bold text-[#855300]">Yoga Kailasa</span>
+                        <img src="{% static 'yoga_app/images/logo.jpg' %}" alt="Yoga Kailaasa Logo" class="h-10 w-10 rounded-full object-cover">
+                        <span class="rs-headline text-2xl font-bold text-[#855300]">Yoga Kailaasa</span>
                     </a>
                     <h2 class="rs-headline text-3xl text-[#1f1b14] mb-2">Create Your Account</h2>
                     <p class="text-[#534434]">Begin your journey to mindfulness today.</p>
@@ -334,16 +329,7 @@
                 </div>
             </div>
         </section>
-    </main>
+    </div>
 
-    <footer class="bg-[#e2d8cd] py-6 px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-        <div class="rs-headline text-xl text-[#855300] opacity-60">Yoga Kailasa</div>
-        <div class="flex gap-6 text-sm font-medium text-[#534434]/70">
-            <a href="{% url 'home' %}" class="hover:text-[#855300] transition-colors">Home</a>
-            <a href="{% url 'about' %}" class="hover:text-[#855300] transition-colors">Philosophy</a>
-            <a href="{% url 'contact' %}" class="hover:text-[#855300] transition-colors">Support</a>
-        </div>
-        <div class="text-xs text-[#534434]/50">&copy; {% now "Y" %} Yoga Kailasa Sanctuary. All rights reserved.</div>
-    </footer>
 </div>
 {% endblock %}

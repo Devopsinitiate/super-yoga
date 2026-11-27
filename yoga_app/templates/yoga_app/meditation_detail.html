@@ -3,8 +3,7 @@
 {% load app_filters %}
 {% load app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}{{ meditation.title }} — Meditation | Yoga Kailasa{% endblock %}
+{% block title %}{{ meditation.title }} — Meditation | Yoga Kailaasa{% endblock %}
 {% block meta_description %}{{ meditation.description|truncatechars:160 }}{% endblock %}
 
 {% block extra_css %}
@@ -16,27 +15,13 @@
     .rs-btn-primary { background:linear-gradient(135deg,#855300 0%,#f59e0b 100%); color:#fff; transition:all .3s; }
     .rs-btn-secondary { background-color:#f1e7db; color:#855300; transition:all .3s; }
     .rs-btn-secondary:hover { background-color:#ebe1d6; }
-    .detail-page > header, .detail-page > #mobile-menu, .detail-page > #mobile-menu-overlay, .detail-page > #backToTopBtn { display:none !important; }
-    .detail-page > main { padding:0 !important; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="detail-page min-h-screen" style="background:#fff8f3;">
 
-    <nav class="fixed top-0 w-full z-50 rs-glass shadow-sm">
-        <div class="flex justify-between items-center px-6 md:px-10 py-4 max-w-7xl mx-auto">
-            <a href="{% url 'home' %}" class="rs-headline text-xl font-bold" style="color:#855300;">Yoga Kailasa</a>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'meditations' %}" class="text-sm font-medium" style="color:#534434;">← Back to Meditations</a>
-            </div>
-        </div>
-    </nav>
-
-    <main class="pt-24 pb-20">
+    <div class="pt-6 pb-20">
         <div class="max-w-4xl mx-auto px-6 md:px-12">
 
             {# Header #}
@@ -172,6 +157,6 @@
             {% endif %}
 
         </div>
-    </main>
+    </div>
 </div>
 {% endblock %}

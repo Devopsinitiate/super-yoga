@@ -1,5 +1,5 @@
 /**
- * Yoga Kailasa — Shared JavaScript Utilities
+ * Yoga Kailaasa — Shared JavaScript Utilities
  * Loaded once via base.html.
  */
 'use strict';

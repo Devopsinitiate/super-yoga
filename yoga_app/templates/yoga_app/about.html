@@ -1,13 +1,12 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block base_header %}{% endblock %}
-{% block title %}About Us - Yoga Kailasa{% endblock %}
+{% block title %}About Us - Yoga Kailaasa{% endblock %}
 
-{% block meta_description %}Learn about Yoga Kailasa's mission, vision, and philosophy. Discover our commitment to authentic yoga, mindfulness, and holistic well-being.{% endblock %}
+{% block meta_description %}Learn about Yoga Kailaasa's mission, vision, and philosophy. Discover our commitment to authentic yoga, mindfulness, and holistic well-being.{% endblock %}
 
-{% block og_title %}About Us - Yoga Kailasa{% endblock %}
-{% block og_description %}Learn about Yoga Kailasa's mission, vision, and philosophy. Discover our commitment to authentic yoga, mindfulness, and holistic well-being.{% endblock %}
+{% block og_title %}About Us - Yoga Kailaasa{% endblock %}
+{% block og_description %}Learn about Yoga Kailaasa's mission, vision, and philosophy. Discover our commitment to authentic yoga, mindfulness, and holistic well-being.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_about_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -100,43 +99,12 @@
         color: #ffffff;
     }
     
-    /* Hide base.html elements */
-    .about-page > header,
-    .about-page > #mobile-menu,
-    .about-page > #mobile-menu-overlay,
-    .about-page > #backToTopBtn {
-        display: none !important;
-    }
-    .about-page > main {
-        padding: 0 !important;
-    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="about-page">
-    {# Top Navigation #}
-    <nav class="fixed top-0 w-full z-50 rs-glass">
-        <div class="flex justify-between items-center px-6 md:px-8 py-6 max-w-screen-2xl mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl rs-headline tracking-tight rs-text-primary">Yoga Kailasa</a>
-            <div class="hidden md:flex space-x-10 items-center">
-                <a href="{% url 'home' %}" class="rs-text-primary border-b-2 rs-border-primary pb-1 rs-headline">Sanctuary</a>
-                <a href="{% url 'courses' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-colors rs-headline">Classes</a>
-                <a href="{% url 'consultant_list' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-colors rs-headline">Teachers</a>
-                <a href="{% url 'booking' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-colors rs-headline">Retreats</a>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'booking' %}" class="rs-btn-primary px-8 py-3 rounded-lg font-medium hover:opacity-80 transition-all scale-95 active:scale-100">
-                    Book a Mat
-                </a>
-            </div>
-        </div>
-    </nav>
-
-    <main class="pt-24">
+    <div class="pt-6">
         {# Back to Home #}
         <div class="max-w-screen-2xl mx-auto px-6 md:px-8 pt-6">
             <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rs-text-on-surface/60 hover:rs-text-primary font-medium transition-all duration-300">
@@ -154,7 +122,7 @@
             <div class="relative z-10 text-center max-w-4xl mx-auto">
                 <span class="inline-block mb-6 tracking-[0.4em] rs-text-secondary font-bold text-xs uppercase">Est. {% now "Y" %}</span>
                 <h1 class="rs-headline text-6xl md:text-8xl rs-text-primary font-bold mb-8 leading-tight tracking-tight">
-                    The Wisdom of <br/>Kailasa
+                    The Wisdom of <br/>Kailaasa
                 </h1>
                 <p class="text-xl md:text-2xl rs-text-on-surface-variant font-light max-w-2xl mx-auto leading-relaxed italic">
                     A digital altar where ancient tradition meets contemporary mindfulness.
@@ -169,7 +137,7 @@
                     <h2 class="rs-headline text-4xl md:text-5xl rs-text-primary mb-10 leading-snug">Our Philosophy</h2>
                     <div class="space-y-8 text-lg md:text-xl rs-text-on-surface leading-loose font-light italic">
                         <p>
-                            Yoga is not a destination, but a return. At Kailasa, we believe the body is a living temple, and breath is the bridge between the physical and the infinite. Our mission is to preserve the "Radiant Sanctuary"—a space of intentionality where every movement is a prayer and every breath is a renewal.
+                            Yoga is not a destination, but a return. At Kailaasa, we believe the body is a living temple, and breath is the bridge between the physical and the infinite. Our mission is to preserve the "Radiant Sanctuary"—a space of intentionality where every movement is a prayer and every breath is a renewal.
                         </p>
                         <p>
                             We reject the noise of modern aesthetics in favor of the quiet hum of presence. Here, we offer more than classes; we offer a container for transformation, guided by the wisdom of the Himalayan lineages and the science of the nervous system.
@@ -280,7 +248,7 @@
                         <div class="md:w-1/2 md:text-right">
                             <span class="text-sm font-bold tracking-widest rs-text-secondary mb-2 block uppercase">Present: The Radiance</span>
                             <h3 class="rs-headline text-2xl rs-text-primary mb-4">Global Sanctuary</h3>
-                            <p class="rs-text-on-surface-variant leading-relaxed">Yoga Kailasa now breathes life into thousands of practitioners worldwide, maintaining the intimacy of a private mountain retreat.</p>
+                            <p class="rs-text-on-surface-variant leading-relaxed">Yoga Kailaasa now breathes life into thousands of practitioners worldwide, maintaining the intimacy of a private mountain retreat.</p>
                         </div>
                         <div class="rs-timeline-dot hidden md:block"></div>
                         <div class="md:w-1/2"></div>
@@ -295,7 +263,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
                     <div class="order-2 md:order-1">
                         <div class="relative">
-                            <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=600&fit=crop" alt="Yoga Kailasa Team" class="w-full h-auto rounded-lg shadow-xl">
+                            <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=600&fit=crop" alt="Yoga Kailaasa Team" class="w-full h-auto rounded-lg shadow-xl">
                             <div class="absolute -top-12 -right-12 w-48 h-48 rs-bg-primary-container/20 rounded-full blur-3xl -z-10"></div>
                         </div>
                     </div>
@@ -348,22 +316,8 @@
                 </div>
             </div>
         </section>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="rs-bg-surface-container-high w-full py-16 px-6 md:px-8 mt-20">
-        <div class="max-w-screen-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-center md:text-left">
-            <div>
-                <div class="rs-headline text-lg rs-text-primary mb-4">Yoga Kailasa</div>
-                <p class="font-['Manrope'] text-sm tracking-wide rs-text-on-surface/60">&copy; {% now "Y" %} Yoga Kailasa. Breathing life into every moment.</p>
-            </div>
-            <div class="flex flex-wrap justify-center md:justify-end gap-8 font-['Manrope'] text-sm tracking-wide">
-                <a href="{% url 'privacy_policy' %}" class="rs-text-on-surface/60 hover:rs-text-secondary underline decoration-secondary/30 underline-offset-4 transition-all">Privacy Policy</a>
-                <a href="{% url 'terms_of_service' %}" class="rs-text-on-surface/60 hover:rs-text-secondary underline decoration-secondary/30 underline-offset-4 transition-all">Terms of Service</a>
-                <a href="{% url 'contact' %}" class="rs-text-on-surface/60 hover:rs-text-secondary underline decoration-secondary/30 underline-offset-4 transition-all">Contact</a>
-                <a href="{% url 'blog_list' %}" class="rs-text-on-surface/60 hover:rs-text-secondary underline decoration-secondary/30 underline-offset-4 transition-all font-bold rs-text-primary">Journal</a>
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}

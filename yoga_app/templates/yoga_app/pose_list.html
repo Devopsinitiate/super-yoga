@@ -2,13 +2,12 @@
 {% load static %}
 {% load app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Sacred Postures - Yoga Kailasa{% endblock %}
+{% block title %}Sacred Postures - Yoga Kailaasa{% endblock %}
 
-{% block meta_description %}Explore a wide range of yoga asanas and poses at Yoga Kailasa. Filter by difficulty and search for specific poses to enhance your practice.{% endblock %}
+{% block meta_description %}Explore a wide range of yoga asanas and poses at Yoga Kailaasa. Filter by difficulty and search for specific poses to enhance your practice.{% endblock %}
 
-{% block og_title %}Sacred Postures - Yoga Kailasa{% endblock %}
-{% block og_description %}Explore a wide range of yoga asanas and poses at Yoga Kailasa. Filter by difficulty and search for specific poses to enhance your practice.{% endblock %}
+{% block og_title %}Sacred Postures - Yoga Kailaasa{% endblock %}
+{% block og_description %}Explore a wide range of yoga asanas and poses at Yoga Kailaasa. Filter by difficulty and search for specific poses to enhance your practice.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_pose_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -106,10 +105,6 @@
     .pose-list-page > #backToTopBtn {
         display: none !important;
     }
-    .pose-list-page > main {
-        padding: 0 !important;
-    }
-    
     /* Hide horizontal scrollbar */
     .rs-no-scrollbar::-webkit-scrollbar {
         display: none;
@@ -124,93 +119,14 @@
 {% block content %}
 <div class="pose-list-page rs-surface min-h-screen selection:bg-[#f59e0b]/30">
     {# Top Navigation Bar #}
-    <header class="rs-glass fixed top-0 left-0 right-0 z-50">
-        <div class="flex justify-between items-center w-full px-6 md:px-8 py-4 max-w-screen-2xl mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl rs-headline rs-primary tracking-wide">Yoga Kailasa</a>
-            <nav class="hidden md:flex gap-10">
-                <a href="{% url 'breathing' %}" class="rs-on-surface-variant/70 font-medium hover:rs-secondary transition-colors duration-300">Practice</a>
-                <a href="{% url 'poses' %}" class="rs-primary font-bold border-b-2 border-[#855300] pb-1">Poses</a>
-                <a href="{% url 'booking' %}" class="rs-on-surface-variant/70 font-medium hover:rs-secondary transition-colors duration-300">Retreats</a>
-                <a href="{% url 'about' %}" class="rs-on-surface-variant/70 font-medium hover:rs-secondary transition-colors duration-300">Philosophy</a>
-            </nav>
-            <div class="flex items-center gap-4 md:gap-6">
-                {% if user.is_authenticated %}
-                <a href="{% url 'booking' %}" class="hidden md:inline-block rs-btn-primary px-6 py-2.5 rounded-lg font-semibold hover:opacity-90 transition-all">
-                    Book a Class
-                </a>
-                <button id="mobile-notification-bell" class="md:hidden text-[#534434] hover:text-[#855300] text-xl relative">
-                    <i class="fas fa-bell"></i>
-                    {% if unread_notifications_count > 0 %}
-                        <span class="notification-count" id="mobile-notification-count">{{ unread_notifications_count }}</span>
-                    {% endif %}
-                </button>
-                {% endif %}
-                <button type="button" id="mobile-menu-button-page" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-        </div>
-        <div class="bg-[#f1e7db] h-[1px] w-full block"></div>
-    </header>
 
     {# Mobile Menu Overlay #}
-    <div id="mobile-menu-overlay-page" class="fixed inset-0 bg-black/50 z-40 hidden" style="transition: opacity 0.3s ease-out, visibility 0.3s ease-out; opacity: 0; visibility: hidden;"></div>
+
 
     {# Mobile Menu Sidebar #}
-    <div id="mobile-menu-page" class="fixed top-0 right-0 w-64 h-full bg-white shadow-lg z-50 p-6 pb-20 transform translate-x-full md:hidden overflow-y-auto" style="transition: transform 0.3s ease-out;">
-        <div class="flex justify-end mb-6">
-            <button id="close-mobile-menu-page" class="text-[#534434] text-2xl focus:outline-none">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <nav class="flex flex-col space-y-4">
-            <a href="{% url 'home' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Home</a>
-            <a href="{% url 'courses' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Courses</a>
-            <a href="{% url 'poses' %}" class="text-[#855300] font-bold text-lg">Poses</a>
-            <a href="{% url 'breathing' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Breathing</a>
-            <a href="{% url 'consultant_list' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Consultants</a>
-            <a href="{% url 'blog_list' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Blog</a>
-            <a href="{% url 'booking' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Booking</a>
-            <a href="{% url 'contact' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">Contact</a>
-            <a href="{% url 'about' %}" class="text-[#534434] hover:text-[#855300] font-medium text-lg">About</a>
 
-            {% if user.is_authenticated %}
-                <div class="border-t border-[#d8c3ad]/30 pt-4 mt-4">
-                    <a href="{% url 'profile_edit' %}" class="flex items-center text-[#534434] hover:text-[#855300] font-medium text-lg mb-2">
-                        {% if user_profile.profile_picture %}
-                            <img src="{{ user_profile.profile_picture.url }}" alt="Profile Picture" class="w-8 h-8 rounded-full object-cover mr-2">
-                        {% else %}
-                            <div class="w-8 h-8 rounded-full bg-[#f7ece1] flex items-center justify-center mr-2">
-                                <i class="fas fa-user text-[#855300] text-sm"></i>
-                            </div>
-                        {% endif %}
-                        {{ user.username }}
-                    </a>
-                    <a href="{% url 'all_notifications' %}" class="block px-2 py-1 text-[#534434] hover:bg-[#fdf2e7] rounded-md relative">
-                        <i class="fas fa-bell mr-2 text-[#855300]"></i> Notifications
-                        {% if unread_notifications_count > 0 %}
-                            <span class="notification-count">{{ unread_notifications_count }}</span>
-                        {% endif %}
-                    </a>
-                    <a href="{% url 'dashboard' %}" class="block px-2 py-1 text-[#534434] hover:bg-[#fdf2e7] rounded-md"><i class="fas fa-tachometer-alt mr-2 text-[#855300]"></i> Dashboard</a>
-                    <a href="{% url 'profile_edit' %}" class="block px-2 py-1 text-[#534434] hover:bg-[#fdf2e7] rounded-md"><i class="fas fa-user mr-2 text-[#855300]"></i> My Profile</a>
-                    <form action="{% url 'logout' %}" method="post" class="block w-full mt-2">
-                        {% csrf_token %}
-                        <button type="submit" class="w-full text-left py-2 text-white bg-[#a73a00] hover:bg-[#855300] font-bold text-lg flex items-center justify-center rounded">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Logout
-                        </button>
-                    </form>
-                </div>
-            {% else %}
-                <div class="border-t border-[#d8c3ad]/30 pt-4 mt-4">
-                    <a href="{% url 'login' %}" class="block text-[#534434] hover:text-[#855300] font-medium text-lg">Login</a>
-                    <a href="{% url 'register' %}" class="block rs-btn-primary px-5 py-2 rounded-lg shadow-md transition duration-300 text-center mt-3">Sign Up</a>
-                </div>
-            {% endif %}
-        </nav>
-    </div>
 
-    <main>
+    <div>
         {# Back to Home #}
         <div class="max-w-7xl mx-auto px-6 md:px-12 pt-6">
             <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rs-on-surface-variant hover:rs-primary font-medium transition-colors">
@@ -311,7 +227,7 @@
                                 {% if pose.sanskrit_name %}
                                 <p class="text-lg italic rs-headline rs-secondary mb-4">{{ pose.sanskrit_name }}</p>
                                 {% endif %}
-                                <p class="rs-on-surface-variant max-w-lg leading-relaxed mb-6">{{ pose.description|striptags|truncatechars:200 }}</p>
+                                <p class="rs-on-surface-variant max-w-lg leading-relaxed mb-6">{{ pose.description|plain_text|truncatechars:200 }}</p>
                                 <span class="inline-flex items-center gap-2 rs-primary font-bold uppercase text-xs tracking-widest group-hover:gap-4 transition-all">
                                     Explore Alignment <i class="fas fa-arrow-right text-sm"></i>
                                 </span>
@@ -340,7 +256,7 @@
                             {% if pose.sanskrit_name %}
                             <p class="text-md italic rs-headline rs-secondary mb-3">{{ pose.sanskrit_name }}</p>
                             {% endif %}
-                            <p class="text-sm rs-on-surface-variant leading-relaxed mb-4">{{ pose.description|striptags|truncatechars:120 }}</p>
+                            <p class="text-sm rs-on-surface-variant leading-relaxed mb-4">{{ pose.description|plain_text|truncatechars:120 }}</p>
                             <span class="inline-flex items-center gap-2 rs-primary font-bold uppercase text-xs tracking-widest">
                                 View Pose <i class="fas fa-arrow-right text-sm"></i>
                             </span>
@@ -418,23 +334,9 @@
                 </form>
             </div>
         </section>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="rs-surface-dim w-full py-12 px-6 md:px-12">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-6 max-w-7xl mx-auto">
-            <div class="rs-headline text-lg rs-primary">Yoga Kailasa</div>
-            <div class="flex flex-wrap justify-center gap-8 font-['Manrope'] text-sm tracking-tight">
-                <a href="{% url 'privacy_policy' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Privacy Policy</a>
-                <a href="{% url 'about' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Terms of Service</a>
-                <a href="{% url 'blog_list' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Journal</a>
-                <a href="{% url 'contact' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Contact</a>
-            </div>
-            <div class="rs-on-surface-variant/60 text-xs">
-                &copy; {% now "Y" %} Yoga Kailasa. Crafted for Radiant Sanctuaries.
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}
 

@@ -21,8 +21,6 @@
     Default content padding-top is 5rem (80px) to clear the nav.
 #}
 
-{% block base_header %}{% endblock %}
-
 {% block extra_css %}
 <style>
   /* Default font stack — override via detail_fonts block */
@@ -36,26 +34,7 @@
 {% block content %}
 {# ── Custom fixed navigation ─────────────────────────────────────────────── #}
 {% block detail_nav %}
-<nav class="fixed top-0 w-full z-50 rs-glass border-b border-[#d8c3ad]/10">
-  <div class="flex justify-between items-center px-6 md:px-8 h-20 max-w-screen-2xl mx-auto">
-    <a href="{% url 'home' %}" class="rs-headline text-2xl font-semibold italic rs-primary">Yoga Kailasa</a>
-    <div class="hidden md:flex items-center gap-8">
-      <a href="{% url 'courses' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Courses</a>
-      <a href="{% url 'breathing' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Practice</a>
-      <a href="{% url 'blog_list' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Journal</a>
-      <a href="{% url 'booking' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Retreats</a>
-    </div>
-    <div class="flex items-center gap-4">
-      {% if user.is_authenticated %}
-      <a href="{% url 'profile_edit' %}" class="rs-on-surface-variant hover:rs-primary transition-colors">
-        <i class="fas fa-user-circle text-xl"></i>
-      </a>
-      {% else %}
-      <a href="{% url 'login' %}" class="rs-on-surface-variant hover:rs-primary font-medium transition-all">Sign In</a>
-      {% endif %}
-    </div>
-  </div>
-</nav>
+
 {% endblock %}
 
 {# ── Page content — override in child templates ──────────────────────────── #}

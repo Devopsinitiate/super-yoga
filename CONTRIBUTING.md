@@ -1,4 +1,4 @@
-We welcome contributions to the Yoga Kailasa project! To ensure a smooth collaboration, please follow these guidelines.
+We welcome contributions to the Yoga Kailaasa project! To ensure a smooth collaboration, please follow these guidelines.
 
 ### How to Contribute
 
@@ -76,4 +76,4 @@ If you find a bug, please open an issue on the GitHub repository. Provide a clea
 
 Feel free to open an issue to suggest new features. Describe the feature, why it would be useful, and how it might be implemented.
 
-Thank you for contributing to Yoga Kailasa!
+Thank you for contributing to Yoga Kailaasa!

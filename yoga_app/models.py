@@ -193,7 +193,7 @@ class BreathingTechnique(models.Model):
 # Model for Yoga Courses
 class Course(models.Model):
     """
-    Represents a yoga course offered by Yoga Kailasa.
+    Represents a yoga course offered by Yoga Kailaasa.
     """
     title = models.CharField(max_length=200, help_text="Title of the yoga course.", db_index=True) # Added db_index
     description = CKEditor5Field(help_text="A detailed description of the course content (visible to all).")

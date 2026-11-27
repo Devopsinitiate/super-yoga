@@ -1,12 +1,11 @@
 {% extends 'yoga_app/base.html' %}
-{% load static %}
+{% load static app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Sanctuary Booking - Yoga Kailasa{% endblock %}
+{% block title %}Sanctuary Booking - Yoga Kailaasa{% endblock %}
 
 {% block meta_description %}Schedule a personalized yoga or wellness consultation with our expert team. Book your session easily online.{% endblock %}
 
-{% block og_title %}Book Your Consultation - Yoga Kailasa{% endblock %}
+{% block og_title %}Book Your Consultation - Yoga Kailaasa{% endblock %}
 {% block og_description %}Schedule a personalized yoga or wellness consultation with our expert team. Book your session easily online.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_booking_og_image.jpg' %}{% endblock %}
 
@@ -14,13 +13,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
     /* Override base.html styles for booking page */
-    body.booking-active > header,
-    body.booking-active #mobile-menu,
-    body.booking-active #mobile-menu-overlay,
-    body.booking-active #backToTopBtn,
-    body.booking-active > footer {
-        display: none !important;
-    }
     body.booking-active > main {
         padding: 0 !important;
     }
@@ -108,36 +100,8 @@
 <script nonce="{{ request.csp_nonce }}">document.body.classList.add('booking-active');</script>
 <div class="booking-page">
     {# Top Navigation Shell #}
-    <nav class="fixed top-0 w-full z-50 rs-glass shadow-[0_8px_30px_rgb(0,0,0,0.04)] h-20">
-        <div class="flex justify-between items-center px-6 md:px-8 h-full w-full max-w-screen-2xl mx-auto">
-            <a href="{% url 'home' %}" class="rs-headline text-2xl font-medium rs-text-amber-950">Yoga Kailasa</a>
-            <div class="hidden md:flex items-center space-x-8">
-                <a href="{% url 'courses' %}" class="rs-text-stone-600 font-medium hover:rs-text-primary transition-all duration-300">Classes</a>
-                <a href="{% url 'booking' %}" class="rs-text-primary font-medium hover:rs-text-primary transition-all duration-300">Workshops</a>
-                <a href="{% url 'consultant_list' %}" class="rs-text-stone-600 font-medium hover:rs-text-primary transition-all duration-300">Retreats</a>
-                <a href="{% url 'consultant_list' %}" class="rs-text-stone-600 font-medium hover:rs-text-primary transition-all duration-300">Teachers</a>
-            </div>
-            <div class="flex items-center space-x-6">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'booking' %}" class="rs-btn-primary px-6 py-2.5 rounded-lg font-medium text-sm hover:scale-[1.02] active:scale-[0.98] transition-all">Book a Mat</a>
-                {% if user.is_authenticated %}
-                {% if user_profile.profile_picture %}
-                <img src="{{ user_profile.profile_picture.url }}" alt="Yogi Profile" class="w-10 h-10 rounded-full object-cover rs-ring">
-                {% else %}
-                <div class="w-10 h-10 rounded-full rs-bg-surface-container flex items-center justify-center rs-ring">
-                    <i class="fas fa-user rs-text-primary"></i>
-                </div>
-                {% endif %}
-                {% else %}
-                <a href="{% url 'login' %}" class="rs-text-stone-600 hover:rs-text-primary font-medium transition-all">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
 
-    <main class="pt-20">
+    <div class="pt-2">
         {# Back to Home #}
         <div class="max-w-screen-2xl mx-auto px-6 md:px-8 pt-6">
             <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rs-text-stone-600 hover:rs-text-primary font-medium transition-all duration-300">
@@ -185,7 +149,7 @@
                                 <div>
                                     <h4 class="rs-headline text-lg rs-text-on-surface">{{ consultant.name }}</h4>
                                     <p class="text-xs rs-text-primary font-label uppercase tracking-widest mb-2">{{ consultant.specialty }}</p>
-                                    <p class="text-sm rs-text-on-surface-variant leading-relaxed">{{ consultant.bio|striptags|truncatechars:80 }}</p>
+                                    {% if consultant.bio %}<p class="text-sm rs-text-on-surface-variant leading-relaxed">{{ consultant.bio|plain_text|truncatechars:80 }}</p>{% endif %}
                                     <a href="{% url 'consultant_detail' consultant.id %}" class="text-xs rs-text-primary hover:underline mt-1 inline-block">View Profile</a>
                                 </div>
                             </div>
@@ -195,7 +159,7 @@
                         <p class="text-sm rs-text-on-surface-variant">Our guides are being selected with care. Check back soon!</p>
                         {% endif %}
                         <div class="mt-12 pt-12 rs-border-outline-variant border-t">
-                            <h3 class="text-sm font-label uppercase tracking-widest rs-text-on-surface-variant mb-4">Why Kailasa?</h3>
+                            <h3 class="text-sm font-label uppercase tracking-widest rs-text-on-surface-variant mb-4">Why Kailaasa?</h3>
                             <ul class="space-y-4">
                                 <li class="flex items-start gap-3 text-sm rs-text-on-surface-variant">
                                     <i class="fas fa-leaf rs-text-primary text-lg mt-0.5"></i>
@@ -317,7 +281,7 @@
                             <div class="flex flex-col md:flex-row items-center justify-between gap-6 pt-6">
                                 <div class="flex items-center gap-2 text-sm rs-text-on-surface-variant">
                                     <i class="fas fa-lock rs-text-primary text-xl"></i>
-                                    Secure booking via Yoga Kailasa
+                                    Secure booking via Yoga Kailaasa
                                 </div>
                                 <button type="submit" class="w-full md:w-auto rs-btn-primary px-10 py-4 rounded-lg font-bold text-lg hover:opacity-90 active:scale-95 transition-all shadow-xl shadow-[#855300]/10">
                                     Confirm Session Request
@@ -347,22 +311,8 @@
                 </div>
             </div>
         </section>
-    </main>
+    </div>
 
     {# Footer Shell #}
-    <footer class="w-full mt-24 rs-bg-surface-dim">
-        <div class="flex flex-col md:flex-row justify-between items-center px-6 md:px-12 py-16 w-full max-w-screen-2xl mx-auto">
-            <div class="rs-headline italic text-xl rs-text-primary mb-8 md:mb-0">Yoga Kailasa</div>
-            <div class="flex flex-wrap justify-center gap-8 font-sans text-sm uppercase tracking-widest rs-text-stone-500">
-                <a href="{% url 'privacy_policy' %}" class="hover:rs-text-primary underline underline-offset-4 decoration-[#855300]/30 transition-opacity">Privacy</a>
-                <a href="{% url 'about' %}" class="hover:rs-text-primary underline underline-offset-4 decoration-[#855300]/30 transition-opacity">Sustainability</a>
-                <a href="{% url 'contact' %}" class="hover:rs-text-primary underline underline-offset-4 decoration-[#855300]/30 transition-opacity">Studio Policies</a>
-                <a href="{% url 'contact' %}" class="hover:rs-text-primary underline underline-offset-4 decoration-[#855300]/30 transition-opacity">Contact</a>
-            </div>
-            <div class="mt-8 md:mt-0 rs-text-stone-500 font-sans text-xs uppercase tracking-widest">
-                &copy; {% now "Y" %} Yoga Kailasa. Radiant Sanctuary.
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}

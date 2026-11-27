@@ -1,4 +1,4 @@
-# Yoga Kailasa — Project Improvement Notes
+# Yoga Kailaasa — Project Improvement Notes
 
 > **Status:** All items from the original audit have been addressed.
 > This document is kept for reference. See git history for implementation details.

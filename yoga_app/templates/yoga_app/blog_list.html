@@ -2,13 +2,12 @@
 {% load static %}
 {% load app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Journal - Yoga Kailasa{% endblock %}
+{% block title %}Journal - Yoga Kailaasa{% endblock %}
 
-{% block meta_description %}Explore articles and insights on yoga, meditation, wellness, and healthy living from the Yoga Kailasa blog. Find tips, guides, and inspiration.{% endblock %}
+{% block meta_description %}Explore articles and insights on yoga, meditation, wellness, and healthy living from the Yoga Kailaasa blog. Find tips, guides, and inspiration.{% endblock %}
 
-{% block og_title %}Yoga Kailasa Journal - Insights for Your Wellness Journey{% endblock %}
-{% block og_description %}Explore articles and insights on yoga, meditation, wellness, and healthy living from the Yoga Kailasa blog. Find tips, guides, and inspiration.{% endblock %}
+{% block og_title %}Yoga Kailaasa Journal - Insights for Your Wellness Journey{% endblock %}
+{% block og_description %}Explore articles and insights on yoga, meditation, wellness, and healthy living from the Yoga Kailaasa blog. Find tips, guides, and inspiration.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_blog_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -102,17 +101,6 @@
         outline: none;
     }
     
-    /* Hide base.html elements */
-    .blog-list-page > header,
-    .blog-list-page > #mobile-menu,
-    .blog-list-page > #mobile-menu-overlay,
-    .blog-list-page > #backToTopBtn {
-        display: none !important;
-    }
-    .blog-list-page > main {
-        padding: 0 !important;
-    }
-    
     /* Line clamp utility */
     .line-clamp-3 {
         display: -webkit-box;
@@ -126,31 +114,8 @@
 {% block content %}
 <div class="blog-list-page rs-surface min-h-screen antialiased">
     {# Top Navigation Bar #}
-    <nav class="fixed top-0 w-full z-50 rs-glass rs-headline antialiased">
-        <div class="flex justify-between items-center px-6 md:px-12 py-6 max-w-[1920px] mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl font-semibold tracking-tight rs-primary">Yoga Kailasa</a>
-            <div class="hidden md:flex items-center space-x-10">
-                <a href="{% url 'home' %}" class="rs-on-surface-variant/70 hover:rs-primary transition-colors duration-300">Sanctuary</a>
-                <a href="{% url 'courses' %}" class="rs-on-surface-variant/70 hover:rs-primary transition-colors duration-300">Classes</a>
-                <a href="{% url 'blog_list' %}" class="rs-primary font-medium border-b-2 border-[#855300]/30 transition-colors duration-300">Journal</a>
-                <a href="{% url 'booking' %}" class="rs-on-surface-variant/70 hover:rs-primary transition-colors duration-300">Retreats</a>
-                <a href="{% url 'consultant_list' %}" class="rs-on-surface-variant/70 hover:rs-primary transition-colors duration-300">Teachers</a>
-            </div>
-            <div class="flex items-center gap-6">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'global_search' %}" class="rs-primary text-2xl hover:opacity-80 transition-all">
-                    <i class="fas fa-search"></i>
-                </a>
-                <a href="{% url 'booking' %}" class="rs-btn-primary px-6 py-2.5 rounded-lg font-medium transition-all hover:opacity-90 active:scale-95">
-                    Book a Session
-                </a>
-            </div>
-        </div>
-    </nav>
 
-    <main class="pt-32 pb-24">
+    <div class="pt-12 pb-24">
         {# Hero Header #}
         <header class="max-w-7xl mx-auto px-6 md:px-12 mb-20 text-center md:text-left">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
@@ -222,7 +187,7 @@
                                 <span>BY {{ post.author.username|upper }}</span>
                             </div>
                             <h2 class="text-4xl rs-headline font-bold rs-on-surface mb-4 leading-snug group-hover:rs-primary transition-colors">{{ post.title }}</h2>
-                            <p class="text-lg rs-on-surface-variant mb-6 leading-relaxed">{{ post.excerpt|striptags|truncatechars:200|safe }}</p>
+                            <p class="text-lg rs-on-surface-variant mb-6 leading-relaxed">{{ post.excerpt|plain_text|truncatechars:200|safe }}</p>
                             <span class="inline-flex items-center gap-2 font-semibold rs-primary hover:gap-4 transition-all">
                                 Read the Journey <i class="fas fa-arrow-right"></i>
                             </span>
@@ -242,7 +207,7 @@
                         <span class="text-xs font-bold uppercase tracking-widest rs-secondary mb-3">{{ post.category.name }}</span>
                         {% endif %}
                         <h3 class="text-2xl rs-headline font-bold rs-on-surface mb-4 group-hover:rs-primary transition-colors">{{ post.title }}</h3>
-                        <p class="rs-on-surface-variant mb-6 text-sm flex-grow">{{ post.excerpt|striptags|truncatechars:120|safe }}</p>
+                        <p class="rs-on-surface-variant mb-6 text-sm flex-grow">{{ post.excerpt|plain_text|truncatechars:120|safe }}</p>
                         <div class="pt-6 border-t border-[#d8c3ad]/30 text-sm font-medium rs-on-surface-variant">
                             {{ post.published_date|timesince }} ago
                         </div>
@@ -265,7 +230,7 @@
                         <span class="text-xs font-bold uppercase tracking-widest rs-secondary mb-3 block">{{ post.category.name }}</span>
                         {% endif %}
                         <h3 class="text-2xl rs-headline font-bold rs-on-surface mb-3 group-hover:rs-primary transition-colors">{{ post.title }}</h3>
-                        <p class="rs-on-surface-variant text-sm mb-4 leading-relaxed line-clamp-3">{{ post.excerpt|striptags|truncatechars:150|safe }}</p>
+                        <p class="rs-on-surface-variant text-sm mb-4 leading-relaxed line-clamp-3">{{ post.excerpt|plain_text|truncatechars:150|safe }}</p>
                         <div class="text-xs rs-outline font-medium">{{ post.published_date|date:"F d, Y" }} • BY {{ post.author.username|upper }}</div>
                     </a>
                 </article>
@@ -344,34 +309,8 @@
                 </div>
             </div>
         </section>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="w-full relative bottom-0 rs-surface-container-high font-['Manrope'] text-sm tracking-wide">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 px-6 md:px-12 py-16 w-full items-end max-w-7xl mx-auto">
-            <div class="space-y-6">
-                <div class="rs-headline italic text-2xl rs-primary">Yoga Kailasa</div>
-                <p class="rs-on-surface-variant/60 max-w-xs leading-relaxed">
-                    Elevating the human spirit through the intersection of ancient lineage and modern movement.
-                </p>
-                <div class="flex gap-6 rs-primary">
-                    <a href="#" class="hover:opacity-70 transition-opacity"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="hover:opacity-70 transition-opacity"><i class="fab fa-pinterest"></i></a>
-                    <a href="#" class="hover:opacity-70 transition-opacity"><i class="fab fa-spotify"></i></a>
-                </div>
-            </div>
-            <div class="flex flex-col items-start md:items-end gap-8">
-                <div class="flex flex-wrap gap-x-8 gap-y-4 md:justify-end">
-                    <a href="{% url 'privacy_policy' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Privacy Policy</a>
-                    <a href="{% url 'terms_of_service' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Terms of Service</a>
-                    <a href="{% url 'contact' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Studio Etiquette</a>
-                    <a href="{% url 'contact' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Careers</a>
-                </div>
-                <div class="rs-on-surface-variant/40">
-                    &copy; {% now "Y" %} Yoga Kailasa. Radiant Sanctuary.
-                </div>
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}

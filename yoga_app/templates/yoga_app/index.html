@@ -2,12 +2,12 @@
 {% load static %}
 {% load app_filters %}
 
-{% block title %}Yoga Kailasa - Journey to Inner Peace{% endblock %}
+{% block title %}Yoga Kailaasa - Journey to Inner Peace{% endblock %}
 
-{% block meta_description %}Yoga Kailasa offers comprehensive online yoga courses, breathing techniques, and personalized consultations to help you achieve inner peace and physical well-being. Join our community today!{% endblock %}
+{% block meta_description %}Yoga Kailaasa offers comprehensive online yoga courses, breathing techniques, and personalized consultations to help you achieve inner peace and physical well-being. Join our community today!{% endblock %}
 
-{% block og_title %}Yoga Kailasa - Journey to Inner Peace{% endblock %}
-{% block og_description %}Yoga Kailasa offers comprehensive online yoga courses, breathing techniques, and personalized consultations to help you achieve inner peace and physical well-being. Join our community today!{% endblock %}
+{% block og_title %}Yoga Kailaasa - Journey to Inner Peace{% endblock %}
+{% block og_description %}Yoga Kailaasa offers comprehensive online yoga courses, breathing techniques, and personalized consultations to help you achieve inner peace and physical well-being. Join our community today!{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/hero_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -126,14 +126,6 @@
         outline: none;
     }
     
-    /* Hide base.html elements that conflict */
-    .home-page > header,
-    .home-page > #mobile-menu,
-    .home-page > #mobile-menu-overlay,
-    .home-page > #backToTopBtn {
-        display: none !important;
-    }
-    
     /* Hide horizontal scrollbar for pose scroll */
     .rs-no-scrollbar::-webkit-scrollbar {
         display: none;
@@ -188,7 +180,7 @@
                 <span class="rs-secondary font-semibold tracking-widest uppercase text-sm mb-4 block">Our Philosophy</span>
                 <h2 class="rs-headline text-5xl font-bold rs-primary mb-8 leading-tight">Wisdom In Every Breath</h2>
                 <p class="rs-on-surface-variant text-lg leading-relaxed mb-6">
-                    At Yoga Kailasa, we believe movement is the gateway to stillness. Our sanctuary is designed to bridge the gap between traditional Vedic teachings and the rhythmic demands of contemporary life.
+                    At Yoga Kailaasa, we believe movement is the gateway to stillness. Our sanctuary is designed to bridge the gap between traditional Vedic teachings and the rhythmic demands of contemporary life.
                 </p>
                 <p class="rs-on-surface-variant text-lg leading-relaxed mb-8">
                     Every posture is an inquiry, every breath a return. We don't just teach poses; we cultivate awareness, resilience, and a deep-seated sense of inner peace that transcends the mat.
@@ -206,7 +198,7 @@
     <section class="py-32 overflow-hidden rs-surface">
         <div class="px-6 md:px-12 max-w-7xl mx-auto mb-16">
             <h2 class="rs-headline text-4xl font-bold rs-primary">Sacred Postures</h2>
-            <p class="rs-on-surface-variant mt-4">Master the foundational movements of the Kailasa lineage.</p>
+            <p class="rs-on-surface-variant mt-4">Master the foundational movements of the Kailaasa lineage.</p>
         </div>
         <div class="flex overflow-x-auto gap-8 px-6 md:px-12 pb-12 snap-x rs-no-scrollbar">
             {% for pose in yoga_poses %}
@@ -226,7 +218,7 @@
                         {% if pose.sanskrit_name %}
                         <p class="text-sm rs-on-surface-variant mt-2 italic rs-headline">{{ pose.sanskrit_name }}</p>
                         {% endif %}
-                        <p class="text-sm rs-on-surface-variant mt-4 leading-relaxed">{{ pose.description|striptags|truncatechars:80 }}</p>
+                        <p class="text-sm rs-on-surface-variant mt-4 leading-relaxed">{{ pose.description|plain_text|truncatechars:80 }}</p>
                     </div>
                 </a>
             </div>
@@ -335,7 +327,7 @@
                                     {% endif %}
                                 </div>
                                 <h3 class="rs-headline text-3xl font-bold rs-primary mb-4 leading-tight">{{ course.title }}</h3>
-                                <p class="rs-on-surface-variant mb-6 leading-relaxed">{{ course.description|striptags|truncatechars:150 }}</p>
+                                <p class="rs-on-surface-variant mb-6 leading-relaxed">{{ course.description|plain_text|truncatechars:150 }}</p>
                             </div>
                             <div class="flex items-center justify-between border-t border-[#d8c3ad]/30 pt-6">
                                 <div class="flex items-center gap-2">
@@ -361,7 +353,7 @@
                             {% endif %}
                         </div>
                         <h3 class="rs-headline text-2xl font-bold rs-primary mb-4">{{ course.title }}</h3>
-                        <p class="rs-on-surface-variant leading-relaxed mb-6">{{ course.description|striptags|truncatechars:100 }}</p>
+                        <p class="rs-on-surface-variant leading-relaxed mb-6">{{ course.description|plain_text|truncatechars:100 }}</p>
                     </div>
                     <div class="flex items-center justify-between border-t border-[#d8c3ad]/30 pt-6">
                         <span class="text-sm font-medium">{{ course.instructor_name }}</span>
@@ -394,7 +386,7 @@
         <div class="max-w-7xl mx-auto">
             <div class="text-center mb-20">
                 <h2 class="rs-headline text-5xl font-bold rs-primary mb-6">Your Guides</h2>
-                <p class="rs-on-surface-variant text-lg max-w-2xl mx-auto">Learn from practitioners who have dedicated their lives to the lineage of Kailasa.</p>
+                <p class="rs-on-surface-variant text-lg max-w-2xl mx-auto">Learn from practitioners who have dedicated their lives to the lineage of Kailaasa.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12">
                 {% for consultant in consultants|slice:":3" %}
@@ -410,7 +402,7 @@
                     </div>
                     <h3 class="rs-headline text-2xl font-bold rs-primary mb-2">{{ consultant.name }}</h3>
                     <p class="rs-secondary font-medium mb-4 italic">{{ consultant.specialty }}</p>
-                    <p class="rs-on-surface-variant text-sm leading-relaxed px-4">{{ consultant.bio|striptags|truncatechars:120 }}</p>
+                    {% if consultant.bio %}<p class="rs-on-surface-variant text-sm leading-relaxed px-4">{{ consultant.bio|plain_text|truncatechars:120 }}</p>{% endif %}
                     {% if consultant.is_available %}
                     <span class="inline-block mt-3 text-xs uppercase tracking-widest font-bold text-emerald-600">
                         <i class="fas fa-check-circle mr-1"></i> Available
@@ -525,28 +517,5 @@
     </section>
 
     {# Footer Area (Tonal Shift) #}
-    <footer class="rs-surface-dim pt-16 pb-12">
-        <div class="max-w-7xl mx-auto px-12">
-            <div class="flex flex-col md:flex-row justify-between items-center border-t border-[#1f1b14]/5 pt-8">
-                <div class="text-lg rs-headline italic rs-primary mb-8 md:mb-0">
-                    Yoga Kailasa
-                </div>
-                <div class="flex flex-wrap justify-center gap-8 mb-8 md:mb-0">
-                    <a href="{% url 'home' %}" class="text-sm uppercase tracking-widest rs-on-surface-variant/60 hover:rs-primary transition-all">Home</a>
-                    <a href="{% url 'courses' %}" class="text-sm uppercase tracking-widest rs-on-surface-variant/60 hover:rs-primary transition-all">Courses</a>
-                    <a href="{% url 'about' %}" class="text-sm uppercase tracking-widest rs-on-surface-variant/60 hover:rs-primary transition-all">About</a>
-                    <a href="{% url 'contact' %}" class="text-sm uppercase tracking-widest rs-on-surface-variant/60 hover:rs-primary transition-all">Contact</a>
-                </div>
-                <div class="flex gap-6">
-                    <a href="#" class="rs-on-surface-variant hover:rs-secondary transition-colors"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" class="rs-on-surface-variant hover:rs-secondary transition-colors"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="rs-on-surface-variant hover:rs-secondary transition-colors"><i class="fab fa-youtube"></i></a>
-                </div>
-            </div>
-            <div class="text-center mt-12">
-                <p class="text-sm uppercase tracking-widest rs-on-surface-variant/60">&copy; {% now "Y" %} Yoga Kailasa. Radiant Sanctuary for the Soul.</p>
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}

@@ -1,14 +1,14 @@
 {% extends 'yoga_app/base.html' %}
-{% load static %}
+{% load static app_filters %}
 
-{% block title %}{{ topic.title }} - Discussion - {{ course.title }} - Yoga Kailasa{% endblock %}
+{% block title %}{{ topic.title }} - Discussion - {{ course.title }} - Yoga Kailaasa{% endblock %}
 
 {# NEW: Dynamic Meta Description for SEO #}
-{% block meta_description %}Discussion topic: "{{ topic.title }}" in the "{{ course.title }}" course forum. Posted by {{ topic.user.username }}. {{ topic.content|striptags|truncatechars:160 }}{% endblock %}
+{% block meta_description %}Discussion topic: "{{ topic.title }}" in the "{{ course.title }}" course forum. Posted by {{ topic.user.username }}. {{ topic.content|plain_text|truncatechars:160 }}{% endblock %}
 
 {# NEW: Dynamic Open Graph Tags for Social Sharing #}
 {% block og_title %}{{ topic.title }} - Discussion - {{ course.title }}{% endblock %}
-{% block og_description %}Discussion topic: "{{ topic.title }}" in the "{{ course.title }}" course forum. Posted by {{ topic.user.username }}. {{ topic.content|striptags|truncatechars:200 }}{% endblock %}
+{% block og_description %}Discussion topic: "{{ topic.title }}" in the "{{ course.title }}" course forum. Posted by {{ topic.user.username }}. {{ topic.content|plain_text|truncatechars:200 }}{% endblock %}
 {% block og_image %}{% if course.display_image %}{{ course.display_image }}{% else %}{% static 'yoga_app/images/default_discussion_og_image.jpg' %}{% endif %}{% endblock %}
 
 

@@ -34,7 +34,7 @@ def newsletter_subscribe_view(request):
             email = form.cleaned_data['email']
             form.save()
             send_newsletter_email.delay(
-                'Welcome to Yoga Kailasa Newsletter!',
+                'Welcome to Yoga Kailaasa Newsletter!',
                 'Thank you for subscribing to our newsletter.',
                 [email]
             )

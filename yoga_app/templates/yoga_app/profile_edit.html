@@ -1,13 +1,12 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Sanctuary Profile Management - Yoga Kailasa{% endblock %}
+{% block title %}Sanctuary Profile Management - Yoga Kailaasa{% endblock %}
 
-{% block meta_description %}Manage your Yoga Kailasa user profile. Update your email address, change your password, upload a profile picture, or update your bio securely.{% endblock %}
+{% block meta_description %}Manage your Yoga Kailaasa user profile. Update your email address, change your password, upload a profile picture, or update your bio securely.{% endblock %}
 
-{% block og_title %}Edit Profile - Yoga Kailasa{% endblock %}
-{% block og_description %}Manage your Yoga Kailasa user profile. Update your email address, change your password, upload a profile picture, or update your bio securely.{% endblock %}
+{% block og_title %}Edit Profile - Yoga Kailaasa{% endblock %}
+{% block og_description %}Manage your Yoga Kailaasa user profile. Update your email address, change your password, upload a profile picture, or update your bio securely.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_profile_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -151,47 +150,11 @@
         transition: all 0.3s ease;
     }
     
-    /* Hide base.html elements */
-    .profile-page > header,
-    .profile-page > #mobile-menu,
-    .profile-page > #mobile-menu-overlay,
-    .profile-page > #backToTopBtn,
-    .profile-page > #toast-container {
-        display: none !important;
-    }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="profile-page min-h-screen">
-    {# Top Navigation #}
-    <header class="w-full top-0 sticky z-50 rs-bg-surface dark:bg-[#1f1b14]">
-        <div class="flex justify-between items-center px-6 md:px-8 py-4 max-w-screen-2xl mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl rs-headline rs-text-primary tracking-tight">Yoga Kailasa</a>
-            <nav class="hidden md:flex gap-8 items-center">
-                <a href="{% url 'courses' %}" class="rs-text-on-surface-variant/70 font-medium hover:rs-text-primary transition-colors duration-300">Practice</a>
-                <a href="{% url 'consultant_list' %}" class="rs-text-on-surface-variant/70 font-medium hover:rs-text-primary transition-colors duration-300">Teachers</a>
-                <a href="{% url 'booking' %}" class="rs-text-on-surface-variant/70 font-medium hover:rs-text-primary transition-colors duration-300">Retreats</a>
-            </nav>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#855300] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'all_notifications' %}" class="rs-text-primary scale-95 active:duration-150">
-                    <i class="fas fa-bell"></i>
-                </a>
-                {% if user_profile.profile_picture %}
-                <img src="{{ user_profile.profile_picture.url }}" alt="User profile avatar" class="w-10 h-10 rounded-full object-cover rs-avatar-ring">
-                {% else %}
-                <div class="w-10 h-10 rounded-full rs-bg-surface-container flex items-center justify-center rs-avatar-ring">
-                    <i class="fas fa-user rs-text-primary"></i>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="rs-bg-surface-container-high h-[1px] w-full"></div>
-    </header>
-
     <div class="max-w-screen-2xl mx-auto flex min-h-screen">
         {# Side Navigation #}
         {# Side Navigation #}
@@ -232,7 +195,7 @@
         </aside>
 
         {# Main Canvas #}
-        <main class="flex-1 rs-bg-surface-container-low min-h-screen">
+        <div class="flex-1 rs-bg-surface-container-low min-h-screen">
             {# Back to Dashboard #}
             <div class="px-8 md:px-12 pt-8">
                 <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 rs-text-on-surface-variant hover:rs-text-primary font-medium transition-colors group">
@@ -447,11 +410,7 @@
             </div>
 
             {# Footer Decorative Element #}
-            <footer class="mt-12 py-12 px-8 rs-bg-surface-dim text-center">
-                <p class="rs-headline italic rs-text-on-surface-variant opacity-60">"The rhythm of the body, the melody of the mind, and the harmony of the soul create the symphony of life."</p>
-                <div class="mt-8 text-xs rs-text-on-surface-variant font-body uppercase tracking-[0.2em]">Yoga Kailasa &copy; {% now "Y" %}</div>
-            </footer>
-        </main>
+</div>
     </div>
 
     {# Delete Confirmation Modal #}

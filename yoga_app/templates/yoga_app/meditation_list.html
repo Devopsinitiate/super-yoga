@@ -1,7 +1,7 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block title %}Meditation Library — Yoga Kailasa{% endblock %}
+{% block title %}Meditation Library — Yoga Kailaasa{% endblock %}
 {% block meta_description %}Guided meditations for sleep, focus, healing, morning awakening, and chakra balancing. Find your stillness.{% endblock %}
 
 {% block extra_css %}
@@ -132,18 +132,5 @@
         </div>
     </section>
 
-    <footer class="py-10 px-6 mt-12" style="background:#f1e7db;">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <p class="rs-headline text-lg font-bold" style="color:#855300;">Yoga Kailasa</p>
-            <div class="flex gap-6 text-xs uppercase tracking-widest" style="color:#867461;">
-                <a href="{% url 'poses' %}" class="hover:underline">Poses</a>
-                <a href="{% url 'breathing' %}" class="hover:underline">Breathing</a>
-                <a href="{% url 'mudras' %}" class="hover:underline">Mudras</a>
-                <a href="{% url 'meditations' %}" class="hover:underline" style="color:#855300;font-weight:600;">Meditation</a>
-                <a href="{% url 'chakra_guide' %}" class="hover:underline">Chakras</a>
-            </div>
-            <p class="text-xs" style="color:#867461;">© {% now "Y" %} Yoga Kailasa</p>
-        </div>
-    </footer>
 </div>
 {% endblock %}

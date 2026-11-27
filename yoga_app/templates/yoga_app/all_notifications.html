@@ -1,8 +1,7 @@
 {% extends 'yoga_app/base.html' %}
 {% load static %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Your Radiant Updates - Yoga Kailasa{% endblock %}
+{% block title %}Your Radiant Updates - Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -69,14 +68,6 @@
         transform: translateY(-4px);
     }
     
-    /* Hide base.html elements */
-    .notifications-page > header,
-    .notifications-page > #mobile-menu,
-    .notifications-page > #mobile-menu-overlay,
-    .notifications-page > #backToTopBtn {
-        display: none !important;
-    }
-    
     /* Line clamp utility */
     .line-clamp-1 {
         display: -webkit-box;
@@ -89,33 +80,8 @@
 
 {% block content %}
 <div class="notifications-page">
-    {# Top Navigation #}
-    <header class="rs-bg-surface dark:bg-[#1f1b14] w-full fixed top-0 z-50 rs-glass">
-        <div class="flex justify-between items-center px-6 md:px-8 py-4 w-full max-w-7xl mx-auto rs-headline leading-[1.4]">
-            <a href="{% url 'home' %}" class="text-2xl font-bold rs-text-primary tracking-tight">Yoga Kailasa</a>
-            <nav class="hidden md:flex space-x-8 items-center">
-                <a href="{% url 'courses' %}" class="rs-text-on-surface-variant/70 hover:rs-text-secondary transition-colors duration-300">Practice</a>
-                <a href="{% url 'booking' %}" class="rs-text-on-surface-variant/70 hover:rs-text-secondary transition-colors duration-300">Schedule</a>
-                <a href="{% url 'consultant_list' %}" class="rs-text-on-surface-variant/70 hover:rs-text-secondary transition-colors duration-300">Retreats</a>
-                <a href="{% url 'blog_list' %}" class="rs-text-on-surface-variant/70 hover:rs-text-secondary transition-colors duration-300">Community</a>
-            </nav>
-            <div class="flex items-center space-x-6">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <a href="{% url 'all_notifications' %}" class="rs-text-primary cursor-pointer hover:scale-95 duration-200">
-                    <i class="fas fa-bell"></i>
-                </a>
-                <a href="{% url 'profile_edit' %}" class="rs-text-primary cursor-pointer hover:scale-95 duration-200">
-                    <i class="fas fa-user-circle"></i>
-                </a>
-            </div>
-        </div>
-        <div class="rs-bg-surface-container-high h-px w-full"></div>
-    </header>
-
     {# Main Content #}
-    <main class="pt-32 pb-24 px-6 min-h-screen">
+    <div class="pt-12 pb-24 px-6 min-h-screen">
         <div class="max-w-3xl mx-auto">
             {# Back to Home #}
             <div class="mb-8">
@@ -206,25 +172,9 @@
                 {% endif %}
             </div>
         </div>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="rs-bg-surface-dim py-12 px-8">
-        <div class="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8 opacity-70">
-            <div class="text-center md:text-left">
-                <div class="text-lg rs-headline rs-text-primary mb-2">Yoga Kailasa</div>
-                <p class="text-sm font-body">Nurturing the spirit through movement and mindfulness.</p>
-            </div>
-            <div class="flex gap-8 text-sm font-semibold rs-text-on-surface-variant">
-                <a href="{% url 'privacy_policy' %}" class="hover:rs-text-primary transition-colors">Privacy</a>
-                <a href="{% url 'terms_of_service' %}" class="hover:rs-text-primary transition-colors">Terms</a>
-                <a href="{% url 'contact' %}" class="hover:rs-text-primary transition-colors">Contact</a>
-            </div>
-            <div class="text-sm rs-text-on-surface-variant italic">
-                &copy; {% now "Y" %} Radiant Sanctuary. All rights reserved.
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}
 

@@ -1,4 +1,4 @@
-# Yoga Kailasa
+# Yoga Kailaasa
 
 A full-stack Django platform for online yoga education, wellness practice, and community engagement.
 

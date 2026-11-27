@@ -2,12 +2,12 @@
 {% load static %}
 {% load app_filters %}
 
-{% block title %}Yoga Courses - Yoga Kailasa{% endblock %}
+{% block title %}Yoga Courses - Yoga Kailaasa{% endblock %}
 
-{% block meta_description %}Browse all yoga courses offered by Yoga Kailasa. Filter by price, instructor, duration, and rating to find your perfect online yoga program.{% endblock %}
+{% block meta_description %}Browse all yoga courses offered by Yoga Kailaasa. Filter by price, instructor, duration, and rating to find your perfect online yoga program.{% endblock %}
 
-{% block og_title %}Yoga Courses - Yoga Kailasa{% endblock %}
-{% block og_description %}Browse all yoga courses offered by Yoga Kailasa. Filter by price, instructor, duration, and rating to find your perfect online yoga program.{% endblock %}
+{% block og_title %}Yoga Courses - Yoga Kailaasa{% endblock %}
+{% block og_description %}Browse all yoga courses offered by Yoga Kailaasa. Filter by price, instructor, duration, and rating to find your perfect online yoga program.{% endblock %}
 {% block og_image %}{% static 'yoga_app/images/default_course_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
@@ -375,7 +375,7 @@
                         
                         <p class="rs-on-surface-variant text-sm">Led by {{ course.instructor_name }}</p>
                         
-                        <p class="rs-on-surface-variant text-sm line-clamp-2">{{ course.description|striptags|truncatechars:100|safe }}</p>
+                        <p class="rs-on-surface-variant text-sm line-clamp-2">{{ course.description|plain_text|truncatechars:100|safe }}</p>
                         
                         <div class="pt-4">
                             <a href="{% url 'course_detail' course.id %}" class="inline-flex items-center gap-2 rs-primary font-bold tracking-wide uppercase text-xs group-hover:gap-4 transition-all">
@@ -455,22 +455,6 @@
     {% endif %}
 
     {# Footer Area (Tonal Shift) #}
-    <footer class="rs-surface-dim pt-16 pb-12 mt-20">
-        <div class="max-w-7xl mx-auto px-12 grid grid-cols-1 md:grid-cols-2 lg:flex lg:justify-between items-end gap-12">
-            <div class="space-y-6">
-                <div class="rs-headline text-xl rs-primary">Yoga Kailasa</div>
-                <p class="text-sm tracking-wide uppercase rs-on-surface-variant/60 max-w-xs">
-                    © {% now "Y" %} Yoga Kailasa. The Radiant Sanctuary.
-                </p>
-            </div>
-            <div class="flex flex-wrap gap-8 lg:gap-12">
-                <a href="{% url 'home' %}" class="text-sm tracking-wide uppercase rs-on-surface-variant/60 hover:underline decoration-[#f59e0b]/30 opacity-80 hover:opacity-100 transition-opacity">Home</a>
-                <a href="{% url 'about' %}" class="text-sm tracking-wide uppercase rs-on-surface-variant/60 hover:underline decoration-[#f59e0b]/30 opacity-80 hover:opacity-100 transition-opacity">About</a>
-                <a href="{% url 'contact' %}" class="text-sm tracking-wide uppercase rs-on-surface-variant/60 hover:underline decoration-[#f59e0b]/30 opacity-80 hover:opacity-100 transition-opacity">Contact</a>
-                <a href="{% url 'blog_list' %}" class="text-sm tracking-wide uppercase rs-on-surface-variant/60 hover:underline decoration-[#f59e0b]/30 opacity-80 hover:opacity-100 transition-opacity">Journal</a>
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}
 

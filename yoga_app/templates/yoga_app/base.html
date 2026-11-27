@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Yoga Kailasa - Journey to Inner Peace{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Yoga Kailasa offers comprehensive online yoga courses, breathing techniques, and personalized consultations to help you achieve inner peace and physical well-being. Join our community today!{% endblock %}">
+    <title>{% block title %}Yoga Kailaasa - Journey to Inner Peace{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Yoga Kailaasa offers comprehensive online yoga courses, breathing techniques, and personalized consultations to help you achieve inner peace and physical well-being. Join our community today!{% endblock %}">
     
     {# Open Graph Meta Tags #}
     <meta property="og:title" content="{% block og_title %}{% endblock %}">
@@ -13,7 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:image" content="{% block og_image %}{% static 'yoga_app/images/hero_image.jpg' %}{% endblock %}">
-    <meta property="og:site_name" content="Yoga Kailasa">
+    <meta property="og:site_name" content="Yoga Kailaasa">
     <meta property="og:locale" content="en_US">
 
     <link rel="icon" type="image/x-icon" href="{% static 'yoga_app/images/favicon.ico' %}">
@@ -211,8 +211,8 @@
         <div class="container mx-auto px-4 flex justify-between items-center">
             {# Logo #}
             <a href="{% url 'home' %}" class="flex items-center space-x-2">
-                <img src="{% static 'yoga_app/images/logo.jpg' %}" alt="Yoga Kailasa Logo" class="h-10 w-10 rounded-full object-cover">
-                <span class="text-2xl font-bold rs-headline text-[#855300]">Yoga Kailasa</span>
+                <img src="{% static 'yoga_app/images/logo.jpg' %}" alt="Yoga Kailaasa Logo" class="h-10 w-10 rounded-full object-cover">
+                <span class="text-2xl font-bold rs-headline text-[#855300]">Yoga Kailaasa</span>
             </a>
 
             {# Desktop Navigation #}
@@ -482,7 +482,24 @@
                 <a href="{% url 'contact' %}" class="hover:text-[#855300] transition duration-300 font-medium">Contact</a>
                 <a href="{% url 'about' %}" class="hover:text-[#855300] transition duration-300 font-medium">About</a>
             </div>
-            <p class="text-center text-[#534434]/60 text-sm mb-4">&copy; {% now "Y" %} Yoga Kailasa. All rights reserved.</p>
+            <p class="text-center text-[#534434]/60 text-sm mb-4">&copy; {% now "Y" %} {{ company.trade_name|default:"Yoga Kailaasa" }}. All rights reserved.</p>
+            {# Registered entity disclosure — required for registered businesses #}
+            <div class="text-center text-[#534434]/70 text-xs leading-relaxed mb-6 max-w-2xl mx-auto">
+                {% if company.legal_name %}
+                <p>
+                    {{ company.trade_name|default:"Yoga Kailaasa" }} is a trading name of <strong>{{ company.legal_name }}</strong>{% if company.bn_number %} &middot; BN {{ company.bn_number }}{% elif company.tin %} &middot; TIN {{ company.tin }}{% endif %}
+                </p>
+                {% endif %}
+                {% if company.address %}<p>{{ company.address }}</p>{% endif %}
+                <p>
+                    {% if company.email %}<a href="mailto:{{ company.email }}" class="hover:text-[#855300] transition duration-300">{{ company.email }}</a>{% endif %}
+                    {% if company.phone %}{% if company.email %} &middot; {% endif %}<a href="tel:{{ company.phone }}" class="hover:text-[#855300] transition duration-300">{{ company.phone }}</a>{% endif %}
+                </p>
+                <p class="mt-2 space-x-4">
+                    <a href="{% url 'privacy_policy' %}" class="hover:text-[#855300] transition duration-300 underline">Privacy Policy</a>
+                    <a href="{% url 'terms_of_service' %}" class="hover:text-[#855300] transition duration-300 underline">Terms of Service</a>
+                </p>
+            </div>
             <div class="flex justify-center space-x-6">
                 <a href="#" class="text-[#534434]/60 hover:text-[#855300] transition duration-300"><i class="fab fa-facebook-f text-lg"></i></a>
                 <a href="#" class="text-[#534434]/60 hover:text-[#855300] transition duration-300"><i class="fab fa-twitter text-lg"></i></a>

@@ -2,13 +2,12 @@
 {% load static %}
 {% load app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}{{ post.title }} - Yoga Kailasa Journal{% endblock %}
+{% block title %}{{ post.title }} - Yoga Kailaasa Journal{% endblock %}
 
-{% block meta_description %}{{ post.excerpt|striptags|truncatechars:160 }}{% endblock %}
+{% block meta_description %}{{ post.excerpt|plain_text|truncatechars:160 }}{% endblock %}
 
-{% block og_title %}{{ post.title }} - Yoga Kailasa Journal{% endblock %}
-{% block og_description %}{{ post.excerpt|striptags|truncatechars:200 }}{% endblock %}
+{% block og_title %}{{ post.title }} - Yoga Kailaasa Journal{% endblock %}
+{% block og_description %}{{ post.excerpt|plain_text|truncatechars:200 }}{% endblock %}
 {% block og_image %}{% if post.featured_image %}{{ post.featured_image.url }}{% else %}{% static 'yoga_app/images/default_blog_og_image.jpg' %}{% endif %}{% endblock %}
 
 {% block extra_css %}
@@ -85,14 +84,6 @@
     .rs-input:focus {
         outline: none;
         box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5);
-    }
-    
-    /* Hide base.html elements */
-    .blog-detail-page > header,
-    .blog-detail-page > #mobile-menu,
-    .blog-detail-page > #mobile-menu-overlay,
-    .blog-detail-page > #backToTopBtn {
-        display: none !important;
     }
     
     /* CKEditor content styling */
@@ -179,31 +170,8 @@
 {% block content %}
 <div class="blog-detail-page rs-surface min-h-screen selection:bg-[#f59e0b]/30">
     {# Top Navigation Bar #}
-    <nav class="fixed top-0 w-full z-50 rs-glass shadow-sm shadow-amber-900/5">
-        <div class="flex justify-between items-center px-6 py-5 max-w-screen-2xl mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl rs-headline italic rs-primary">Yoga Kailasa</a>
-            <div class="hidden md:flex items-center space-x-8">
-                <a href="{% url 'courses' %}" class="rs-headline tracking-tight leading-relaxed rs-on-surface-variant/70 hover:rs-primary transition-colors">Practice</a>
-                <a href="{% url 'about' %}" class="rs-headline tracking-tight leading-relaxed rs-on-surface-variant/70 hover:rs-primary transition-colors">Philosophy</a>
-                <a href="{% url 'booking' %}" class="rs-headline tracking-tight leading-relaxed rs-on-surface-variant/70 hover:rs-primary transition-colors">Retreats</a>
-                <a href="{% url 'blog_list' %}" class="rs-headline tracking-tight leading-relaxed rs-primary border-b-2 border-[#855300]/50 pb-1">Journal</a>
-            </div>
-            <div class="flex items-center space-x-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                {% if user.is_authenticated %}
-                <a href="{% url 'profile_edit' %}" class="rs-primary scale-95 active:opacity-80 transition-transform">
-                    <i class="fas fa-user-circle text-xl"></i>
-                </a>
-                {% else %}
-                <a href="{% url 'login' %}" class="rs-on-surface-variant hover:rs-primary font-medium transition-all">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
 
-    <main class="pt-24 pb-20">
+    <div class="pt-6 pb-20">
         {# Back to Blog #}
         <div class="max-w-6xl mx-auto px-6 mb-8">
             <a href="{% url 'blog_list' %}" class="inline-flex items-center gap-2 rs-secondary font-medium group transition-all duration-300">
@@ -220,7 +188,7 @@
                     {% endif %}
                     <h1 class="text-4xl md:text-6xl rs-headline leading-tight rs-on-surface mb-6">{{ post.title }}</h1>
                     {% if post.excerpt %}
-                    <p class="text-lg rs-on-surface-variant font-body leading-relaxed italic">{{ post.excerpt|striptags|truncatechars:200 }}</p>
+                    <p class="text-lg rs-on-surface-variant font-body leading-relaxed italic">{{ post.excerpt|plain_text|truncatechars:200 }}</p>
                     {% endif %}
                 </div>
                 {% if post.featured_image %}
@@ -398,23 +366,9 @@
                 <i class="fas fa-arrow-left mr-2"></i> Back to Journal
             </a>
         </div>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="rs-surface-dim w-full py-12 px-6 md:px-8 border-t border-[#d8c3ad]/10">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-6 max-w-7xl mx-auto">
-            <div class="rs-headline text-lg italic rs-primary">Yoga Kailasa</div>
-            <div class="flex flex-wrap justify-center gap-8 font-['Manrope'] text-sm uppercase tracking-widest">
-                <a href="{% url 'privacy_policy' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Privacy Policy</a>
-                <a href="{% url 'terms_of_service' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Terms of Service</a>
-                <a href="{% url 'blog_list' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Journal Archive</a>
-                <a href="{% url 'contact' %}" class="rs-on-surface-variant/60 hover:rs-primary transition-all">Contact Us</a>
-            </div>
-            <div class="rs-on-surface-variant/60 font-sans text-sm uppercase tracking-widest opacity-80">
-                &copy; {% now "Y" %} Yoga Kailasa. Radiant Sanctuary for the Soul.
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}
 

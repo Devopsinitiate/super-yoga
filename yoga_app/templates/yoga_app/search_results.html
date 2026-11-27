@@ -1,8 +1,7 @@
 {% extends 'yoga_app/base.html' %}
-{% load static %}
+{% load static app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Search Results - Yoga Kailasa{% endblock %}
+{% block title %}Search Results - Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -102,17 +101,6 @@
         background: linear-gradient(135deg, #855300 0%, #f59e0b 100%);
     }
     
-    /* Hide base.html elements */
-    .search-page > header,
-    .search-page > #mobile-menu,
-    .search-page > #mobile-menu-overlay,
-    .search-page > #backToTopBtn {
-        display: none !important;
-    }
-    .search-page > main {
-        padding: 0 !important;
-    }
-    
     /* Line clamp utility */
     .line-clamp-2 {
         display: -webkit-box;
@@ -125,32 +113,7 @@
 
 {% block content %}
 <div class="search-page">
-    {# Top Navigation #}
-    <nav class="fixed top-0 w-full z-50 rs-glass shadow-sm">
-        <div class="flex justify-between items-center px-6 md:px-8 py-4 max-w-screen-2xl mx-auto">
-            <a href="{% url 'home' %}" class="text-2xl rs-headline font-bold rs-text-primary">Yoga Kailasa</a>
-            <div class="hidden md:flex items-center gap-8 rs-headline text-lg tracking-wide">
-                <a href="{% url 'home' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-opacity duration-300">Sanctuary</a>
-                <a href="{% url 'poses' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-opacity duration-300">Practice</a>
-                <a href="{% url 'breathing' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-opacity duration-300">Breathing</a>
-                <a href="{% url 'courses' %}" class="rs-text-on-surface/70 hover:rs-text-primary transition-opacity duration-300">Courses</a>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                {% if user.is_authenticated %}
-                <a href="{% url 'profile_edit' %}" class="rs-text-primary hover:opacity-80 transition-transform duration-200 active:scale-95">
-                    <i class="fas fa-user-circle text-2xl"></i>
-                </a>
-                {% else %}
-                <a href="{% url 'login' %}" class="rs-text-on-surface/70 hover:rs-text-primary font-medium transition-all">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
-
-    <main class="pt-24 pb-32 px-6 md:px-12 max-w-7xl mx-auto">
+    <div class="pt-6 pb-32 px-6 md:px-12 max-w-7xl mx-auto">
         {# Back to Home #}
         <div class="mb-8">
             <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rs-text-on-surface-variant hover:rs-text-primary font-medium transition-colors">
@@ -238,7 +201,7 @@
                             {% if pose.sanskrit_name %}
                             <p class="italic rs-text-on-surface-variant rs-headline mb-4">{{ pose.sanskrit_name }}</p>
                             {% endif %}
-                            <p class="text-sm rs-text-on-surface-variant/80 font-body line-clamp-2">{{ pose.description|striptags|truncatechars:100 }}</p>
+                            <p class="text-sm rs-text-on-surface-variant/80 font-body line-clamp-2">{{ pose.description|plain_text|truncatechars:100 }}</p>
                         </div>
                     </a>
                     {% endfor %}
@@ -271,7 +234,7 @@
                             {% if technique.sanskrit_name %}
                             <p class="italic rs-headline rs-text-on-surface-variant mb-4">{{ technique.sanskrit_name }}</p>
                             {% endif %}
-                            <p class="text-sm rs-text-on-surface-variant leading-relaxed">{{ technique.description|striptags|truncatechars:120 }}</p>
+                            <p class="text-sm rs-text-on-surface-variant leading-relaxed">{{ technique.description|plain_text|truncatechars:120 }}</p>
                         </div>
                     </a>
                     {% endfor %}
@@ -308,7 +271,7 @@
                         <div class="p-6">
                             <h3 class="text-xl rs-headline font-bold mb-1 group-hover:rs-text-primary transition-colors">{{ course.title }}</h3>
                             <p class="italic rs-text-on-surface-variant rs-headline mb-4">{{ course.instructor_name }}</p>
-                            <p class="text-sm rs-text-on-surface-variant/80 font-body line-clamp-2">{{ course.description|striptags|truncatechars:100 }}</p>
+                            <p class="text-sm rs-text-on-surface-variant/80 font-body line-clamp-2">{{ course.description|plain_text|truncatechars:100 }}</p>
                             <div class="mt-4 flex items-center justify-between">
                                 <span class="text-sm rs-text-on-surface-variant"><i class="fas fa-clock rs-text-primary mr-1"></i> {{ course.duration }}</span>
                                 {% if not course.is_free %}
@@ -351,21 +314,9 @@
                 </a>
             </div>
         </section>
-    </main>
+    </div>
 
     {# Footer #}
-    <footer class="rs-bg-surface-container-high w-full mt-20">
-        <div class="flex flex-col items-center justify-center gap-6 py-12 px-6 md:px-8 w-full max-w-7xl mx-auto">
-            <div class="flex gap-8 font-['Manrope'] text-xs uppercase tracking-widest">
-                <a href="{% url 'privacy_policy' %}" class="rs-text-on-surface/50 hover:rs-text-primary transition-opacity">Privacy</a>
-                <a href="{% url 'terms_of_service' %}" class="rs-text-on-surface/50 hover:rs-text-primary transition-opacity">Terms</a>
-                <a href="{% url 'contact' %}" class="rs-text-on-surface/50 hover:rs-text-primary transition-opacity">Contact</a>
-            </div>
-            <p class="rs-text-primary font-['Manrope'] text-xs uppercase tracking-widest opacity-80">
-                &copy; {% now "Y" %} Yoga Kailasa. Radiant Sanctuary Designs.
-            </p>
-        </div>
-    </footer>
 </div>
 {% endblock %}
 

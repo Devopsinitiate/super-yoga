@@ -1,8 +1,7 @@
 {% extends 'yoga_app/base.html' %}
-{% load static %}
+{% load static app_filters %}
 
-{% block base_header %}{% endblock %}
-{% block title %}Discussion Forum - {{ course.title }} - Yoga Kailasa{% endblock %}
+{% block title %}Discussion Forum - {{ course.title }} - Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -91,14 +90,6 @@
         transition: transform 0.2s ease;
     }
     
-    /* Hide base.html elements */
-    .discussion-page > header,
-    .discussion-page > #mobile-menu,
-    .discussion-page > #mobile-menu-overlay,
-    .discussion-page > #backToTopBtn {
-        display: none !important;
-    }
-    
     /* Hide horizontal scrollbar */
     .rs-no-scrollbar::-webkit-scrollbar {
         display: none;
@@ -112,34 +103,7 @@
 
 {% block content %}
 <div class="discussion-page rs-surface min-h-screen">
-    {# Top Navigation #}
-    <header class="rs-glass fixed top-0 left-0 right-0 z-50 border-b border-[#d8c3ad]/10">
-        <nav class="flex justify-between items-center px-6 md:px-8 h-20 max-w-screen-2xl mx-auto">
-            <div class="flex items-center gap-8">
-                <a href="{% url 'home' %}" class="rs-headline text-2xl font-semibold italic rs-primary">Yoga Kailasa</a>
-                <nav class="hidden md:flex gap-6 rs-headline text-lg tracking-tight">
-                    <a href="{% url 'courses' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Courses</a>
-                    <a href="{% url 'course_discussion_list' course.id %}" class="rs-primary border-b-2 border-[#855300] pb-1">Community</a>
-                    <a href="{% url 'booking' %}" class="rs-on-surface-variant hover:rs-primary transition-colors duration-300">Retreats</a>
-                </nav>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" data-action="toggle-mobile-menu" class="md:hidden text-[#534434] text-2xl focus:outline-none">
-                    <i class="fas fa-bars"></i>
-                </button>
-                {% if user.is_authenticated %}
-                <a href="{% url 'profile_edit' %}" class="rs-on-surface-variant hover:rs-primary transition-colors">
-                    <i class="fas fa-user-circle text-xl"></i>
-                </a>
-                {% else %}
-                <a href="{% url 'login' %}" class="rs-on-surface-variant hover:rs-primary font-medium transition-all">Sign In</a>
-                <a href="{% url 'register' %}" class="rs-btn-primary px-6 py-2 rounded-lg font-medium">Join Now</a>
-                {% endif %}
-            </div>
-        </nav>
-    </header>
-
-    <main class="pt-32 pb-20 px-6 max-w-3xl mx-auto min-h-screen">
+    <div class="pt-12 pb-20 px-6 max-w-3xl mx-auto min-h-screen">
         {# Contextual Header #}
         <div class="mb-12">
             <a href="{% url 'course_detail' course.id %}" class="group flex items-center gap-2 rs-secondary font-medium mb-6 hover:opacity-80 transition-all">
@@ -237,7 +201,7 @@
                         <h4 class="rs-headline text-xl font-bold rs-on-surface mb-2 rs-topic-title leading-snug">
                             <a href="{% url 'course_discussion_detail' course.id topic.id %}">{{ topic.title }}</a>
                         </h4>
-                        <p class="rs-on-surface-variant line-clamp-2 mb-6">{{ topic.content|striptags|truncatechars:200 }}</p>
+                        <p class="rs-on-surface-variant line-clamp-2 mb-6">{{ topic.content|plain_text|truncatechars:200 }}</p>
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-6">
                                 {# Like Button #}
@@ -311,23 +275,9 @@
             </button>
         </div>
         {% endif %}
-    </main>
+    </div>
     
     {# Footer #}
-    <footer class="w-full mt-auto rs-surface-dim font-['Manrope'] text-sm tracking-wide">
-        <div class="flex flex-col md:flex-row justify-between items-center px-6 md:px-12 py-16 max-w-7xl mx-auto">
-            <div class="rs-headline font-bold rs-primary text-xl mb-6 md:mb-0">Yoga Kailasa</div>
-            <div class="flex flex-wrap justify-center gap-8 mb-8 md:mb-0">
-                <a href="{% url 'home' %}" class="rs-on-surface-variant/50 hover:rs-secondary underline decoration-[#a73a00]/30 transition-all">Home</a>
-                <a href="{% url 'courses' %}" class="rs-on-surface-variant/50 hover:rs-secondary underline decoration-[#a73a00]/30 transition-all">Courses</a>
-                <a href="{% url 'contact' %}" class="rs-on-surface-variant/50 hover:rs-secondary underline decoration-[#a73a00]/30 transition-all">Support</a>
-                <a href="{% url 'about' %}" class="rs-on-surface-variant/50 hover:rs-secondary underline decoration-[#a73a00]/30 transition-all">About</a>
-            </div>
-            <div class="rs-on-surface-variant/50">
-                &copy; {% now "Y" %} Yoga Kailasa. All rights reserved.
-            </div>
-        </div>
-    </footer>
 </div>
 {% endblock %}
 

@@ -203,7 +203,7 @@ def _render_reset(uid='abc123', token='tok-xyz', domain='example.com',
         'token': token,
         'domain': domain,
         'protocol': protocol,
-        'site_name': 'Yoga Kailasa',
+        'site_name': 'Yoga Kailaasa',
     })
 
 
@@ -287,11 +287,11 @@ def test_password_reset_plain_text_fallback_contains_url(uid, token, domain, pro
 
 def test_password_reset_email_extends_base_template():
     """
-    Render the template with minimal context; assert 'Yoga Kailasa' header is present.
+    Render the template with minimal context; assert 'Yoga Kailaasa' header is present.
     Validates: Requirements 3.1
     """
     html = _render_reset()
-    assert 'Yoga Kailasa' in html
+    assert 'Yoga Kailaasa' in html
 
 
 # ─── 7.5 Unit test: static content (24 hours + security notice) ──────────────

@@ -22,7 +22,7 @@ def send_enrollment_confirmation_email(self, user_id: int, course_id: int):
         course = Course.objects.get(pk=course_id)
 
         send_html_email(
-            subject=f"You're enrolled in {course.title} — Yoga Kailasa",
+            subject=f"You're enrolled in {course.title} — Yoga Kailaasa",
             template='yoga_app/emails/enrollment_confirmation.html',
             context={
                 'username': user.username,
@@ -86,7 +86,7 @@ def send_booking_confirmation_email(self, booking_id: int):
         booking = Booking.objects.get(pk=booking_id)
 
         send_html_email(
-            subject=f"Booking Confirmed — {booking.preferred_date} — Yoga Kailasa",
+            subject=f"Booking Confirmed — {booking.preferred_date} — Yoga Kailaasa",
             template='yoga_app/emails/booking_confirmation.html',
             context={
                 'full_name': booking.full_name,
@@ -137,7 +137,7 @@ def send_new_blog_post_notifications(self, post_id: int):
         failed = 0
         for email in subscribers:
             success = send_html_email(
-                subject=f"New post: {post.title} — Yoga Kailasa Journal",
+                subject=f"New post: {post.title} — Yoga Kailaasa Journal",
                 template='yoga_app/emails/new_blog_post.html',
                 context=context,
                 recipient=email,
@@ -187,7 +187,7 @@ def generate_report_task(self, report_type: str, user_email: str):
 
         report_content = ReportService.generate(report_type)
         send_mail(
-            subject=f'Your {report_type.title()} Report is Ready — Yoga Kailasa',
+            subject=f'Your {report_type.title()} Report is Ready — Yoga Kailaasa',
             message=(
                 f'Your {report_type} report has been generated.\n\n'
                 f'{report_content}\n\n'

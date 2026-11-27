@@ -81,6 +81,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'yoga_app.context_processors.user_profile_processor',
+                'yoga_app.context_processors.company_identity',
             ],
         },
     },
@@ -174,6 +175,19 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000')
 CDN_URL = os.environ.get('CDN_URL', '')
 
+# ── Company identity (required disclosure for registered entities) ────────────
+# CAMA 2020 requires the registered name and registration number to appear on
+# the website. Override any value via .env — never hardcode in templates.
+
+COMPANY_LEGAL_NAME = os.environ.get('COMPANY_LEGAL_NAME', 'YOGA KAILAASA SOLUTION ENTERPRISES')
+COMPANY_TRADE_NAME = os.environ.get('COMPANY_TRADE_NAME', 'Yoga Kailaasa')
+COMPANY_BN_NUMBER = os.environ.get('COMPANY_BN_NUMBER', '9982519')
+COMPANY_ADDRESS = os.environ.get('COMPANY_ADDRESS', '')
+COMPANY_EMAIL = os.environ.get('COMPANY_EMAIL', '')
+COMPANY_PHONE = os.environ.get('COMPANY_PHONE', '')
+COMPANY_TIN = os.environ.get('COMPANY_TIN', '')
+COMPANY_VAT_NUMBER = os.environ.get('COMPANY_VAT_NUMBER', '')
+
 # ── REST Framework ────────────────────────────────────────────────────────────
 
 REST_FRAMEWORK = {
@@ -200,11 +214,11 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Yoga Kailasa API',
-    'DESCRIPTION': 'REST API for the Yoga Kailasa platform.',
+    'TITLE': 'Yoga Kailaasa API',
+    'DESCRIPTION': 'REST API for the Yoga Kailaasa platform.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
-    'CONTACT': {'email': 'support@yogakailasa.com'},
+    **({'CONTACT': {'email': COMPANY_EMAIL}} if COMPANY_EMAIL else {}),
     'LICENSE': {'name': 'Proprietary'},
 }
 
