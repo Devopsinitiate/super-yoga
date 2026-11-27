@@ -19,6 +19,9 @@ node_modules/
 .hypothesis/
 htmlcov/
 
+# Data-maintenance backups (audit_consultants, etc.)
+consultant_bio_backup_*.json
+
 # VSCode
 .vscode/
 
