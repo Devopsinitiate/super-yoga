@@ -24,7 +24,13 @@ def send_html_email(
     Returns True on success, False on failure.
     """
     try:
-        html_body = render_to_string(template, context)
+        # Email templates are rendered outside a request, so the
+        # `company_identity` context processor does not run. Inject it here so
+        # the legal disclosure / contact address is available everywhere.
+        from yoga_app.context_processors import get_company_identity
+
+        render_context = {'company': get_company_identity(), **context}
+        html_body = render_to_string(template, render_context)
         # Strip tags for plain-text fallback
         import re
         plain_body = re.sub(r'<[^>]+>', '', html_body)
