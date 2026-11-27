@@ -11,6 +11,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
+
+def _env_int(name, default):
+    """Read an integer environment variable, falling back on invalid input."""
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
 # ── Security ──────────────────────────────────────────────────────────────────
 
 SECRET_KEY = os.environ.get('SECRET_KEY')
@@ -153,12 +162,25 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR, 'yoga_app', 'static')]
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+# Sensitive uploads (bank-transfer proofs) live outside MEDIA_ROOT and are
+# served only through a staff-only view.
+PRIVATE_MEDIA_ROOT = os.path.join(BASE_DIR, 'var', 'payment_proofs')
+
 # ── Payments ──────────────────────────────────────────────────────────────────
 
 PAYSTACK_SECRET_KEY = os.environ.get('PAYSTACK_SECRET_KEY')
 PAYSTACK_PUBLIC_KEY = os.environ.get('PAYSTACK_PUBLIC_KEY')
 PAYSTACK_BASE_URL = 'https://api.paystack.co'
 PAYSTACK_WEBHOOK_URL = os.environ.get('PAYSTACK_WEBHOOK_URL', '')
+
+# Booking payments
+COMPANY_BANK_NAME = os.environ.get('COMPANY_BANK_NAME', '')
+COMPANY_BANK_ACCOUNT_NAME = os.environ.get('COMPANY_BANK_ACCOUNT_NAME', '')
+COMPANY_BANK_ACCOUNT_NUMBER = os.environ.get('COMPANY_BANK_ACCOUNT_NUMBER', '')
+BOOKING_DEPOSIT_PERCENT = _env_int('BOOKING_DEPOSIT_PERCENT', 30)
+BOOKING_PAYSTACK_HOLD_MINUTES = _env_int('BOOKING_PAYSTACK_HOLD_MINUTES', 30)
+BOOKING_BANK_TRANSFER_HOLD_HOURS = _env_int('BOOKING_BANK_TRANSFER_HOLD_HOURS', 24)
+BOOKING_CANCELLATION_HOURS = _env_int('BOOKING_CANCELLATION_HOURS', 24)
 
 # ── Email ─────────────────────────────────────────────────────────────────────
 

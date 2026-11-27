@@ -1,5 +1,28 @@
 from django.core.exceptions import ValidationError
+from django.utils.deconstruct import deconstructible
 import re
+
+
+@deconstructible
+class MaxFileSizeValidator:
+    """Reject uploads larger than ``max_mb`` megabytes."""
+
+    def __init__(self, max_mb=5):
+        self.max_mb = max_mb
+
+    def __call__(self, value):
+        limit = self.max_mb * 1024 * 1024
+        if value.size > limit:
+            raise ValidationError(
+                f"File must be {self.max_mb} MB or smaller."
+            )
+
+    def __eq__(self, other):
+        return (
+            isinstance(other, MaxFileSizeValidator)
+            and self.max_mb == other.max_mb
+        )
+
 
 class PasswordComplexityValidator:
     def validate(self, password, user=None):

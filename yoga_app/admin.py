@@ -7,8 +7,8 @@ from django.contrib.auth.models import User
 from .models import (
     UserProfile, YogaPose, BreathingTechnique, Course, Module, Lesson,
     UserLessonCompletion, DiscussionTopic, DiscussionPost, UserCourseCompletion,
-    CourseReview, Consultant, Testimonial, Booking, NewsletterSubscription,
-    ContactMessage, Payment, Notification, LessonComment, BlogPostCategory, BlogPost, BlogComment,
+    CourseReview, Consultant, ConsultantSlot, Testimonial, Booking, NewsletterSubscription,
+    ContactMessage, Payment, PaymentProof, Notification, LessonComment, BlogPostCategory, BlogPost, BlogComment,
     Tag,
     Mudra, Meditation, Chakra, DailyPractice,
     KriyaSession, KriyaStep,
@@ -293,6 +293,35 @@ class ConsultantAdmin(admin.ModelAdmin):
         }),
     )
 
+@admin.register(ConsultantSlot)
+class ConsultantSlotAdmin(admin.ModelAdmin):
+    list_display = (
+        'consultant', 'start', 'duration_minutes', 'price',
+        'status', 'is_active', 'held_until',
+    )
+    list_filter = ('status', 'is_active', 'consultant')
+    search_fields = ('consultant__name', 'notes')
+    raw_id_fields = ('consultant',)
+    date_hierarchy = 'start'
+    readonly_fields = ('created_at', 'updated_at')
+    fieldsets = (
+        (None, {
+            'fields': ('consultant', 'start', 'duration_minutes', 'price'),
+        }),
+        ('Availability', {
+            'fields': ('status', 'held_until', 'is_active'),
+        }),
+        ('Internal Notes', {
+            'fields': ('notes',),
+            'classes': ('collapse',),
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',),
+        }),
+    )
+
+
 @admin.register(Testimonial)
 class TestimonialAdmin(admin.ModelAdmin):
     list_display = ('author_name', 'rating', 'submitted_at', 'is_approved')
@@ -326,20 +355,35 @@ class HighlightSessionAdmin(admin.ModelAdmin):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'email', 'user', 'preferred_date', 'preferred_time', 'booked_at')
-    list_filter = ('preferred_date', 'preferred_time')
-    search_fields = ('full_name', 'email', 'message', 'user__username')
-    raw_id_fields = ('user',)
-    readonly_fields = ('booked_at',)
+    list_display = (
+        'full_name', 'email', 'consultant', 'slot', 'preferred_date',
+        'status', 'payment_status', 'amount_paid', 'booked_at',
+    )
+    list_filter = (
+        'status', 'payment_status', 'payment_option', 'consultant',
+        'preferred_date',
+    )
+    search_fields = ('full_name', 'email', 'message', 'user__username', 'consultant__name')
+    raw_id_fields = ('user', 'consultant', 'slot')
+    readonly_fields = ('booked_at', 'updated_at')
     fieldsets = (
         (None, {
             'fields': ('user', 'full_name', 'email', 'phone_number'),
         }),
         ('Session Details', {
-            'fields': ('preferred_date', 'preferred_time', 'message'),
+            'fields': ('consultant', 'slot', 'preferred_date', 'preferred_time', 'message'),
+        }),
+        ('Payment', {
+            'fields': (
+                'payment_option', 'payment_status', 'total_amount',
+                'deposit_amount', 'amount_paid',
+            ),
+        }),
+        ('Staff', {
+            'fields': ('status', 'teacher_notes', 'reminder_sent_at'),
         }),
         ('Timestamp', {
-            'fields': ('booked_at',),
+            'fields': ('booked_at', 'updated_at'),
             'classes': ('collapse',),
         }),
     )
@@ -381,20 +425,57 @@ class ContactMessageAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ('user', 'course', 'amount', 'status', 'reference', 'paid_at', 'verified_at')
-    list_filter = ('status', 'paid_at', 'course')
-    search_fields = ('user__username', 'course__title', 'reference') # Removed email as it's not on Payment model
-    raw_id_fields = ('user', 'course')
-    readonly_fields = ('paid_at', 'verified_at', 'created_at', 'updated_at')
+    list_display = (
+        'user', 'purpose', 'course', 'booking', 'amount', 'method',
+        'status', 'reference', 'paid_at', 'verified_by',
+    )
+    list_filter = ('purpose', 'method', 'status', 'paid_at')
+    search_fields = (
+        'user__username', 'course__title', 'booking__full_name',
+        'booking__email', 'reference',
+    )
+    raw_id_fields = ('user', 'course', 'booking', 'verified_by')
+    readonly_fields = (
+        'paid_at', 'verified_at', 'refunded_at', 'created_at', 'updated_at',
+    )
     fieldsets = (
         (None, {
-            'fields': ('user', 'course', 'amount', 'status', 'reference'),
+            'fields': ('user', 'purpose', 'course', 'booking', 'amount', 'reference'),
+        }),
+        ('Payment', {
+            'fields': ('method', 'status', 'paid_at'),
+        }),
+        ('Verification', {
+            'fields': ('verified_by', 'verified_at', 'admin_note'),
+        }),
+        ('Refund', {
+            'fields': ('refunded_at',),
+            'classes': ('collapse',),
         }),
         ('Timestamps', {
-            'fields': ('paid_at', 'verified_at', 'created_at', 'updated_at'),
+            'fields': ('created_at', 'updated_at'),
             'classes': ('collapse',),
         }),
     )
+
+
+@admin.register(PaymentProof)
+class PaymentProofAdmin(admin.ModelAdmin):
+    list_display = ('payment', 'file_name', 'uploaded_at', 'note')
+    list_filter = ('uploaded_at',)
+    search_fields = ('payment__reference', 'payment__booking__full_name', 'note')
+    raw_id_fields = ('payment',)
+    readonly_fields = ('file_name', 'uploaded_at')
+    exclude = ('file',)
+
+    @admin.display(description='File')
+    def file_name(self, obj):
+        # Private storage has no public URL, so show the stored name only.
+        return obj.file.name if obj.file else '—'
+
+    def has_add_permission(self, request):
+        # Proofs are uploaded by the payer; staff only review them.
+        return False
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):

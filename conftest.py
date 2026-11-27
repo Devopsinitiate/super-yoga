@@ -1,8 +1,12 @@
 import pytest
+from datetime import timedelta
+from decimal import Decimal
+
 from django.contrib.auth.models import User
+from django.utils import timezone
 from yoga_app.models import (
     UserProfile, Course, Module, Lesson, YogaPose, BreathingTechnique,
-    BlogPost, BlogPostCategory, Tag, Consultant, Testimonial,
+    BlogPost, BlogPostCategory, Tag, Consultant, ConsultantSlot, Testimonial,
     CourseReview, DiscussionTopic, DiscussionPost, Notification,
     LessonComment, BlogComment, Payment, Booking, ContactMessage,
     UserLessonCompletion, UserCourseCompletion, NewsletterSubscription
@@ -162,6 +166,16 @@ def consultant():
         specialty='Yoga Therapy',
         bio='Experienced yoga therapist',
         is_available=True,
+    )
+
+
+@pytest.fixture
+def consultant_slot(consultant):
+    return ConsultantSlot.objects.create(
+        consultant=consultant,
+        start=timezone.now() + timedelta(days=1),
+        duration_minutes=60,
+        price=Decimal('25000.00'),
     )
 
 

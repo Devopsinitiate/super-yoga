@@ -4,18 +4,24 @@ from __future__ import annotations
 import logging
 import os
 import re
+import uuid
+from datetime import timedelta
+from decimal import Decimal
 from functools import cached_property
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, MinValueValidator, MaxValueValidator
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
 from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
+from yoga_app.storage import private_media_storage
 from yoga_app.utils.image_optimize import optimize_image
+from yoga_app.validators import MaxFileSizeValidator
 
 logger = logging.getLogger(__name__)
 
@@ -440,6 +446,112 @@ class Consultant(models.Model):
             self.profile_picture.name = os.path.relpath(optimized_path, settings.MEDIA_ROOT)
             super().save(update_fields=['profile_picture'])
 
+
+class ConsultantSlot(models.Model):
+    """A single bookable session offered by a consultant.
+
+    Staff create slots explicitly (one date/time each). A slot is claimed
+    atomically when a booking is started, so two visitors cannot book the same
+    time even if they submit at the same moment.
+    """
+    STATUS_OPEN = 'open'
+    STATUS_HELD = 'held'
+    STATUS_BOOKED = 'booked'
+    STATUS_CHOICES = [
+        (STATUS_OPEN, 'Open'),
+        (STATUS_HELD, 'Held'),
+        (STATUS_BOOKED, 'Booked'),
+    ]
+
+    consultant = models.ForeignKey(
+        Consultant,
+        on_delete=models.CASCADE,
+        related_name='slots',
+        db_index=True,
+        help_text="Consultant offering this session.",
+    )
+    start = models.DateTimeField(
+        db_index=True,
+        help_text="Session start time (stored in UTC).",
+    )
+    duration_minutes = models.PositiveIntegerField(
+        default=60,
+        help_text="Session length in minutes.",
+    )
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text="Full price of the session.",
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default=STATUS_OPEN,
+        db_index=True,
+        help_text="Open, held while a booking is in progress, or booked.",
+    )
+    held_until = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When an unconfirmed hold expires and the slot is released.",
+    )
+    is_active = models.BooleanField(
+        default=True,
+        db_index=True,
+        help_text="Inactive slots are hidden from the booking page.",
+    )
+    notes = models.TextField(
+        blank=True,
+        help_text="Internal notes about this slot (not shown to visitors).",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Consultant Slot"
+        verbose_name_plural = "Consultant Slots"
+        ordering = ['start']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['consultant', 'start'],
+                name='uniq_consultant_slot_start',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0),
+                name='slot_price_non_negative',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(duration_minutes__gt=0),
+                name='slot_duration_positive',
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=['consultant', 'start', 'status'],
+                name='idx_slot_consultant_start',
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.consultant.name} — "
+            f"{timezone.localtime(self.start):%Y-%m-%d %H:%M}"
+        )
+
+    @property
+    def end(self):
+        return self.start + timedelta(minutes=self.duration_minutes)
+
+    @property
+    def is_open(self):
+        return (
+            self.is_active
+            and self.status == self.STATUS_OPEN
+            and self.start > timezone.now()
+        )
+
+
 # Testimonial Model (UPDATED: Added is_approved field)
 class Testimonial(models.Model):
     author_name = models.CharField(max_length=100, help_text="Name of the person giving the testimonial.")
@@ -568,15 +680,39 @@ class Booking(models.Model):
 
     STATUS_CHOICES = [
         ('pending', 'Pending'),
+        ('pending_payment', 'Pending payment'),
+        ('pending_verification', 'Pending payment verification'),
         ('confirmed', 'Confirmed'),
         ('cancelled', 'Cancelled'),
         ('completed', 'Completed'),
+    ]
+
+    PAYMENT_OPTION_CHOICES = [
+        ('deposit', 'Deposit'),
+        ('full', 'Full payment'),
+    ]
+
+    PAYMENT_STATUS_CHOICES = [
+        ('unpaid', 'Unpaid'),
+        ('deposit_paid', 'Deposit paid'),
+        ('paid', 'Paid'),
+        ('refunded', 'Refunded'),
     ]
 
     user = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='bookings', db_index=True,
         help_text="The authenticated user who made this booking (optional)."
+    )
+    consultant = models.ForeignKey(
+        Consultant, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='bookings', db_index=True,
+        help_text="Consultant the session is booked with.",
+    )
+    slot = models.ForeignKey(
+        ConsultantSlot, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='bookings', db_index=True,
+        help_text="Specific bookable slot, when the booking came from the slot picker.",
     )
     full_name = models.CharField(max_length=100, help_text="Full name of the person booking.")
     email = models.EmailField(help_text="Email address for communication regarding the booking.")
@@ -589,11 +725,48 @@ class Booking(models.Model):
         db_index=True,
     )
     status = models.CharField(
-        max_length=20,
+        max_length=30,
         choices=STATUS_CHOICES,
         default='pending',
         db_index=True,
         help_text="Current status of the booking.",
+    )
+    payment_option = models.CharField(
+        max_length=10,
+        choices=PAYMENT_OPTION_CHOICES,
+        default='full',
+        db_index=True,
+        help_text="Whether the visitor pays a deposit or the full session price.",
+    )
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default='unpaid',
+        db_index=True,
+        help_text="Payment state derived from the related Payment records.",
+    )
+    total_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text="Full price of the session.",
+    )
+    deposit_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text="Amount due now when the deposit option is selected.",
+    )
+    amount_paid = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        help_text="Total amount received so far across all payments.",
+    )
+    reminder_sent_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the 24-hour reminder was sent.",
     )
     teacher_notes = models.TextField(
         blank=True,
@@ -610,10 +783,47 @@ class Booking(models.Model):
         indexes = [
             models.Index(fields=['user', '-booked_at'], name='idx_booking_user'),
             models.Index(fields=['status', 'preferred_date'], name='idx_booking_status_date'),
+            models.Index(fields=['consultant', 'preferred_date'], name='idx_booking_consultant_date'),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=['slot'],
+                condition=models.Q(status__in=[
+                    'pending', 'pending_payment', 'pending_verification',
+                    'confirmed', 'completed',
+                ]),
+                name='uniq_active_booking_per_slot',
+            ),
         ]
 
     def __str__(self):
+        if self.slot_id:
+            return f"Booking by {self.full_name} for {self.slot}"
         return f"Booking by {self.full_name} on {self.preferred_date} ({self.preferred_time})"
+
+    @property
+    def balance_due(self):
+        """Amount still owed after the payments recorded so far."""
+        return max(self.total_amount - self.amount_paid, Decimal('0.00'))
+
+    @property
+    def is_fully_paid(self):
+        return self.total_amount > 0 and self.amount_paid >= self.total_amount
+
+    def clean(self):
+        super().clean()
+        if self.slot_id and self.consultant_id and self.slot.consultant_id != self.consultant_id:
+            raise ValidationError({
+                'slot': 'The selected slot belongs to a different consultant.'
+            })
+        if self.total_amount and self.deposit_amount > self.total_amount:
+            raise ValidationError({
+                'deposit_amount': 'Deposit cannot exceed the total amount.'
+            })
+        if self.total_amount and self.amount_paid > self.total_amount:
+            raise ValidationError({
+                'amount_paid': 'Amount paid cannot exceed the total amount.'
+            })
 
 
 
@@ -658,22 +868,61 @@ class ContactMessage(models.Model):
 # Model to track Course Payments
 class Payment(models.Model):
     """
-    Records a payment transaction for a course.
+    Records a payment transaction for a course, booking or membership.
     """
     STATUS_CHOICES = [
         ('pending', 'Pending'),
+        ('awaiting_verification', 'Awaiting verification'),
         ('success', 'Success'),
         ('failed', 'Failed'),
         ('refunded', 'Refunded'),
     ]
 
+    PURPOSE_CHOICES = [
+        ('course', 'Course'),
+        ('booking', 'Booking'),
+        ('membership', 'Membership'),
+    ]
+
+    METHOD_CHOICES = [
+        ('paystack', 'Paystack'),
+        ('bank_transfer', 'Bank transfer'),
+        ('manual', 'Manual / offline'),
+    ]
+
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, help_text="The user who made this payment.", db_index=True) # Added db_index
     course = models.ForeignKey(Course, on_delete=models.SET_NULL, null=True, blank=True, help_text="The course associated with this payment.", db_index=True) # Added db_index
-    amount = models.DecimalField(max_digits=10, decimal_places=2, help_text="Amount paid for the course.")
+    booking = models.ForeignKey(
+        Booking, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='payments', db_index=True,
+        help_text="The booking associated with this payment.",
+    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2, help_text="Amount paid for the related purchase.")
     reference = models.CharField(max_length=100, unique=True, help_text="Unique transaction reference from payment gateway.") # Unique implies index
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', help_text="Current status of the payment.", db_index=True) # Added db_index
+    purpose = models.CharField(
+        max_length=20, choices=PURPOSE_CHOICES, default='course', db_index=True,
+        help_text="What this payment is for.",
+    )
+    method = models.CharField(
+        max_length=20, choices=METHOD_CHOICES, default='paystack', db_index=True,
+        help_text="How the payment was made.",
+    )
+    status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='pending', help_text="Current status of the payment.", db_index=True) # Added db_index
     paid_at = models.DateTimeField(blank=True, null=True, help_text="Timestamp when the payment was successfully made.", db_index=True) # Added db_index
     verified_at = models.DateTimeField(null=True, blank=True, help_text="Timestamp when the payment was successfully verified.")
+    verified_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='verified_payments',
+        help_text="Staff member who manually verified the payment.",
+    )
+    admin_note = models.TextField(
+        blank=True,
+        help_text="Internal note explaining a manual verification or rejection.",
+    )
+    refunded_at = models.DateTimeField(
+        null=True, blank=True,
+        help_text="Timestamp when the payment was refunded.",
+    )
     created_at = models.DateTimeField(auto_now_add=True, help_text="Timestamp when the payment record was created in the system.", db_index=True) # Added db_index
     updated_at = models.DateTimeField(auto_now=True, help_text="Timestamp when the payment record was last updated.") # Added back
 
@@ -685,10 +934,55 @@ class Payment(models.Model):
             models.Index(fields=['user', 'status', '-created_at'], name='idx_payment_user_status'),
             models.Index(fields=['reference'], name='idx_payment_reference'),
             models.Index(fields=['status'], name='idx_payment_status'),
+            models.Index(fields=['booking', '-created_at'], name='idx_payment_booking'),
         ]
 
     def __str__(self):
-        return f"Payment for {self.course.title if self.course else 'N/A'} by {self.user.username if self.user else 'Guest'} - {self.reference} ({self.status})"
+        if self.course_id:
+            target = self.course.title
+        elif self.booking_id:
+            target = f"booking #{self.booking_id}"
+        else:
+            target = 'N/A'
+        payer = self.user.username if self.user_id else 'Guest'
+        return f"Payment for {target} by {payer} - {self.reference} ({self.status})"
+
+
+def payment_proof_upload_path(instance, filename):
+    """Randomised, dated path so proofs cannot be guessed or enumerated."""
+    extension = os.path.splitext(filename)[1].lower()
+    return f"payment-proofs/{timezone.now():%Y/%m}/{uuid.uuid4().hex}{extension}"
+
+
+class PaymentProof(models.Model):
+    """Proof of a bank transfer, stored outside the public media root."""
+
+    payment = models.ForeignKey(
+        Payment, on_delete=models.CASCADE, related_name='proofs',
+        help_text="The payment this proof belongs to.",
+    )
+    file = models.FileField(
+        upload_to=payment_proof_upload_path,
+        storage=private_media_storage,
+        validators=[
+            FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png', 'pdf']),
+            MaxFileSizeValidator(5),
+        ],
+        help_text="Receipt or transfer screenshot (JPG, PNG or PDF, max 5 MB).",
+    )
+    note = models.TextField(
+        blank=True,
+        help_text="Optional note from the payer.",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "Payment Proof"
+        verbose_name_plural = "Payment Proofs"
+        ordering = ['-uploaded_at']
+
+    def __str__(self):
+        return f"Proof for {self.payment.reference}"
 
 
 # NEW: Notification Model

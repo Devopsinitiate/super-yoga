@@ -1,13 +1,21 @@
+from datetime import timedelta
+from decimal import Decimal
+
 import pytest
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError
+from django.test import override_settings
 from django.utils import timezone
 from yoga_app.models import (
     UserProfile, Course, Module, Lesson, YogaPose, BreathingTechnique,
-    BlogPost, BlogPostCategory, Tag, Consultant, Testimonial,
+    BlogPost, BlogPostCategory, Tag, Consultant, ConsultantSlot, Testimonial,
     CourseReview, DiscussionTopic, DiscussionPost, Notification,
-    LessonComment, BlogComment, Payment, Booking, ContactMessage,
+    LessonComment, BlogComment, Payment, PaymentProof, Booking, ContactMessage,
     UserLessonCompletion, UserCourseCompletion, NewsletterSubscription
 )
+from yoga_app.validators import MaxFileSizeValidator
 
 
 @pytest.mark.model
@@ -352,3 +360,265 @@ class TestLessonComment:
             lesson=lesson, user=user, content='Helpful lesson!'
         )
         assert comment.content == 'Helpful lesson!'
+
+
+@pytest.mark.model
+class TestConsultantSlot:
+    def test_slot_creation(self, consultant_slot, consultant):
+        assert consultant_slot.consultant == consultant
+        assert consultant_slot.price == Decimal('25000.00')
+        assert consultant_slot.status == ConsultantSlot.STATUS_OPEN
+        assert consultant_slot.is_open is True
+        assert str(consultant_slot).startswith(consultant.name)
+
+    def test_slot_end_uses_duration(self, consultant_slot):
+        assert consultant_slot.end == (
+            consultant_slot.start + timedelta(minutes=60)
+        )
+
+    def test_slot_unique_per_consultant_and_start(self, consultant_slot):
+        with pytest.raises(IntegrityError):
+            ConsultantSlot.objects.create(
+                consultant=consultant_slot.consultant,
+                start=consultant_slot.start,
+                price=Decimal('1000.00'),
+            )
+
+    def test_slot_price_must_be_non_negative(self, consultant):
+        with pytest.raises(IntegrityError):
+            ConsultantSlot.objects.create(
+                consultant=consultant,
+                start=timezone.now() + timedelta(days=2),
+                price=Decimal('-1.00'),
+            )
+
+    def test_slot_duration_must_be_positive(self, consultant):
+        with pytest.raises(IntegrityError):
+            ConsultantSlot.objects.create(
+                consultant=consultant,
+                start=timezone.now() + timedelta(days=3),
+                duration_minutes=0,
+            )
+
+    def test_is_open_false_when_not_open(self, consultant_slot):
+        consultant_slot.status = ConsultantSlot.STATUS_HELD
+        assert consultant_slot.is_open is False
+
+        consultant_slot.status = ConsultantSlot.STATUS_OPEN
+        consultant_slot.is_active = False
+        assert consultant_slot.is_open is False
+
+    def test_is_open_false_for_past_slot(self, consultant):
+        slot = ConsultantSlot.objects.create(
+            consultant=consultant,
+            start=timezone.now() - timedelta(hours=1),
+        )
+        assert slot.is_open is False
+
+
+@pytest.mark.model
+class TestBookingPayments:
+    def _make_booking(self, **overrides):
+        data = {
+            'full_name': 'Paid User',
+            'email': 'paid@example.com',
+            'preferred_date': '2026-05-01',
+            'preferred_time': 'Morning (8am-12pm)',
+            'total_amount': Decimal('25000.00'),
+        }
+        data.update(overrides)
+        return Booking.objects.create(**data)
+
+    def test_payment_defaults(self, booking):
+        assert booking.payment_option == 'full'
+        assert booking.payment_status == 'unpaid'
+        assert booking.total_amount == Decimal('0.00')
+        assert booking.deposit_amount == Decimal('0.00')
+        assert booking.amount_paid == Decimal('0.00')
+        assert booking.balance_due == Decimal('0.00')
+        assert booking.is_fully_paid is False
+
+    def test_balance_due_after_deposit(self):
+        booking = self._make_booking(
+            payment_option='deposit',
+            deposit_amount=Decimal('7500.00'),
+            amount_paid=Decimal('7500.00'),
+        )
+        assert booking.balance_due == Decimal('17500.00')
+        assert booking.is_fully_paid is False
+
+    def test_is_fully_paid(self):
+        booking = self._make_booking(amount_paid=Decimal('25000.00'))
+        assert booking.balance_due == Decimal('0.00')
+        assert booking.is_fully_paid is True
+
+    def test_clean_rejects_deposit_above_total(self):
+        booking = Booking(
+            full_name='Bad Deposit',
+            email='bad@example.com',
+            preferred_date='2026-05-01',
+            preferred_time='Morning (8am-12pm)',
+            total_amount=Decimal('1000.00'),
+            deposit_amount=Decimal('1500.00'),
+        )
+        with pytest.raises(ValidationError) as exc:
+            booking.clean()
+        assert 'deposit_amount' in exc.value.message_dict
+
+    def test_clean_rejects_amount_paid_above_total(self):
+        booking = Booking(
+            full_name='Overpaid',
+            email='over@example.com',
+            preferred_date='2026-05-01',
+            preferred_time='Morning (8am-12pm)',
+            total_amount=Decimal('1000.00'),
+            amount_paid=Decimal('1500.00'),
+        )
+        with pytest.raises(ValidationError) as exc:
+            booking.clean()
+        assert 'amount_paid' in exc.value.message_dict
+
+    def test_clean_rejects_slot_from_other_consultant(
+        self, consultant, consultant_slot
+    ):
+        other = Consultant.objects.create(
+            name='Other Consultant',
+            specialty='Ayurveda',
+            bio='Other',
+        )
+        booking = Booking(
+            full_name='Wrong Slot',
+            email='wrong@example.com',
+            preferred_date='2026-05-01',
+            preferred_time='Morning (8am-12pm)',
+            consultant=other,
+            slot=consultant_slot,
+        )
+        with pytest.raises(ValidationError) as exc:
+            booking.clean()
+        assert 'slot' in exc.value.message_dict
+
+    def test_only_one_active_booking_per_slot(self, consultant_slot):
+        self._make_booking(
+            consultant=consultant_slot.consultant,
+            slot=consultant_slot,
+            status='confirmed',
+        )
+        with pytest.raises(IntegrityError):
+            self._make_booking(
+                consultant=consultant_slot.consultant,
+                slot=consultant_slot,
+                status='pending_payment',
+            )
+
+    def test_cancelled_booking_frees_slot(self, consultant_slot):
+        self._make_booking(
+            consultant=consultant_slot.consultant,
+            slot=consultant_slot,
+            status='cancelled',
+        )
+        rebooked = self._make_booking(
+            consultant=consultant_slot.consultant,
+            slot=consultant_slot,
+            status='confirmed',
+        )
+        assert rebooked.slot == consultant_slot
+
+    def test_booking_str_with_slot(self, consultant_slot):
+        booking = self._make_booking(
+            consultant=consultant_slot.consultant,
+            slot=consultant_slot,
+        )
+        assert 'for' in str(booking)
+        assert str(consultant_slot) in str(booking)
+
+
+@pytest.mark.model
+class TestPaymentPurpose:
+    def test_existing_course_payment_defaults(self, payment):
+        assert payment.purpose == 'course'
+        assert payment.method == 'paystack'
+        assert payment.booking is None
+
+    def test_booking_bank_transfer_payment(self, booking):
+        payment = Payment.objects.create(
+            booking=booking,
+            amount=Decimal('7500.00'),
+            reference='booking-bank-ref',
+            purpose='booking',
+            method='bank_transfer',
+            status='awaiting_verification',
+        )
+        assert payment.purpose == 'booking'
+        assert payment.method == 'bank_transfer'
+        assert payment.status == 'awaiting_verification'
+        assert f'booking #{booking.id}' in str(payment)
+
+    def test_verified_by_is_optional(self, booking, user):
+        payment = Payment.objects.create(
+            booking=booking,
+            amount=Decimal('100.00'),
+            reference='booking-verified-ref',
+            purpose='booking',
+            method='manual',
+            status='success',
+            verified_by=user,
+        )
+        assert payment.verified_by == user
+        assert user.verified_payments.filter(id=payment.id).exists()
+
+
+@pytest.mark.model
+class TestPaymentProof:
+    def _make_payment(self, booking):
+        return Payment.objects.create(
+            booking=booking,
+            amount=Decimal('7500.00'),
+            reference='proof-ref-1',
+            purpose='booking',
+            method='bank_transfer',
+            status='awaiting_verification',
+        )
+
+    def test_proof_uses_private_storage(self):
+        field = PaymentProof._meta.get_field('file')
+        assert field.storage.base_url is None
+        assert 'payment_proofs' in field.storage.location
+
+    def test_proof_saved_outside_public_media(self, booking, tmp_path):
+        payment = self._make_payment(booking)
+        upload = SimpleUploadedFile(
+            'receipt.pdf', b'%PDF-1.4 test receipt',
+            content_type='application/pdf',
+        )
+        with override_settings(PRIVATE_MEDIA_ROOT=str(tmp_path)):
+            proof = PaymentProof.objects.create(
+                payment=payment, file=upload, note='Paid via GTB',
+            )
+            stored_path = proof.file.path
+            assert str(tmp_path) in stored_path
+            assert proof.file.name.startswith('payment-proofs/')
+            assert proof.file.storage.base_url is None
+            assert proof.__str__() == f'Proof for {payment.reference}'
+
+    def test_proof_rejects_disallowed_extension(self, booking):
+        payment = self._make_payment(booking)
+        proof = PaymentProof(
+            payment=payment,
+            file=SimpleUploadedFile('malware.exe', b'MZ'),
+        )
+        with pytest.raises(ValidationError):
+            proof.full_clean()
+
+    def test_proof_rejects_oversized_file(self):
+        class FakeFile:
+            size = 6 * 1024 * 1024
+
+        with pytest.raises(ValidationError):
+            MaxFileSizeValidator(5)(FakeFile())
+
+    def test_max_file_size_validator_accepts_small_file(self):
+        class FakeFile:
+            size = 1024
+
+        MaxFileSizeValidator(5)(FakeFile())
