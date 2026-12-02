@@ -175,6 +175,43 @@
         </section>
         {% endif %}
 
+        {# Upcoming Sessions #}
+        <section class="max-w-7xl mx-auto px-6 md:px-8 mb-24">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+                <div>
+                    <h3 class="text-2xl rs-headline flex items-center gap-3">
+                        <i class="fas fa-calendar-check rs-text-primary"></i>
+                        Upcoming Sessions
+                    </h3>
+                    <p class="rs-text-on-surface-variant mt-2">Reserve a published time below, or send a request if none suit you.</p>
+                </div>
+                <a href="{% url 'booking' %}" class="text-sm font-semibold rs-text-primary hover:underline">Request a custom time &rarr;</a>
+            </div>
+            {% if slots %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for slot in slots %}
+                <div class="flex items-center justify-between gap-6 rounded-xl border rs-border-subtle rs-bg-surface-container-low p-6">
+                    <div>
+                        <p class="font-semibold rs-text-on-surface">{{ slot.start|date:"D, M j, Y" }}</p>
+                        <p class="text-sm rs-text-on-surface-variant">{{ slot.start|time:"g:i A" }} &middot; {{ slot.duration_minutes }} min</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold rs-text-primary mb-2">&#8358;{{ slot.price|floatformat:2 }}</p>
+                        <a href="{% url 'booking' %}?slot={{ slot.id }}" class="inline-flex items-center gap-2 rs-btn-primary px-4 py-2 rounded-lg text-sm font-semibold">
+                            Reserve <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="rounded-xl border rs-border-subtle rs-bg-surface-container-low p-8 text-center">
+                <p class="rs-text-on-surface-variant mb-4">No published sessions yet. Send a request and we will arrange a time with you.</p>
+                <a href="{% url 'booking' %}" class="inline-flex items-center rs-btn-primary px-6 py-3 rounded-lg font-semibold">Request a Session</a>
+            </div>
+            {% endif %}
+        </section>
+
         {# Availability & Booking: Sophisticated Minimalist Cards #}
         <section class="max-w-7xl mx-auto px-6 md:px-8 mb-24">
             <div class="flex flex-col md:flex-row gap-12">

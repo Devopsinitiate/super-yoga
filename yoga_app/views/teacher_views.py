@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.db.models import Q, Count
 
 from yoga_app.models import Booking
+from yoga_app.services.booking_service import BookingService
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,9 @@ def teacher_dashboard_view(request):
     date_filter = request.GET.get('date', '')
     search = request.GET.get('q', '')
 
-    bookings = Booking.objects.select_related('user').order_by('preferred_date', 'preferred_time')
+    bookings = Booking.objects.select_related(
+        'user', 'consultant', 'slot'
+    ).order_by('preferred_date', 'preferred_time')
 
     if status_filter:
         bookings = bookings.filter(status=status_filter)
@@ -50,13 +53,15 @@ def teacher_dashboard_view(request):
         )
 
     # Stats
+    pending_statuses = ['pending', 'pending_payment', 'pending_verification']
     stats = {
         'total': Booking.objects.count(),
-        'pending': Booking.objects.filter(status='pending').count(),
+        'pending': Booking.objects.filter(status__in=pending_statuses).count(),
         'confirmed': Booking.objects.filter(status='confirmed').count(),
         'today': Booking.objects.filter(preferred_date=today).count(),
         'upcoming': Booking.objects.filter(
-            preferred_date__gte=today, status__in=['pending', 'confirmed']
+            preferred_date__gte=today,
+            status__in=BookingService.ACTIVE_STATUSES,
         ).count(),
     }
 
@@ -89,6 +94,10 @@ def booking_detail_view(request, booking_id):
             booking.status = new_status
             booking.teacher_notes = teacher_notes
             booking.save(update_fields=['status', 'teacher_notes', 'updated_at'])
+            if new_status == 'cancelled' and old_status != 'cancelled':
+                BookingService.release_slot_for_booking(booking)
+            elif new_status in ('confirmed', 'completed'):
+                BookingService.mark_slot_booked(booking)
             logger.info(
                 "Booking #%s status changed from %s to %s by %s",
                 booking.id, old_status, new_status, request.user.username
@@ -123,6 +132,10 @@ def update_booking_status_view(request, booking_id):
 
     booking.status = new_status
     booking.save(update_fields=['status', 'updated_at'])
+    if new_status == 'cancelled':
+        BookingService.release_slot_for_booking(booking)
+    elif new_status in ('confirmed', 'completed'):
+        BookingService.mark_slot_booked(booking)
     logger.info("Booking #%s quick-updated to %s by %s", booking.id, new_status, request.user.username)
 
     return JsonResponse({

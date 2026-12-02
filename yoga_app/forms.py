@@ -7,6 +7,8 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth import authenticate
 from .models import (
     Booking,
+    Consultant,
+    ConsultantSlot,
     Testimonial,
     NewsletterSubscription,
     ContactMessage,
@@ -18,6 +20,7 @@ from .models import (
     LessonComment,
     BlogPostCategory, BlogPost, BlogComment, Tag,
 )
+from .services.booking_service import BookingService
 
 # Common Tailwind CSS classes for form inputs
 TAILWIND_INPUT_CLASSES = 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500'
@@ -176,6 +179,13 @@ class CustomPasswordChangeForm(PasswordChangeForm):
 
 # Form for Booking a Private Session
 class BookingForm(forms.ModelForm):
+    consultant = forms.ModelChoiceField(
+        queryset=Consultant.objects.filter(is_available=True).order_by('name'),
+        required=False,
+        empty_label='No Preference',
+        label='Preferred Consultant',
+        widget=forms.Select(attrs={'class': TAILWIND_INPUT_CLASSES}),
+    )
     preferred_date = forms.DateField(
         widget=forms.DateInput(attrs={'type': 'date', 'class': TAILWIND_INPUT_CLASSES}),
         label="Preferred Date"
@@ -198,7 +208,10 @@ class BookingForm(forms.ModelForm):
 
     class Meta:
         model = Booking
-        fields = ['full_name', 'email', 'phone_number', 'preferred_date', 'preferred_time', 'message']
+        fields = [
+            'full_name', 'email', 'phone_number', 'preferred_date',
+            'preferred_time', 'consultant', 'message',
+        ]
         widgets = {
             'full_name': forms.TextInput(attrs={'class': TAILWIND_INPUT_CLASSES, 'placeholder': 'Enter your name'}),
             'email': forms.EmailInput(attrs={'class': TAILWIND_INPUT_CLASSES, 'placeholder': 'Enter your email'}),
@@ -207,6 +220,65 @@ class BookingForm(forms.ModelForm):
             'full_name': 'Full Name',
             'email': 'Email',
         }
+
+
+class SlotBookingForm(forms.ModelForm):
+    """Booking form for a specific, staff-created consultant slot.
+
+    Date and time come from the slot rather than the visitor, so they are not
+    editable here. The slot is re-validated against currently open slots.
+    """
+
+    slot = forms.IntegerField(widget=forms.HiddenInput)
+    payment_option = forms.ChoiceField(
+        choices=Booking.PAYMENT_OPTION_CHOICES,
+        initial='full',
+        label='Payment option',
+        widget=forms.RadioSelect,
+    )
+    phone_number = forms.CharField(
+        required=False,
+        label='Phone Number',
+        widget=forms.TextInput(attrs={
+            'class': TAILWIND_INPUT_CLASSES,
+            'placeholder': 'Enter your phone number',
+        }),
+    )
+    message = forms.CharField(
+        required=False,
+        label='Your Message',
+        widget=forms.Textarea(attrs={
+            'class': TAILWIND_INPUT_CLASSES + ' rows-4',
+            'placeholder': 'Injuries, goals, or specific needs...',
+        }),
+    )
+
+    class Meta:
+        model = Booking
+        fields = ['full_name', 'email', 'phone_number', 'message']
+        widgets = {
+            'full_name': forms.TextInput(attrs={
+                'class': TAILWIND_INPUT_CLASSES,
+                'placeholder': 'Enter your name',
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': TAILWIND_INPUT_CLASSES,
+                'placeholder': 'Enter your email',
+            }),
+        }
+        labels = {
+            'full_name': 'Full Name',
+            'email': 'Email',
+        }
+
+    def clean_slot(self):
+        slot_id = self.cleaned_data['slot']
+        slot = BookingService.open_slots().filter(pk=slot_id).first()
+        if slot is None:
+            raise forms.ValidationError(
+                'That session is no longer available. Please choose another time.'
+            )
+        return slot
 
 
 # Form for Submitting Testimonials/Feedback

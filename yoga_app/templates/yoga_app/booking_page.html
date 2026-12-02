@@ -125,6 +125,26 @@
             </div>
         </section>
 
+        {% if confirmed_booking %}
+        <section class="max-w-screen-xl mx-auto px-6 pt-10 relative z-30">
+            <div class="rounded-xl border border-green-200 bg-green-50 p-8">
+                <div class="flex items-start gap-4">
+                    <div class="text-green-600 text-3xl"><i class="fas fa-check-circle"></i></div>
+                    <div>
+                        <h2 class="text-2xl rs-headline text-green-900">Session reserved</h2>
+                        {% if confirmed_booking.slot %}
+                        <p class="text-green-900/80 mt-2">We are holding <strong>{{ confirmed_booking.slot.start|date:"l, F j, Y" }} at {{ confirmed_booking.slot.start|time:"g:i A" }}</strong> with {{ confirmed_booking.consultant.name|default:"your consultant" }}.</p>
+                        <p class="text-green-900/70 text-sm mt-2">Deposit: &#8358;{{ confirmed_booking.deposit_amount|floatformat:2 }} &middot; Full session: &#8358;{{ confirmed_booking.total_amount|floatformat:2 }}</p>
+                        {% else %}
+                        <p class="text-green-900/80 mt-2">We received your request for <strong>{{ confirmed_booking.preferred_date|date:"l, F j, Y" }}</strong> ({{ confirmed_booking.preferred_time }}).</p>
+                        {% endif %}
+                        <p class="text-green-900/70 text-sm mt-2">Reference #{{ confirmed_booking.id }}. We will contact you with payment details and next steps.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
         {# Booking & Expert Guidance Section #}
         <section class="max-w-screen-xl mx-auto px-6 -mt-20 relative z-30 pb-24">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -178,9 +198,109 @@
                 <div class="lg:col-span-8">
                     <div class="rs-bg-surface-container-lowest p-8 md:p-16 rounded-xl shadow-[0_32px_64px_-12px_rgba(31,27,20,0.06)] rs-border-outline-variant border">
                         <div class="mb-12">
-                            <h2 class="text-3xl rs-headline rs-text-amber-950 mb-2">Sanctuary Booking</h2>
-                            <p class="rs-text-on-surface-variant font-body">Please share your intentions so we may prepare your space.</p>
+                            <h2 class="text-3xl rs-headline rs-text-amber-950 mb-2">{% if is_slot_booking %}Reserve Your Session{% else %}Sanctuary Booking{% endif %}</h2>
+                            <p class="rs-text-on-surface-variant font-body">{% if is_slot_booking %}Confirm your details and choose how you would like to pay.{% else %}Please share your intentions so we may prepare your space.{% endif %}</p>
                         </div>
+
+                        {% if is_slot_booking %}
+                        <div class="mb-8 rounded-xl rs-bg-surface-container-low p-6 border rs-border-outline-variant">
+                            {% if selected_slot %}
+                            <p class="text-xs font-label uppercase tracking-widest rs-text-primary mb-2">Selected session</p>
+                            <h3 class="text-2xl rs-headline rs-text-amber-950">{{ selected_slot.consultant.name }}</h3>
+                            <p class="rs-text-on-surface-variant mt-1">{{ selected_slot.start|date:"l, F j, Y" }} &middot; {{ selected_slot.start|time:"g:i A" }} &middot; {{ selected_slot.duration_minutes }} min</p>
+                            <div class="flex flex-wrap gap-x-6 gap-y-1 mt-3 text-sm">
+                                <span class="font-semibold rs-text-primary">Full: &#8358;{{ selected_slot.price|floatformat:2 }}</span>
+                                <span class="rs-text-on-surface-variant">Deposit ({{ deposit_percent }}%): &#8358;{{ deposit_amount|floatformat:2 }}</span>
+                            </div>
+                            {% else %}
+                            <p class="text-red-600 text-sm">This session is no longer available. Please choose another time.</p>
+                            {% endif %}
+                        </div>
+
+                        {% if slot_form %}
+                        <form method="post" action="{% url 'booking' %}" class="space-y-8" id="slotBookingForm">
+                            {% csrf_token %}
+                            {{ slot_form.slot }}
+                            {% if slot_form.non_field_errors %}
+                            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" role="alert">
+                                {% for error in slot_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                            </div>
+                            {% endif %}
+                            {% if slot_form.slot.errors %}
+                            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg" role="alert">
+                                {% for error in slot_form.slot.errors %}<p>{{ error }}</p>{% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="group">
+                                    <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.full_name.id_for_label }}">{{ slot_form.full_name.label }}</label>
+                                    <input type="text" name="{{ slot_form.full_name.html_name }}" id="{{ slot_form.full_name.id_for_label }}"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           placeholder="Your name" value="{{ slot_form.full_name.value|default_if_none:'' }}" required>
+                                    {% if slot_form.full_name.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.full_name.errors.0 }}</p>{% endif %}
+                                </div>
+                                <div class="group">
+                                    <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.email.id_for_label }}">{{ slot_form.email.label }}</label>
+                                    <input type="email" name="{{ slot_form.email.html_name }}" id="{{ slot_form.email.id_for_label }}"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           placeholder="Your email" value="{{ slot_form.email.value|default_if_none:'' }}" required>
+                                    {% if slot_form.email.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.email.errors.0 }}</p>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="group">
+                                <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.phone_number.id_for_label }}">{{ slot_form.phone_number.label }}</label>
+                                <input type="text" name="{{ slot_form.phone_number.html_name }}" id="{{ slot_form.phone_number.id_for_label }}"
+                                       class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                       placeholder="Phone number" value="{{ slot_form.phone_number.value|default_if_none:'' }}">
+                                {% if slot_form.phone_number.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.phone_number.errors.0 }}</p>{% endif %}
+                            </div>
+
+                            <div class="group">
+                                <span class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-3">Payment option</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <label class="flex items-start gap-3 rounded-lg border rs-border-outline-variant p-4 cursor-pointer">
+                                        <input type="radio" name="payment_option" value="deposit" class="mt-1" {% if slot_form.payment_option.value == 'deposit' %}checked{% endif %}>
+                                        <span>
+                                            <span class="block font-semibold rs-text-on-surface">Deposit</span>
+                                            <span class="block text-sm rs-text-on-surface-variant">&#8358;{{ deposit_amount|floatformat:2 }} now</span>
+                                        </span>
+                                    </label>
+                                    <label class="flex items-start gap-3 rounded-lg border rs-border-outline-variant p-4 cursor-pointer">
+                                        <input type="radio" name="payment_option" value="full" class="mt-1" {% if slot_form.payment_option.value == 'full' %}checked{% endif %}>
+                                        <span>
+                                            <span class="block font-semibold rs-text-on-surface">Full payment</span>
+                                            <span class="block text-sm rs-text-on-surface-variant">&#8358;{{ selected_slot.price|default:"0.00"|floatformat:2 }} now</span>
+                                        </span>
+                                    </label>
+                                </div>
+                                {% if slot_form.payment_option.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.payment_option.errors.0 }}</p>{% endif %}
+                            </div>
+
+                            <div class="group">
+                                <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.message.id_for_label }}">{{ slot_form.message.label }}</label>
+                                <textarea name="{{ slot_form.message.html_name }}" id="{{ slot_form.message.id_for_label }}"
+                                          class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all resize-none"
+                                          placeholder="Injuries, goals, or specific needs..." rows="3">{{ slot_form.message.value|default_if_none:'' }}</textarea>
+                                {% if slot_form.message.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.message.errors.0 }}</p>{% endif %}
+                            </div>
+
+                            <div class="flex flex-col md:flex-row items-center justify-between gap-6 pt-6">
+                                <div class="text-sm rs-text-on-surface-variant">
+                                    <i class="fas fa-clock rs-text-primary mr-1"></i>
+                                    Your time is held while payment is completed.
+                                    {% if selected_slot %}
+                                    <a href="{% url 'consultant_detail' selected_slot.consultant.id %}" class="block mt-1 rs-text-primary font-semibold hover:underline">Choose another time</a>
+                                    {% endif %}
+                                </div>
+                                <button type="submit" class="w-full md:w-auto rs-btn-primary px-10 py-4 rounded-lg font-bold text-lg hover:opacity-90 active:scale-95 transition-all shadow-xl shadow-[#855300]/10">
+                                    Reserve My Session
+                                </button>
+                            </div>
+                        </form>
+                        {% endif %}
+                        {% else %}
                         <form method="post" action="{% url 'booking' %}" class="space-y-10" id="bookingForm">
                             {% csrf_token %}
                             
@@ -256,14 +376,17 @@
                                     {% endif %}
                                 </div>
                                 <div class="group">
-                                    <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2 group-focus-within:rs-text-primary transition-colors">Preferred Consultant</label>
-                                    <select name="consultant" id="id_consultant"
+                                    <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2 group-focus-within:rs-text-primary transition-colors" for="{{ form.consultant.id_for_label }}">Preferred Consultant</label>
+                                    <select name="{{ form.consultant.html_name }}" id="{{ form.consultant.id_for_label }}"
                                             class="w-full rs-input-field px-0 py-3 rs-text-on-surface transition-all">
                                         <option value="">No Preference</option>
                                         {% for consultant in consultants %}
-                                        <option value="{{ consultant.id }}">{{ consultant.name }} — {{ consultant.specialty }}</option>
+                                        <option value="{{ consultant.id }}" {% if form.consultant.value|stringformat:"s" == consultant.id|stringformat:"s" %}selected{% endif %}>{{ consultant.name }} — {{ consultant.specialty }}</option>
                                         {% endfor %}
                                     </select>
+                                    {% if form.consultant.errors %}
+                                    <p class="text-red-500 text-xs mt-1">{{ form.consultant.errors.0 }}</p>
+                                    {% endif %}
                                 </div>
                             </div>
 
@@ -288,6 +411,7 @@
                                 </button>
                             </div>
                         </form>
+                        {% endif %}
                     </div>
 
                     {# Trust Indicators #}
