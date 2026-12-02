@@ -3,16 +3,24 @@ import uuid
 import hmac
 import hashlib
 import logging
+from datetime import timedelta
+
+import requests
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-import requests
-from yoga_app.models import Payment, Course, User, UserProfile
+
+from yoga_app.models import (
+    Payment, Course, User, UserProfile, Booking, ConsultantSlot,
+)
+from yoga_app.services.booking_service import BookingService, SlotUnavailable
 
 logger = logging.getLogger(__name__)
 
 
 class PaymentService:
+    # ── Course payments ──────────────────────────────────────────────────────
+
     @staticmethod
     def initiate_payment(user, course):
         user_email = user.email or f"{user.username}@example.com"
@@ -26,6 +34,8 @@ class PaymentService:
                 amount=course.price,
                 status='pending',
                 reference=transaction_reference,
+                purpose='course',
+                method='paystack',
             )
 
         paystack_metadata = {
@@ -33,6 +43,7 @@ class PaymentService:
             'payment_id': payment.id,
             'our_reference': transaction_reference,
             'user_id': user.id,
+            'purpose': 'course',
         }
 
         return {
@@ -44,6 +55,105 @@ class PaymentService:
             'transaction_reference': transaction_reference,
             'payment': payment,
         }
+
+    # ── Booking payments ─────────────────────────────────────────────────────
+
+    @staticmethod
+    def booking_amount_due(booking):
+        """Amount due on the next booking payment (deposit, full or balance)."""
+        if booking.amount_paid and booking.amount_paid > 0:
+            return booking.balance_due
+        if booking.payment_option == 'deposit' and booking.deposit_amount > 0:
+            return min(booking.deposit_amount, booking.total_amount)
+        return booking.total_amount
+
+    @staticmethod
+    def booking_payment_kind(booking):
+        """Human-readable purpose of the next payment."""
+        if booking.amount_paid and booking.amount_paid > 0:
+            return 'balance'
+        if (
+            booking.payment_option == 'deposit'
+            and booking.deposit_amount > 0
+            and booking.deposit_amount < booking.total_amount
+        ):
+            return 'deposit'
+        return 'full'
+
+    @staticmethod
+    def initiate_booking_payment(booking, user=None):
+        """Create a pending Paystack payment for a booking or its balance."""
+        with transaction.atomic():
+            booking = (
+                Booking.objects.select_for_update()
+                .get(pk=booking.pk)
+            )
+
+            if booking.status not in ('pending_payment', 'confirmed'):
+                raise ValueError('This booking is not open for payment.')
+
+            amount = PaymentService.booking_amount_due(booking)
+            if amount <= 0:
+                raise ValueError('There is no balance due on this booking.')
+
+            now = timezone.now()
+            slot = None
+            if booking.slot_id:
+                slot = (
+                    ConsultantSlot.objects.select_for_update()
+                    .filter(pk=booking.slot_id)
+                    .first()
+                )
+            if slot and booking.status == 'pending_payment':
+                if (
+                    slot.status != ConsultantSlot.STATUS_HELD
+                    or not slot.held_until
+                    or slot.held_until <= now
+                ):
+                    raise SlotUnavailable(
+                        'The hold on this session has expired. '
+                        'Please book another time.'
+                    )
+                # Card checkout gets the shorter Paystack hold window.
+                slot.held_until = now + timedelta(
+                    minutes=settings.BOOKING_PAYSTACK_HOLD_MINUTES
+                )
+                slot.save(update_fields=['held_until', 'updated_at'])
+
+            reference = str(uuid.uuid4())
+            payer = booking.user or (
+                user if getattr(user, 'is_authenticated', False) else None
+            )
+            payment = Payment.objects.create(
+                user=payer,
+                booking=booking,
+                amount=amount,
+                reference=reference,
+                purpose='booking',
+                method='paystack',
+                status='pending',
+            )
+
+        paystack_metadata = {
+            'booking_id': booking.id,
+            'payment_id': payment.id,
+            'our_reference': reference,
+            'user_id': payer.id if payer else None,
+            'purpose': 'booking',
+        }
+
+        return {
+            'booking': booking,
+            'payment': payment,
+            'amount': amount,
+            'amount_kobo': int(amount * 100),
+            'email': payer.email if payer and payer.email else booking.email,
+            'public_key': settings.PAYSTACK_PUBLIC_KEY,
+            'metadata_json': json.dumps(paystack_metadata),
+            'transaction_reference': reference,
+        }
+
+    # ── Verification & webhook ───────────────────────────────────────────────
 
     @staticmethod
     def verify_payment(reference):
@@ -58,24 +168,54 @@ class PaymentService:
         data = response.json()
 
         if data['status'] and data['data']['status'] == 'success':
-            # Also enroll the user here in case webhook was missed
             try:
-                from yoga_app.models import Payment as PaymentModel
-                payment = PaymentModel.objects.filter(reference=reference).first()
-                if payment and payment.status != 'success':
-                    payment.status = 'success'
-                    from django.utils import timezone
-                    payment.paid_at = timezone.now()
-                    payment.verified_at = timezone.now()
-                    payment.save(update_fields=['status', 'paid_at', 'verified_at'])
-                if payment and payment.user and payment.course:
-                    PaymentService._enroll_user(payment.user, payment.course)
+                with transaction.atomic():
+                    payment = (
+                        Payment.objects.select_for_update()
+                        .filter(reference=reference)
+                        .first()
+                    )
+                    if payment and payment.purpose == 'booking' and not (
+                        PaymentService._amount_matches(
+                            payment, data['data'].get('amount')
+                        )
+                    ):
+                        logger.error(
+                            "Verify amount mismatch for booking ref %s: "
+                            "expected %s kobo, got %s",
+                            reference,
+                            int(payment.amount * 100),
+                            data['data'].get('amount'),
+                        )
+                        return False, {
+                            'message': 'Payment amount did not match.',
+                            'gateway_response': (
+                                'The amount paid did not match the booking.'
+                            ),
+                        }
+                    if payment and payment.status != 'success':
+                        now = timezone.now()
+                        payment.status = 'success'
+                        payment.paid_at = now
+                        payment.verified_at = now
+                        payment.save(update_fields=[
+                            'status', 'paid_at', 'verified_at', 'updated_at',
+                        ])
+                        PaymentService._fulfill_payment(payment)
             except Exception as e:
-                logger.warning("Post-verify enrollment failed for ref %s: %s", reference, e)
+                logger.warning(
+                    "Post-verify fulfillment failed for ref %s: %s",
+                    reference, e,
+                )
             return True, data
         else:
-            gateway_response = data['data'].get('gateway_response', 'No specific response.')
-            return False, {'message': data.get('message', 'Payment failed'), 'gateway_response': gateway_response}
+            gateway_response = data['data'].get(
+                'gateway_response', 'No specific response.'
+            )
+            return False, {
+                'message': data.get('message', 'Payment failed'),
+                'gateway_response': gateway_response,
+            }
 
     @staticmethod
     def process_webhook(event_data):
@@ -87,83 +227,238 @@ class PaymentService:
 
         paystack_reference = transaction_data.get('reference')
         status = transaction_data.get('status')
-        amount_paid = transaction_data.get('amount') / 100
+        amount_kobo = transaction_data.get('amount')
         customer_email = transaction_data.get('customer', {}).get('email')
-        metadata = transaction_data.get('metadata', {})
+        metadata = transaction_data.get('metadata') or {}
 
         course_id_from_meta = metadata.get('course_id')
         user_id_from_meta = metadata.get('user_id')
         our_generated_reference_from_meta = metadata.get('our_reference')
+        metadata_says_booking = (
+            bool(metadata.get('booking_id'))
+            or metadata.get('purpose') == 'booking'
+        )
 
         if status != 'success':
             return False, f"Payment status: {status}"
 
         try:
             with transaction.atomic():
-                payment = PaymentService._find_or_create_payment(
+                payment = PaymentService._find_payment(
                     our_generated_reference_from_meta,
                     paystack_reference,
-                    course_id_from_meta,
-                    user_id_from_meta,
-                    customer_email,
-                    amount_paid
+                    for_update=True,
                 )
 
-                if payment and payment.status != 'success':
-                    payment.status = 'success'
-                    payment.paid_at = timezone.now()
-                    payment.verified_at = timezone.now()
-                    payment.save(update_fields=['status', 'paid_at', 'verified_at', 'updated_at'])
+                if payment is None and metadata_says_booking:
+                    logger.error(
+                        "Booking webhook has no matching Payment record "
+                        "(our_ref=%s, paystack_ref=%s)",
+                        our_generated_reference_from_meta, paystack_reference,
+                    )
+                    return False, "Booking payment record not found"
 
-                if payment and payment.user and payment.course:
-                    PaymentService._enroll_user(payment.user, payment.course)
+                if payment is None:
+                    payment = PaymentService._find_or_create_payment(
+                        our_generated_reference_from_meta,
+                        paystack_reference,
+                        course_id_from_meta,
+                        user_id_from_meta,
+                        customer_email,
+                        amount_kobo / 100 if amount_kobo is not None else 0,
+                    )
+
+                if payment is None:
+                    return False, "Payment record not found"
+
+                if payment.purpose == 'booking' and not (
+                    PaymentService._amount_matches(payment, amount_kobo)
+                ):
+                    logger.error(
+                        "Booking webhook amount mismatch for ref %s: "
+                        "expected %s kobo, got %s",
+                        payment.reference,
+                        int(payment.amount * 100),
+                        amount_kobo,
+                    )
+                    return False, "Amount mismatch"
+
+                if payment.status != 'success':
+                    now = timezone.now()
+                    payment.status = 'success'
+                    payment.paid_at = now
+                    payment.verified_at = now
+                    payment.save(update_fields=[
+                        'status', 'paid_at', 'verified_at', 'updated_at',
+                    ])
+                    PaymentService._fulfill_payment(payment)
 
                 return True, "Webhook processed successfully"
         except Exception as e:
             logger.exception("Webhook processing failed: %s", e)
             return False, f"Webhook processing failed: {str(e)}"
 
+    # ── Fulfilment ───────────────────────────────────────────────────────────
+
     @staticmethod
-    def _find_or_create_payment(our_ref, paystack_ref, course_id, user_id, customer_email, amount_paid):
-        payment = None
+    def _fulfill_payment(payment):
+        if payment.purpose == 'booking' and payment.booking_id:
+            return PaymentService._fulfill_booking_payment(payment)
+        if payment.course_id and payment.user_id:
+            PaymentService._enroll_user(payment.user, payment.course)
+            return True
+        return False
+
+    @staticmethod
+    def _fulfill_booking_payment(payment):
+        """Credit a successful booking payment and confirm the booking."""
+        with transaction.atomic():
+            booking = (
+                Booking.objects.select_for_update()
+                .filter(pk=payment.booking_id)
+                .first()
+            )
+            if booking is None:
+                logger.error(
+                    "Booking #%s not found for payment %s",
+                    payment.booking_id, payment.reference,
+                )
+                return False
+
+            if booking.status == 'cancelled':
+                PaymentService._append_admin_note(
+                    payment,
+                    'Payment received for a cancelled booking; '
+                    'refund may be required.',
+                )
+                logger.error(
+                    "Payment %s received for cancelled booking #%s",
+                    payment.reference, booking.id,
+                )
+                return False
+
+            slot = booking.slot
+            if slot:
+                conflict = (
+                    Booking.objects.filter(
+                        slot=slot,
+                        status__in=BookingService.ACTIVE_STATUSES,
+                    )
+                    .exclude(pk=booking.pk)
+                    .exists()
+                )
+                if conflict:
+                    PaymentService._append_admin_note(
+                        payment,
+                        'Payment received but the session is held by '
+                        'another active booking; refund may be required.',
+                    )
+                    logger.error(
+                        "Slot conflict fulfilling payment %s for booking #%s",
+                        payment.reference, booking.id,
+                    )
+                    return False
+
+            new_paid = booking.amount_paid + payment.amount
+            if booking.total_amount and new_paid > booking.total_amount:
+                overpaid_by = new_paid - booking.total_amount
+                PaymentService._append_admin_note(
+                    payment,
+                    f'Overpayment of {overpaid_by} recorded; '
+                    'refund may be required.',
+                )
+                new_paid = booking.total_amount
+
+            booking.amount_paid = new_paid
+            if booking.total_amount and new_paid >= booking.total_amount:
+                booking.payment_status = 'paid'
+            else:
+                booking.payment_status = 'deposit_paid'
+            if booking.status in ('pending_payment', 'pending_verification'):
+                booking.status = 'confirmed'
+            booking.save(update_fields=[
+                'amount_paid', 'payment_status', 'status', 'updated_at',
+            ])
+
+            if slot and booking.status == 'confirmed':
+                BookingService.mark_slot_booked(booking)
+
+            return True
+
+    # ── Lookups and helpers ──────────────────────────────────────────────────
+
+    @staticmethod
+    def _find_payment(our_ref, paystack_ref, for_update=False):
+        queryset = Payment.objects.all()
+        if for_update:
+            queryset = queryset.select_for_update()
 
         if our_ref:
-            payment = Payment.objects.filter(reference=our_ref).first()
+            payment = queryset.filter(reference=our_ref).first()
             if payment:
                 logger.info("Found Payment using our_reference: %s", our_ref)
+                return payment
 
-        if not payment and paystack_ref:
-            payment = Payment.objects.filter(reference=paystack_ref).first()
+        if paystack_ref:
+            payment = queryset.filter(reference=paystack_ref).first()
             if payment:
                 logger.info("Found Payment using Paystack reference: %s", paystack_ref)
+                return payment
 
-        if not payment:
-            logger.info("No existing Payment found. Creating fallback for ref: %s", paystack_ref)
-            course_obj = Course.objects.filter(id=course_id).first()
-            user_obj = User.objects.filter(id=user_id).first()
-            if not user_obj and customer_email:
-                user_obj = User.objects.filter(email=customer_email).first()
+        return None
 
-            if user_obj and course_obj and paystack_ref:
-                payment = Payment.objects.create(
-                    user=user_obj,
-                    course=course_obj,
-                    amount=amount_paid,
-                    reference=paystack_ref,
-                    status='success',
-                    paid_at=timezone.now(),
-                    verified_at=timezone.now(),
-                )
-                logger.info("Created fallback payment record: %s", paystack_ref)
-            else:
-                logger.error(
-                    "Cannot create fallback payment — missing data. "
-                    "course_id=%s user_id=%s paystack_ref=%s",
-                    course_id, user_id, paystack_ref
-                )
-                return None
+    @staticmethod
+    def _find_or_create_payment(our_ref, paystack_ref, course_id, user_id,
+                                customer_email, amount_paid):
+        payment = PaymentService._find_payment(our_ref, paystack_ref)
+        if payment:
+            return payment
 
-        return payment
+        logger.info(
+            "No existing Payment found. Creating fallback for ref: %s",
+            paystack_ref,
+        )
+        course_obj = Course.objects.filter(id=course_id).first()
+        user_obj = User.objects.filter(id=user_id).first()
+        if not user_obj and customer_email:
+            user_obj = User.objects.filter(email=customer_email).first()
+
+        if user_obj and course_obj and paystack_ref:
+            payment = Payment.objects.create(
+                user=user_obj,
+                course=course_obj,
+                amount=amount_paid,
+                reference=paystack_ref,
+                purpose='course',
+                method='paystack',
+                status='success',
+                paid_at=timezone.now(),
+                verified_at=timezone.now(),
+            )
+            logger.info("Created fallback payment record: %s", paystack_ref)
+            return payment
+
+        logger.error(
+            "Cannot create fallback payment — missing data. "
+            "course_id=%s user_id=%s paystack_ref=%s",
+            course_id, user_id, paystack_ref,
+        )
+        return None
+
+    @staticmethod
+    def _amount_matches(payment, amount_kobo):
+        try:
+            paid_kobo = int(amount_kobo)
+        except (TypeError, ValueError):
+            return False
+        expected_kobo = int((payment.amount * 100).to_integral_value())
+        return paid_kobo == expected_kobo
+
+    @staticmethod
+    def _append_admin_note(payment, note):
+        existing = (payment.admin_note or '').strip()
+        payment.admin_note = f"{existing}\n{note}".strip()
+        payment.save(update_fields=['admin_note'])
 
     @staticmethod
     def _enroll_user(user, course):

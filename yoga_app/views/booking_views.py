@@ -7,6 +7,7 @@ from django_ratelimit.decorators import ratelimit
 from yoga_app.forms import BookingForm, SlotBookingForm
 from yoga_app.models import Booking, Consultant, ConsultantSlot
 from yoga_app.services.booking_service import BookingService, SlotUnavailable
+from yoga_app.services.payment_service import PaymentService
 from yoga_app.tasks import send_booking_confirmation_email
 
 
@@ -55,9 +56,25 @@ def consultant_detail_view(request, consultant_id):
 def booking_view(request):
     confirmation_id = request.session.pop('booking_confirmation_id', None)
     confirmed_booking = (
-        Booking.objects.filter(pk=confirmation_id).first()
+        Booking.objects.select_related('slot', 'consultant')
+        .filter(pk=confirmation_id)
+        .first()
         if confirmation_id else None
     )
+    confirmation_payment = None
+    confirmation_paid = False
+    if confirmed_booking:
+        confirmation_paid = confirmed_booking.is_fully_paid
+        if confirmed_booking.slot:
+            amount_due = PaymentService.booking_amount_due(confirmed_booking)
+            if amount_due > 0:
+                confirmation_payment = {
+                    'token': BookingService.payment_token(confirmed_booking),
+                    'amount_due': amount_due,
+                    'kind': PaymentService.booking_payment_kind(
+                        confirmed_booking
+                    ),
+                }
     consultants = Consultant.objects.filter(is_available=True).order_by('name')
 
     slot_id = request.POST.get('slot') or request.GET.get('slot')
@@ -106,6 +123,8 @@ def booking_view(request):
                 'deposit_percent': settings.BOOKING_DEPOSIT_PERCENT,
                 'consultants': consultants,
                 'confirmed_booking': confirmed_booking,
+                'confirmation_payment': confirmation_payment,
+                'confirmation_paid': confirmation_paid,
             }
             return render(request, 'yoga_app/booking_page.html', context)
 
@@ -125,6 +144,8 @@ def booking_view(request):
                 'deposit_percent': settings.BOOKING_DEPOSIT_PERCENT,
                 'consultants': consultants,
                 'confirmed_booking': confirmed_booking,
+                'confirmation_payment': confirmation_payment,
+                'confirmation_paid': confirmation_paid,
             }
             return render(request, 'yoga_app/booking_page.html', context)
 
@@ -158,5 +179,7 @@ def booking_view(request):
         'form': form,
         'consultants': consultants,
         'confirmed_booking': confirmed_booking,
+        'confirmation_payment': confirmation_payment,
+        'confirmation_paid': confirmation_paid,
     }
     return render(request, 'yoga_app/booking_page.html', context)

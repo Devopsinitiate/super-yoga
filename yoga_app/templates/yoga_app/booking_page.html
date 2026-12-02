@@ -131,14 +131,35 @@
                 <div class="flex items-start gap-4">
                     <div class="text-green-600 text-3xl"><i class="fas fa-check-circle"></i></div>
                     <div>
-                        <h2 class="text-2xl rs-headline text-green-900">Session reserved</h2>
+                        <h2 class="text-2xl rs-headline text-green-900">{% if confirmation_paid %}Session confirmed{% elif confirmed_booking.slot %}Session reserved{% else %}Request received{% endif %}</h2>
                         {% if confirmed_booking.slot %}
                         <p class="text-green-900/80 mt-2">We are holding <strong>{{ confirmed_booking.slot.start|date:"l, F j, Y" }} at {{ confirmed_booking.slot.start|time:"g:i A" }}</strong> with {{ confirmed_booking.consultant.name|default:"your consultant" }}.</p>
                         <p class="text-green-900/70 text-sm mt-2">Deposit: &#8358;{{ confirmed_booking.deposit_amount|floatformat:2 }} &middot; Full session: &#8358;{{ confirmed_booking.total_amount|floatformat:2 }}</p>
                         {% else %}
                         <p class="text-green-900/80 mt-2">We received your request for <strong>{{ confirmed_booking.preferred_date|date:"l, F j, Y" }}</strong> ({{ confirmed_booking.preferred_time }}).</p>
                         {% endif %}
+                        {% if confirmation_paid %}
+                        <p class="text-green-900/70 text-sm mt-2">Reference #{{ confirmed_booking.id }}. Payment received in full &mdash; we look forward to seeing you.</p>
+                        {% elif confirmed_booking.slot %}
+                        <p class="text-green-900/70 text-sm mt-2">Reference #{{ confirmed_booking.id }}. Complete payment below to secure your session.</p>
+                        {% else %}
                         <p class="text-green-900/70 text-sm mt-2">Reference #{{ confirmed_booking.id }}. We will contact you with payment details and next steps.</p>
+                        {% endif %}
+                        {% if confirmation_payment %}
+                        <div class="mt-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                            <a href="{% url 'booking_payment' confirmation_payment.token %}" class="inline-flex items-center justify-center gap-2 rs-btn-primary px-6 py-3 rounded-lg font-semibold">
+                                <i class="fas fa-lock text-sm"></i>
+                                {% if confirmation_payment.kind == 'balance' %}Pay balance{% elif confirmation_payment.kind == 'deposit' %}Pay deposit{% else %}Pay now{% endif %} &middot; &#8358;{{ confirmation_payment.amount_due|floatformat:2 }}
+                            </a>
+                            <span class="text-green-900/60 text-xs">
+                                {% if confirmed_booking.payment_option == 'deposit' and confirmation_payment.kind == 'deposit' %}
+                                Pay the {{ confirm_deposit_percent|default:30 }}% deposit now, settle the balance before your session.
+                                {% else %}
+                                Complete payment to confirm your session.
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>

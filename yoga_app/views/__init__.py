@@ -74,6 +74,7 @@ from .discussion_views import (
 
 from .payment_views import (
     initiate_payment_view,
+    booking_payment_view,
     verify_payment_view,
     paystack_webhook_view,
 )
@@ -159,6 +160,7 @@ __all__ = [
     'toggle_topic_like',
     'toggle_post_like',
     'initiate_payment_view',
+    'booking_payment_view',
     'verify_payment_view',
     'paystack_webhook_view',
     'user_dashboard_view',

@@ -9,6 +9,7 @@ from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.conf import settings
+from django.core import signing
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -27,6 +28,8 @@ class BookingService:
         'pending', 'pending_payment', 'pending_verification',
         'confirmed', 'completed',
     )
+    PAYMENT_TOKEN_SALT = 'yoga-app.booking-payment'
+    PAYMENT_TOKEN_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
 
     @staticmethod
     def open_slots(consultant=None):
@@ -66,6 +69,35 @@ class BookingService:
         if hour < 16:
             return Booking.TIME_CHOICES[1][0]
         return Booking.TIME_CHOICES[2][0]
+
+    @classmethod
+    def payment_token(cls, booking):
+        """Return a signed, expiring token that authorises payment links."""
+        return signing.dumps(
+            {'booking_id': booking.pk},
+            salt=cls.PAYMENT_TOKEN_SALT,
+            compress=True,
+        )
+
+    @classmethod
+    def get_booking_by_payment_token(cls, token):
+        """Resolve a payment token to a booking, or ``None`` if invalid."""
+        try:
+            data = signing.loads(
+                token,
+                salt=cls.PAYMENT_TOKEN_SALT,
+                max_age=cls.PAYMENT_TOKEN_MAX_AGE,
+            )
+        except (signing.BadSignature, signing.SignatureExpired):
+            return None
+        booking_id = data.get('booking_id') if isinstance(data, dict) else None
+        if not booking_id:
+            return None
+        return (
+            Booking.objects.select_related('slot', 'consultant')
+            .filter(pk=booking_id)
+            .first()
+        )
 
     @classmethod
     def create_slot_booking(

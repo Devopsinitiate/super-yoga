@@ -25,6 +25,7 @@ urlpatterns = [
     path('courses/<int:course_id>/content/<int:lesson_id>/', views.course_content_view, name='course_content'),
 
     path('courses/initiate-payment/<int:course_id>/', views.initiate_payment_view, name='initiate_payment'),
+    path('bookings/pay/<str:token>/', views.booking_payment_view, name='booking_payment'),
     path('payments/verify/', views.verify_payment_view, name='verify_payment'),
     path('payments/webhook/paystack/', views.paystack_webhook_view, name='paystack_webhook'),
     path('payments/webhook/paystack', views.paystack_webhook_view),  # no-slash variant for Paystack

@@ -3,10 +3,13 @@ import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
-from yoga_app.models import Course, Payment
+from django_ratelimit.decorators import ratelimit
+from yoga_app.models import ConsultantSlot, Course, Payment
 from yoga_app.services import PaymentService
+from yoga_app.services.booking_service import BookingService, SlotUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +49,79 @@ def initiate_payment_view(request, course_id):
     return render(request, 'yoga_app/payment_initiate.html', context)
 
 
+@ratelimit(key='ip', rate='20/h', block=True)
+def booking_payment_view(request, token):
+    """Show or start the Paystack checkout for a booked session."""
+    booking = BookingService.get_booking_by_payment_token(token)
+    if booking is None:
+        messages.error(request, 'This payment link is invalid or has expired.')
+        return redirect('booking')
+
+    if booking.status == 'cancelled':
+        messages.error(
+            request,
+            'This booking has been cancelled. Please choose another time.',
+        )
+        return redirect('booking')
+
+    amount_due = PaymentService.booking_amount_due(booking)
+    payment_kind = PaymentService.booking_payment_kind(booking)
+    is_paid = booking.payment_status == 'paid' or amount_due <= 0
+    hold_expired = bool(
+        booking.slot
+        and booking.status == 'pending_payment'
+        and (
+            booking.slot.status != ConsultantSlot.STATUS_HELD
+            or not booking.slot.held_until
+            or booking.slot.held_until <= timezone.now()
+        )
+    )
+
+    if request.method == 'POST':
+        if is_paid:
+            messages.info(request, 'This booking is already paid in full.')
+            return redirect('booking_payment', token=token)
+        if hold_expired:
+            messages.error(
+                request,
+                'The hold on this session has expired. Please book another '
+                'time.',
+            )
+            return redirect('booking')
+
+        try:
+            payment_data = PaymentService.initiate_booking_payment(
+                booking, user=request.user
+            )
+        except SlotUnavailable as exc:
+            messages.error(request, str(exc))
+            return redirect('booking')
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect('booking_payment', token=token)
+
+        context = {
+            'booking': booking,
+            'token': token,
+            'amount_due': amount_due,
+            'payment_kind': payment_kind,
+            'is_paid': False,
+            'hold_expired': False,
+            **payment_data,
+        }
+        return render(request, 'yoga_app/booking_payment.html', context)
+
+    context = {
+        'booking': booking,
+        'token': token,
+        'amount_due': amount_due,
+        'payment_kind': payment_kind,
+        'is_paid': is_paid,
+        'hold_expired': hold_expired,
+    }
+    return render(request, 'yoga_app/booking_payment.html', context)
+
+
 def verify_payment_view(request):
     if request.method != 'GET':
         messages.error(request, 'Invalid request for payment verification.')
@@ -58,12 +134,35 @@ def verify_payment_view(request):
 
     try:
         success, data = PaymentService.verify_payment(reference)
+        payment = (
+            Payment.objects.select_related('booking')
+            .filter(reference=reference)
+            .first()
+        )
         if success:
+            if payment and payment.purpose == 'booking' and payment.booking_id:
+                booking = payment.booking
+                if booking.status == 'confirmed':
+                    request.session['booking_confirmation_id'] = booking.id
+                    messages.success(
+                        request,
+                        'Payment successful! Your session is confirmed.',
+                    )
+                else:
+                    messages.warning(
+                        request,
+                        'Payment received. Our team will contact you about '
+                        'your booking.',
+                    )
+                return redirect('booking')
+
             messages.success(request, "Payment successful! Your enrollment is being processed.")
             return redirect('dashboard')
         else:
             gateway_response = data.get('gateway_response', 'No specific response.')
             messages.error(request, f"Payment failed: {gateway_response}. Please try again.")
+            if payment and payment.purpose == 'booking' and payment.booking_id:
+                return redirect('booking')
             return redirect('home')
     except Exception as e:
         logger.exception("Paystack verification failed for reference %s: %s", reference, e)
