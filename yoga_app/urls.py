@@ -26,6 +26,7 @@ urlpatterns = [
 
     path('courses/initiate-payment/<int:course_id>/', views.initiate_payment_view, name='initiate_payment'),
     path('bookings/pay/<str:token>/', views.booking_payment_view, name='booking_payment'),
+    path('bookings/pay/<str:token>/bank-transfer/', views.booking_bank_transfer_view, name='booking_bank_transfer'),
     path('payments/verify/', views.verify_payment_view, name='verify_payment'),
     path('payments/webhook/paystack/', views.paystack_webhook_view, name='paystack_webhook'),
     path('payments/webhook/paystack', views.paystack_webhook_view),  # no-slash variant for Paystack
@@ -131,4 +132,8 @@ urlpatterns = [
     path('teacher/bookings/', views.teacher_dashboard_view, name='teacher_dashboard'),
     path('teacher/bookings/<int:booking_id>/', views.booking_detail_view, name='teacher_booking_detail'),
     path('teacher/bookings/<int:booking_id>/status/', views.update_booking_status_view, name='teacher_update_booking_status'),
+    path('teacher/bookings/<int:booking_id>/record-payment/', views.teacher_record_payment_view, name='teacher_record_payment'),
+    path('teacher/payments/', views.teacher_payments_view, name='teacher_payments'),
+    path('teacher/payments/<int:payment_id>/verify/', views.teacher_verify_payment_view, name='teacher_verify_payment'),
+    path('teacher/payment-proofs/<int:proof_id>/', views.payment_proof_download_view, name='payment_proof_download'),
 ]

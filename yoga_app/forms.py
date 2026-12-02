@@ -9,6 +9,7 @@ from .models import (
     Booking,
     Consultant,
     ConsultantSlot,
+    PaymentProof,
     Testimonial,
     NewsletterSubscription,
     ContactMessage,
@@ -279,6 +280,25 @@ class SlotBookingForm(forms.ModelForm):
                 'That session is no longer available. Please choose another time.'
             )
         return slot
+
+
+class PaymentProofForm(forms.ModelForm):
+    """Upload a bank-transfer receipt for staff verification."""
+
+    class Meta:
+        model = PaymentProof
+        fields = ['file', 'note']
+        widgets = {
+            'note': forms.Textarea(attrs={
+                'rows': 3,
+                'class': TAILWIND_INPUT_CLASSES,
+                'placeholder': 'Optional: transfer date, bank name, or note for our team',
+            }),
+            'file': forms.ClearableFileInput(attrs={
+                'class': 'block w-full text-sm text-neutral-600',
+                'accept': '.jpg,.jpeg,.png,.pdf',
+            }),
+        }
 
 
 # Form for Submitting Testimonials/Feedback

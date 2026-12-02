@@ -312,7 +312,8 @@ class TestBookingPaymentView:
         assert response.status_code == 200
         assert response.context['amount_due'] == Decimal('7500.00')
         assert response.context['payment_kind'] == 'deposit'
-        assert 'Continue to Secure Payment' in response.content.decode()
+        assert 'Pay by bank transfer' in response.content.decode()
+        assert 'by card' in response.content.decode()
 
     def test_cancelled_booking_redirects(self, client, consultant_slot):
         booking = _create_booking(consultant_slot)

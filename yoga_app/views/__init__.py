@@ -75,6 +75,7 @@ from .discussion_views import (
 from .payment_views import (
     initiate_payment_view,
     booking_payment_view,
+    booking_bank_transfer_view,
     verify_payment_view,
     paystack_webhook_view,
 )
@@ -124,6 +125,10 @@ from .teacher_views import (
     teacher_dashboard_view,
     booking_detail_view,
     update_booking_status_view,
+    teacher_payments_view,
+    teacher_verify_payment_view,
+    teacher_record_payment_view,
+    payment_proof_download_view,
 )
 
 __all__ = [
@@ -161,6 +166,7 @@ __all__ = [
     'toggle_post_like',
     'initiate_payment_view',
     'booking_payment_view',
+    'booking_bank_transfer_view',
     'verify_payment_view',
     'paystack_webhook_view',
     'user_dashboard_view',
@@ -177,4 +183,11 @@ __all__ = [
     'global_search_view',
     'global_search_suggestions_api',
     'about_view',
+    'teacher_dashboard_view',
+    'booking_detail_view',
+    'update_booking_status_view',
+    'teacher_payments_view',
+    'teacher_verify_payment_view',
+    'teacher_record_payment_view',
+    'payment_proof_download_view',
 ]

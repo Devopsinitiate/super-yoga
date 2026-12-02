@@ -1,8 +1,10 @@
 # yoga_app/admin.py
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import User
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import (
     UserProfile, YogaPose, BreathingTechnique, Course, Module, Lesson,
@@ -435,6 +437,7 @@ class PaymentAdmin(admin.ModelAdmin):
         'booking__email', 'reference',
     )
     raw_id_fields = ('user', 'course', 'booking', 'verified_by')
+    actions = ('verify_bank_transfers', 'reject_bank_transfers')
     readonly_fields = (
         'paid_at', 'verified_at', 'refunded_at', 'created_at', 'updated_at',
     )
@@ -458,20 +461,73 @@ class PaymentAdmin(admin.ModelAdmin):
         }),
     )
 
+    @admin.action(description='Verify selected bank transfers')
+    def verify_bank_transfers(self, request, queryset):
+        from yoga_app.services.payment_service import PaymentService
+
+        verified = 0
+        for payment in queryset.filter(method='bank_transfer'):
+            try:
+                PaymentService.verify_bank_transfer(payment, request.user)
+                verified += 1
+            except ValueError as exc:
+                self.message_user(
+                    request,
+                    f"{payment.reference}: {exc}",
+                    level=messages.ERROR,
+                )
+        self.message_user(
+            request,
+            f"Verified {verified} bank transfer(s).",
+            level=messages.SUCCESS,
+        )
+
+    @admin.action(description='Reject selected bank transfers')
+    def reject_bank_transfers(self, request, queryset):
+        from yoga_app.services.payment_service import PaymentService
+
+        rejected = 0
+        for payment in queryset.filter(method='bank_transfer'):
+            try:
+                PaymentService.reject_bank_transfer(
+                    payment, request.user, note='Rejected from admin.'
+                )
+                rejected += 1
+            except ValueError as exc:
+                self.message_user(
+                    request,
+                    f"{payment.reference}: {exc}",
+                    level=messages.ERROR,
+                )
+        self.message_user(
+            request,
+            f"Rejected {rejected} bank transfer(s).",
+            level=messages.WARNING,
+        )
+
 
 @admin.register(PaymentProof)
 class PaymentProofAdmin(admin.ModelAdmin):
-    list_display = ('payment', 'file_name', 'uploaded_at', 'note')
+    list_display = ('payment', 'file_name', 'download_link', 'uploaded_at', 'note')
     list_filter = ('uploaded_at',)
     search_fields = ('payment__reference', 'payment__booking__full_name', 'note')
     raw_id_fields = ('payment',)
-    readonly_fields = ('file_name', 'uploaded_at')
+    readonly_fields = ('file_name', 'download_link', 'uploaded_at')
     exclude = ('file',)
 
     @admin.display(description='File')
     def file_name(self, obj):
         # Private storage has no public URL, so show the stored name only.
         return obj.file.name if obj.file else '—'
+
+    @admin.display(description='Download')
+    def download_link(self, obj):
+        if not obj.file:
+            return '—'
+        url = reverse('payment_proof_download', args=[obj.pk])
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener">Download</a>', url
+        )
 
     def has_add_permission(self, request):
         # Proofs are uploaded by the payer; staff only review them.

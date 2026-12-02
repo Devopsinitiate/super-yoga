@@ -90,6 +90,106 @@
         </div>
         {% endif %}
 
+        {# Payments #}
+        <div class="p-6 rounded-2xl mb-6" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+                <h2 class="rs-headline text-lg font-bold" style="color:#855300;">Payments</h2>
+                <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                    <span style="color:#867461;">Total: <strong style="color:#1f1b14;">&#8358;{{ booking.total_amount|floatformat:2 }}</strong></span>
+                    <span style="color:#867461;">Paid: <strong style="color:#2f7d32;">&#8358;{{ booking.amount_paid|floatformat:2 }}</strong></span>
+                    <span style="color:#867461;">Balance: <strong style="color:#a73a00;">&#8358;{{ booking.balance_due|floatformat:2 }}</strong></span>
+                </div>
+            </div>
+
+            {% if payments %}
+            <div class="overflow-x-auto mb-5">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr style="background:#f1e7db;color:#534434;">
+                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Method</th>
+                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Amount</th>
+                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Status</th>
+                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Proof</th>
+                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Verified</th>
+                            <th class="px-3 py-2"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y" style="divide-color:rgba(216,195,173,0.2);">
+                        {% for payment in payments %}
+                        <tr>
+                            <td class="px-3 py-3" style="color:#534434;">{{ payment.get_method_display }}</td>
+                            <td class="px-3 py-3 font-semibold" style="color:#1f1b14;">&#8358;{{ payment.amount|floatformat:2 }}</td>
+                            <td class="px-3 py-3"><span class="status-badge status-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+                            <td class="px-3 py-3">
+                                {% for proof in payment.proofs.all %}
+                                <a href="{% url 'payment_proof_download' proof.id %}" class="text-xs font-semibold hover:underline" style="color:#855300;">
+                                    <i class="fas fa-download"></i> File {{ forloop.counter }}
+                                </a>
+                                {% empty %}
+                                <span class="text-xs" style="color:#867461;">—</span>
+                                {% endfor %}
+                            </td>
+                            <td class="px-3 py-3 text-xs" style="color:#867461;">
+                                {{ payment.verified_by.username|default:"—" }}
+                                {% if payment.verified_at %}<br>{{ payment.verified_at|date:"M j, Y" }}{% endif %}
+                            </td>
+                            <td class="px-3 py-3 text-right">
+                                {% if payment.method == 'bank_transfer' and payment.status == 'awaiting_verification' %}
+                                <form method="POST" action="{% url 'teacher_verify_payment' payment.id %}" class="inline-flex gap-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="redirect_to" value="booking">
+                                    <button type="submit" name="action" value="verify"
+                                            class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#2f7d32;">
+                                        Verify
+                                    </button>
+                                    <button type="submit" name="action" value="reject"
+                                            class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#a73a00;">
+                                        Reject
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-sm mb-5" style="color:#867461;">No payments recorded yet.</p>
+            {% endif %}
+
+            {% if booking.balance_due > 0 %}
+            <div class="pt-4" style="border-top:1px solid rgba(216,195,173,0.4);">
+                <h3 class="text-xs uppercase tracking-widest font-semibold mb-3" style="color:#534434;">Record Offline Payment</h3>
+                <form method="POST" action="{% url 'teacher_record_payment' booking.id %}" class="flex flex-col md:flex-row gap-3 md:items-end">
+                    {% csrf_token %}
+                    <div class="md:w-40">
+                        <label class="block text-xs mb-1" style="color:#867461;">Amount</label>
+                        <input type="number" step="0.01" min="0.01" name="amount" value="{{ booking.balance_due|floatformat:2 }}"
+                               class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm"
+                               style="background:#fdf2e7;color:#1f1b14;" required>
+                    </div>
+                    <div class="md:w-44">
+                        <label class="block text-xs mb-1" style="color:#867461;">Method</label>
+                        <select name="method" class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm" style="background:#fdf2e7;color:#534434;">
+                            <option value="manual">Cash / offline</option>
+                            <option value="bank_transfer">Bank transfer</option>
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs mb-1" style="color:#867461;">Note (optional)</label>
+                        <input type="text" name="note" placeholder="Receipt number, cash received by..."
+                               class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm"
+                               style="background:#fdf2e7;color:#1f1b14;">
+                    </div>
+                    <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-bold text-white" style="background:#855300;">
+                        Record Payment
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
         {# Update form #}
         <div class="p-6 rounded-2xl" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
             <h2 class="rs-headline text-lg font-bold mb-5" style="color:#855300;">Update Booking</h2>

@@ -3,15 +3,19 @@ Teacher / Staff booking management views.
 Access restricted to users with is_staff=True.
 """
 import logging
+import os
+from decimal import Decimal, InvalidOperation
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.utils import timezone
 from django.db.models import Q, Count
 
-from yoga_app.models import Booking
+from yoga_app.models import Booking, Payment, PaymentProof
 from yoga_app.services.booking_service import BookingService
+from yoga_app.services.payment_service import PaymentService
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +115,11 @@ def booking_detail_view(request, booking_id):
     context = {
         'booking': booking,
         'status_choices': Booking.STATUS_CHOICES,
+        'payments': (
+            booking.payments
+            .select_related('user', 'verified_by')
+            .prefetch_related('proofs')
+        ),
     }
     return render(request, 'yoga_app/teacher/booking_detail.html', context)
 
@@ -143,3 +152,135 @@ def update_booking_status_view(request, booking_id):
         'status': booking.status,
         'status_display': booking.get_status_display(),
     })
+
+
+# ── Payment verification ──────────────────────────────────────────────────────
+
+@login_required
+@staff_required
+def teacher_payments_view(request):
+    """Review bank transfers that are waiting for staff verification."""
+    pending = (
+        Payment.objects.filter(
+            method='bank_transfer',
+            status='awaiting_verification',
+        )
+        .select_related('booking', 'user')
+        .prefetch_related('proofs')
+        .order_by('created_at')
+    )
+    recent = (
+        Payment.objects.filter(method='bank_transfer')
+        .exclude(status='awaiting_verification')
+        .select_related('booking', 'user')
+        .order_by('-created_at')[:25]
+    )
+    context = {
+        'pending_payments': pending,
+        'recent_payments': recent,
+        'pending_count': pending.count(),
+    }
+    return render(request, 'yoga_app/teacher/payments.html', context)
+
+
+@login_required
+@staff_required
+def teacher_verify_payment_view(request, payment_id):
+    """Verify or reject a submitted bank transfer."""
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('teacher_payments')
+
+    payment = get_object_or_404(
+        Payment, id=payment_id, method='bank_transfer'
+    )
+    action = request.POST.get('action')
+    note = request.POST.get('note', '').strip()
+
+    try:
+        if action == 'verify':
+            PaymentService.verify_bank_transfer(
+                payment, request.user, note=note
+            )
+            messages.success(
+                request,
+                f'Payment {payment.reference} verified and booking updated.',
+            )
+        elif action == 'reject':
+            PaymentService.reject_bank_transfer(
+                payment, request.user, note=note
+            )
+            messages.warning(
+                request,
+                f'Payment {payment.reference} rejected. The visitor can retry.',
+            )
+        else:
+            messages.error(request, 'Unknown verification action.')
+    except ValueError as exc:
+        messages.error(request, str(exc))
+    except Exception as exc:  # pragma: no cover - defensive
+        logger.exception(
+            "Payment verification failed for %s: %s", payment_id, exc
+        )
+        messages.error(request, 'Could not update this payment.')
+
+    if (
+        request.POST.get('redirect_to') == 'booking'
+        and payment.booking_id
+    ):
+        return redirect(
+            'teacher_booking_detail', booking_id=payment.booking_id
+        )
+    return redirect('teacher_payments')
+
+
+@login_required
+@staff_required
+def teacher_record_payment_view(request, booking_id):
+    """Record a cash or offline payment staff received for a booking."""
+    if request.method != 'POST':
+        messages.error(request, 'Invalid request method.')
+        return redirect('teacher_booking_detail', booking_id=booking_id)
+
+    booking = get_object_or_404(Booking, id=booking_id)
+    raw_amount = request.POST.get('amount', '').strip()
+    note = request.POST.get('note', '').strip()
+    method = request.POST.get('method', 'manual')
+
+    try:
+        amount = Decimal(raw_amount)
+    except (InvalidOperation, ValueError):
+        messages.error(request, 'Enter a valid payment amount.')
+        return redirect('teacher_booking_detail', booking_id=booking.id)
+
+    try:
+        payment = PaymentService.record_offline_payment(
+            booking, amount, request.user, method=method, note=note
+        )
+    except ValueError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f'Recorded {amount} against booking #{booking.id} '
+            f'({payment.get_method_display()}).',
+        )
+    return redirect('teacher_booking_detail', booking_id=booking.id)
+
+
+@login_required
+@staff_required
+def payment_proof_download_view(request, proof_id):
+    """Stream a private payment proof to an authenticated staff member."""
+    proof = get_object_or_404(PaymentProof, id=proof_id)
+    if not proof.file:
+        raise Http404('No file attached.')
+
+    try:
+        return FileResponse(
+            proof.file.open('rb'),
+            as_attachment=True,
+            filename=os.path.basename(proof.file.name),
+        )
+    except FileNotFoundError as exc:
+        raise Http404('Proof file is missing.') from exc

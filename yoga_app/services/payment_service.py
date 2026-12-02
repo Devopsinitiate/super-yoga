@@ -4,6 +4,7 @@ import hmac
 import hashlib
 import logging
 from datetime import timedelta
+from decimal import Decimal
 
 import requests
 from django.conf import settings
@@ -152,6 +153,223 @@ class PaymentService:
             'metadata_json': json.dumps(paystack_metadata),
             'transaction_reference': reference,
         }
+
+    # ── Bank-transfer payments ───────────────────────────────────────────────
+
+    @staticmethod
+    def initiate_booking_bank_transfer(booking, user=None):
+        """Ensure an open bank-transfer payment exists for this booking.
+
+        Reuses an existing pending/awaiting payment when the amount still
+        matches, so refreshing the page does not flood the ledger.
+        """
+        with transaction.atomic():
+            booking = Booking.objects.select_for_update().get(pk=booking.pk)
+
+            if booking.status not in (
+                'pending_payment', 'pending_verification', 'confirmed'
+            ):
+                raise ValueError('This booking is not open for payment.')
+
+            amount = PaymentService.booking_amount_due(booking)
+            if amount <= 0:
+                raise ValueError('There is no balance due on this booking.')
+
+            now = timezone.now()
+            slot = None
+            if booking.slot_id:
+                slot = (
+                    ConsultantSlot.objects.select_for_update()
+                    .filter(pk=booking.slot_id)
+                    .first()
+                )
+
+            if slot is not None and booking.status in (
+                'pending_payment', 'pending_verification'
+            ):
+                if (
+                    slot.status != ConsultantSlot.STATUS_HELD
+                    or not slot.held_until
+                    or slot.held_until <= now
+                ):
+                    raise SlotUnavailable(
+                        'The hold on this session has expired. '
+                        'Please book another time.'
+                    )
+
+            payment = (
+                Payment.objects.select_for_update()
+                .filter(
+                    booking=booking,
+                    purpose='booking',
+                    method='bank_transfer',
+                    status__in=('pending', 'awaiting_verification'),
+                )
+                .order_by('-created_at')
+                .first()
+            )
+
+            created = False
+            if payment is not None and payment.amount != amount:
+                payment.status = 'failed'
+                PaymentService._append_admin_note(
+                    payment,
+                    'Superseded by a new bank-transfer payment for the '
+                    'current amount due.',
+                )
+                payment.save(update_fields=['status', 'updated_at'])
+                payment = None
+
+            if payment is None:
+                payer = booking.user or (
+                    user if getattr(user, 'is_authenticated', False) else None
+                )
+                payment = Payment.objects.create(
+                    user=payer,
+                    booking=booking,
+                    amount=amount,
+                    reference=str(uuid.uuid4()),
+                    purpose='booking',
+                    method='bank_transfer',
+                    status='pending',
+                )
+                created = True
+
+            # A new transfer switches the hold to the bank-transfer window
+            # (this matters when the visitor had started card checkout).
+            if (
+                created
+                and slot is not None
+                and booking.status in ('pending_payment', 'pending_verification')
+            ):
+                target = now + timedelta(
+                    hours=settings.BOOKING_BANK_TRANSFER_HOLD_HOURS
+                )
+                slot.held_until = target
+                if slot.status == ConsultantSlot.STATUS_OPEN:
+                    slot.status = ConsultantSlot.STATUS_HELD
+                slot.save(update_fields=['status', 'held_until', 'updated_at'])
+
+        return {
+            'booking': booking,
+            'payment': payment,
+            'amount': amount,
+            'amount_kobo': int(amount * 100),
+        }
+
+    @staticmethod
+    def mark_bank_transfer_submitted(payment):
+        """Mark a bank transfer as awaiting staff verification."""
+        with transaction.atomic():
+            payment = (
+                Payment.objects.select_for_update()
+                .get(pk=payment.pk)
+            )
+            booking = (
+                Booking.objects.select_for_update()
+                .get(pk=payment.booking_id)
+            )
+            payment.status = 'awaiting_verification'
+            payment.save(update_fields=['status', 'updated_at'])
+            if booking.status == 'pending_payment':
+                booking.status = 'pending_verification'
+                booking.save(update_fields=['status', 'updated_at'])
+            return booking
+
+    @staticmethod
+    def verify_bank_transfer(payment, staff_user, note=''):
+        """Confirm a bank transfer and fulfil the related booking."""
+        with transaction.atomic():
+            payment = Payment.objects.select_for_update().get(pk=payment.pk)
+            if payment.method != 'bank_transfer':
+                raise ValueError('This is not a bank-transfer payment.')
+            if payment.status == 'success':
+                return payment
+            if payment.status not in ('pending', 'awaiting_verification'):
+                raise ValueError('This payment cannot be verified.')
+
+            if note:
+                PaymentService._append_admin_note(payment, note)
+
+            now = timezone.now()
+            payment.status = 'success'
+            payment.paid_at = now
+            payment.verified_at = now
+            payment.verified_by = staff_user
+            payment.save(update_fields=[
+                'status', 'paid_at', 'verified_at', 'verified_by', 'updated_at',
+            ])
+            PaymentService._fulfill_payment(payment)
+        return payment
+
+    @staticmethod
+    def reject_bank_transfer(payment, staff_user, note=''):
+        """Reject a bank transfer and let the visitor try again."""
+        with transaction.atomic():
+            payment = Payment.objects.select_for_update().get(pk=payment.pk)
+            if payment.method != 'bank_transfer':
+                raise ValueError('This is not a bank-transfer payment.')
+            if payment.status == 'success':
+                raise ValueError('Successful payments cannot be rejected.')
+
+            if note:
+                PaymentService._append_admin_note(payment, note)
+
+            now = timezone.now()
+            payment.status = 'failed'
+            payment.verified_at = now
+            payment.verified_by = staff_user
+            payment.save(update_fields=[
+                'status', 'verified_at', 'verified_by', 'updated_at',
+            ])
+
+            booking = (
+                Booking.objects.select_for_update()
+                .filter(pk=payment.booking_id)
+                .first()
+            )
+            if booking and booking.status == 'pending_verification':
+                booking.status = 'pending_payment'
+                booking.save(update_fields=['status', 'updated_at'])
+        return payment
+
+    @staticmethod
+    def record_offline_payment(
+        booking, amount, staff_user, method='manual', note=''
+    ):
+        """Record a cash/offline payment and credit it to the booking."""
+        if method not in ('manual', 'bank_transfer'):
+            raise ValueError('Unsupported offline payment method.')
+
+        amount = Decimal(amount)
+        with transaction.atomic():
+            booking = Booking.objects.select_for_update().get(pk=booking.pk)
+            balance = booking.balance_due
+            if amount <= 0:
+                raise ValueError('Payment amount must be greater than zero.')
+            if balance <= 0:
+                raise ValueError('This booking is already paid in full.')
+            if amount > balance:
+                raise ValueError(
+                    f'Amount exceeds the outstanding balance of {balance}.'
+                )
+
+            now = timezone.now()
+            payment = Payment.objects.create(
+                user=booking.user,
+                booking=booking,
+                amount=amount,
+                reference=f"manual-{uuid.uuid4().hex}",
+                purpose='booking',
+                method=method,
+                status='success',
+                paid_at=now,
+                verified_at=now,
+                verified_by=staff_user,
+                admin_note=note,
+            )
+            PaymentService._fulfill_booking_payment(payment)
+        return payment
 
     # ── Verification & webhook ───────────────────────────────────────────────
 

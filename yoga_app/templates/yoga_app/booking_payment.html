@@ -153,16 +153,22 @@
                     </button>
                     <div id="payment-status" class="text-sm text-center min-h-[1.5rem]" style="color:#534434;"></div>
                     {% else %}
-                    <form method="post" action="{% url 'booking_payment' token %}">
+                    <form method="post" action="{% url 'booking_payment' token %}" class="space-y-3">
                         {% csrf_token %}
-                        <button type="submit"
-                                class="rs-btn-primary w-full py-4 rounded-xl font-semibold text-base flex items-center justify-center gap-2 mb-4">
-                            <span class="material-icons-round text-lg">arrow_forward</span>
-                            Continue to Secure Payment
+                        <button type="submit" name="method" value="paystack"
+                                class="rs-btn-primary w-full py-4 rounded-xl font-semibold text-base flex items-center justify-center gap-2">
+                            <span class="material-icons-round text-lg">credit_card</span>
+                            Pay &#8358;{{ amount_due|floatformat:2 }} by card
+                        </button>
+                        <button type="submit" name="method" value="bank_transfer"
+                                class="w-full py-4 rounded-xl font-semibold text-base flex items-center justify-center gap-2"
+                                style="background:#ffffff;border:1px solid #d8c3ad;color:#855300;">
+                            <span class="material-icons-round text-lg">account_balance</span>
+                            Pay by bank transfer
                         </button>
                     </form>
-                    <p class="text-xs text-center" style="color:#867461;">
-                        You will be taken to Paystack to complete your payment. Your session is held while you pay.
+                    <p class="text-xs text-center mt-3" style="color:#867461;">
+                        Card payments are instant. Bank transfers are verified by our team, usually within {{ bank_transfer_hold_hours }} hours. Your session is held while payment is arranged.
                     </p>
                     {% endif %}
                     {% endif %}
