@@ -1,7 +1,9 @@
 import logging
 from celery import shared_task
 from django.conf import settings
+from django.urls import reverse
 from django.utils import timezone
+from yoga_app.utils.calendar import build_booking_ics, booking_ics_filename
 from yoga_app.utils.email import send_html_email
 from yoga_app.utils.certificate import generate_certificate
 
@@ -75,30 +77,233 @@ def send_course_completion_email(self, user_id: int, course_id: int):
         raise self.retry(exc=exc)
 
 
-# ─── Booking Confirmation ─────────────────────────────────────────────────────
+# ─── Booking lifecycle emails ─────────────────────────────────────────────────
+
+def _site_url():
+    return (getattr(settings, 'SITE_URL', '') or '').rstrip('/')
+
+
+def _manage_url(booking):
+    from yoga_app.services.booking_service import BookingService
+
+    token = BookingService.manage_token(booking)
+    return f"{_site_url()}{reverse('booking_manage', args=[token])}"
+
+
+def _calendar_url(booking):
+    from yoga_app.services.booking_service import BookingService
+
+    token = BookingService.manage_token(booking)
+    return f"{_site_url()}{reverse('booking_ics', args=[token])}"
+
+
+def _booking_when(booking):
+    """Return display-friendly ``(date, time)`` for a booking."""
+    if booking.slot_id and booking.slot:
+        start = timezone.localtime(booking.slot.start)
+        return (
+            start.strftime('%A, %B %d, %Y'),
+            start.strftime('%I:%M %p').lstrip('0'),
+        )
+    return (
+        booking.preferred_date.strftime('%A, %B %d, %Y'),
+        booking.preferred_time,
+    )
+
+
+def _booking_email_context(booking):
+    date_label, time_label = _booking_when(booking)
+    return {
+        'full_name': booking.full_name,
+        'booking_id': booking.id,
+        'preferred_date': date_label,
+        'preferred_time': time_label,
+        'consultant_name': (
+            booking.consultant.name if booking.consultant_id else ''
+        ),
+        'manage_url': _manage_url(booking),
+        'calendar_url': _calendar_url(booking) if booking.slot_id else '',
+        'booking_url': f"{_site_url()}{reverse('booking')}",
+        'cancellation_hours': settings.BOOKING_CANCELLATION_HOURS,
+        'message': booking.message or '',
+    }
+
+
+def _calendar_attachment(
+    booking, *, method='PUBLISH', status='CONFIRMED', sequence=0
+):
+    return (
+        booking_ics_filename(booking),
+        build_booking_ics(
+            booking,
+            manage_url=_manage_url(booking),
+            method=method,
+            status=status,
+            sequence=sequence,
+        ).encode('utf-8'),
+        'text/calendar; charset=utf-8',
+    )
+
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)
 def send_booking_confirmation_email(self, booking_id: int):
-    """Send a booking confirmation email to the user."""
+    """Send a booking confirmation, with a calendar invite for slot bookings."""
     try:
         from yoga_app.models import Booking
 
-        booking = Booking.objects.get(pk=booking_id)
-
-        send_html_email(
-            subject=f"Booking Confirmed — {booking.preferred_date} — Yoga Kailaasa",
-            template='yoga_app/emails/booking_confirmation.html',
-            context={
-                'full_name': booking.full_name,
-                'booking_id': booking.id,
-                'preferred_date': booking.preferred_date.strftime('%A, %B %d, %Y'),
-                'preferred_time': booking.preferred_time,
-                'message': booking.message or '',
-            },
-            recipient=booking.email,
+        booking = (
+            Booking.objects.select_related('slot', 'consultant')
+            .get(pk=booking_id)
         )
+        context = _booking_email_context(booking)
+        attachments = []
+        if booking.slot_id:
+            attachments.append(_calendar_attachment(booking))
+
+        sent = send_html_email(
+            subject=(
+                f"Booking Confirmed — {context['preferred_date']} "
+                '— Yoga Kailaasa'
+            ),
+            template='yoga_app/emails/booking_confirmation.html',
+            context=context,
+            recipient=booking.email,
+            attachments=attachments,
+        )
+        if not sent:
+            raise RuntimeError('Confirmation email could not be sent.')
+        return True
     except Exception as exc:
-        logger.error("Booking confirmation email failed for booking #%s: %s", booking_id, exc)
+        logger.error(
+            "Booking confirmation email failed for booking #%s: %s",
+            booking_id, exc,
+        )
+        raise self.retry(exc=exc)
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=300)
+def send_booking_reminder_email(self, booking_id: int):
+    """Send the 24-hour reminder once per booking, with a calendar invite."""
+    try:
+        from yoga_app.models import Booking
+        from yoga_app.services.booking_service import BookingService
+
+        booking = (
+            Booking.objects.select_related('slot', 'consultant')
+            .get(pk=booking_id)
+        )
+        if (
+            booking.status != 'confirmed'
+            or booking.reminder_sent_at is not None
+            or not booking.slot_id
+        ):
+            return False
+
+        # Build everything that could fail before claiming the reminder so a
+        # rendering error does not permanently suppress the email.
+        context = _booking_email_context(booking)
+        attachment = _calendar_attachment(booking)
+
+        # Claim the reminder before sending so overlapping runs cannot
+        # deliver duplicates.
+        if not BookingService.mark_reminder_sent(booking):
+            return False
+
+        sent = send_html_email(
+            subject=(
+                f"Reminder: your session is {context['preferred_date']} "
+                '— Yoga Kailaasa'
+            ),
+            template='yoga_app/emails/booking_reminder.html',
+            context=context,
+            recipient=booking.email,
+            attachments=[attachment],
+        )
+        if not sent:
+            Booking.objects.filter(pk=booking.pk).update(
+                reminder_sent_at=None
+            )
+            raise RuntimeError('Reminder email could not be sent.')
+        return True
+    except Exception as exc:
+        logger.error(
+            "Booking reminder email failed for booking #%s: %s",
+            booking_id, exc,
+        )
+        raise self.retry(exc=exc)
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=60)
+def send_booking_cancellation_email(self, booking_id: int, reason: str = ''):
+    """Confirm a cancellation and attach a cancelled calendar event."""
+    try:
+        from yoga_app.models import Booking
+
+        booking = (
+            Booking.objects.select_related('slot', 'consultant')
+            .get(pk=booking_id)
+        )
+        context = _booking_email_context(booking)
+        context['reason'] = reason
+        attachments = []
+        if booking.slot_id:
+            attachments.append(_calendar_attachment(
+                booking, method='CANCEL', status='CANCELLED', sequence=1,
+            ))
+
+        sent = send_html_email(
+            subject=(
+                f"Booking Cancelled — #{booking.id} — Yoga Kailaasa"
+            ),
+            template='yoga_app/emails/booking_cancelled.html',
+            context=context,
+            recipient=booking.email,
+            attachments=attachments,
+        )
+        if not sent:
+            raise RuntimeError('Cancellation email could not be sent.')
+        return True
+    except Exception as exc:
+        logger.error(
+            "Booking cancellation email failed for booking #%s: %s",
+            booking_id, exc,
+        )
+        raise self.retry(exc=exc)
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=60)
+def send_booking_reschedule_email(self, booking_id: int):
+    """Confirm a reschedule and attach the updated calendar event."""
+    try:
+        from yoga_app.models import Booking
+
+        booking = (
+            Booking.objects.select_related('slot', 'consultant')
+            .get(pk=booking_id)
+        )
+        context = _booking_email_context(booking)
+        attachments = []
+        if booking.slot_id:
+            attachments.append(_calendar_attachment(booking, sequence=1))
+
+        sent = send_html_email(
+            subject=(
+                f"Your session moved to {context['preferred_date']} "
+                '— Yoga Kailaasa'
+            ),
+            template='yoga_app/emails/booking_rescheduled.html',
+            context=context,
+            recipient=booking.email,
+            attachments=attachments,
+        )
+        if not sent:
+            raise RuntimeError('Reschedule email could not be sent.')
+        return True
+    except Exception as exc:
+        logger.error(
+            "Booking reschedule email failed for booking #%s: %s",
+            booking_id, exc,
+        )
         raise self.retry(exc=exc)
 
 

@@ -160,6 +160,18 @@
                             </span>
                         </div>
                         {% endif %}
+                        {% if confirmation_manage_url %}
+                        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                            <a href="{{ confirmation_manage_url }}" class="inline-flex items-center gap-1.5 font-semibold text-green-800 hover:underline">
+                                <i class="fas fa-calendar-check text-xs"></i> Manage booking
+                            </a>
+                            {% if confirmation_calendar_url %}
+                            <a href="{{ confirmation_calendar_url }}" class="inline-flex items-center gap-1.5 font-semibold text-green-800 hover:underline">
+                                <i class="fas fa-download text-xs"></i> Add to calendar
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>

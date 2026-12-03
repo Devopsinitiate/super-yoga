@@ -37,6 +37,12 @@
     </td>
   </tr>
 </table>
+{% if manage_url %}
+<p style="margin:0 0 12px;font-size:14px;color:#534434;line-height:1.7;">
+  You can review your booking, add it to your calendar, or make a change on your
+  <a href="{{ manage_url }}" style="color:#855300;text-decoration:none;font-weight:600;">booking management page</a>.
+</p>
+{% endif %}
 <p style="margin:0;font-size:14px;color:#867461;line-height:1.6;">
   Need to reschedule? Reply to this email{% if company.email %} or contact us at <a href="mailto:{{ company.email }}" style="color:#855300;text-decoration:none;">{{ company.email }}</a>{% else %} or reach us through the contact form on our website{% endif %}.
 </p>

@@ -93,6 +93,8 @@ from .booking_views import (
     consultant_list_view,
     consultant_detail_view,
     booking_view,
+    booking_manage_view,
+    booking_ics_view,
 )
 
 from .feedback_views import (
@@ -177,6 +179,8 @@ __all__ = [
     'consultant_list_view',
     'consultant_detail_view',
     'booking_view',
+    'booking_manage_view',
+    'booking_ics_view',
     'feedback_view',
     'newsletter_subscribe_view',
     'contact_view',

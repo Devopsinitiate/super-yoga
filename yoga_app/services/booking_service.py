@@ -5,7 +5,7 @@ session. A claimed slot is *held* until the visitor pays; expired holds are
 released by the ``release_expired_slot_holds`` management command, which is
 designed to run as a PythonAnywhere scheduled task.
 """
-from datetime import timedelta
+from datetime import datetime, time as dt_time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.conf import settings
@@ -13,11 +13,15 @@ from django.core import signing
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from yoga_app.models import Booking, ConsultantSlot
+from yoga_app.models import Booking, ConsultantSlot, Payment
 
 
 class SlotUnavailable(Exception):
     """Raised when a slot cannot be claimed because it is no longer open."""
+
+
+class BookingChangeNotAllowed(Exception):
+    """Raised when a booking cannot be cancelled or rescheduled."""
 
 
 class BookingService:
@@ -30,6 +34,8 @@ class BookingService:
     )
     PAYMENT_TOKEN_SALT = 'yoga-app.booking-payment'
     PAYMENT_TOKEN_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
+    MANAGE_TOKEN_SALT = 'yoga-app.booking-manage'
+    MANAGE_TOKEN_MAX_AGE = 60 * 60 * 24 * 90  # 90 days
 
     @staticmethod
     def open_slots(consultant=None):
@@ -87,6 +93,35 @@ class BookingService:
                 token,
                 salt=cls.PAYMENT_TOKEN_SALT,
                 max_age=cls.PAYMENT_TOKEN_MAX_AGE,
+            )
+        except (signing.BadSignature, signing.SignatureExpired):
+            return None
+        booking_id = data.get('booking_id') if isinstance(data, dict) else None
+        if not booking_id:
+            return None
+        return (
+            Booking.objects.select_related('slot', 'consultant')
+            .filter(pk=booking_id)
+            .first()
+        )
+
+    @classmethod
+    def manage_token(cls, booking):
+        """Return a signed, expiring token for the customer management page."""
+        return signing.dumps(
+            {'booking_id': booking.pk},
+            salt=cls.MANAGE_TOKEN_SALT,
+            compress=True,
+        )
+
+    @classmethod
+    def get_booking_by_manage_token(cls, token):
+        """Resolve a management token to a booking, or ``None`` if invalid."""
+        try:
+            data = signing.loads(
+                token,
+                salt=cls.MANAGE_TOKEN_SALT,
+                max_age=cls.MANAGE_TOKEN_MAX_AGE,
             )
         except (signing.BadSignature, signing.SignatureExpired):
             return None
@@ -249,3 +284,250 @@ class BookingService:
         slot.held_until = None
         slot.save(update_fields=['status', 'held_until', 'updated_at'])
         return True
+
+    # ── Customer lifecycle: reminders, cancellation and rescheduling ─────────
+
+    @staticmethod
+    def session_start(booking):
+        """Return the best-known start time for a booking.
+
+        Slot bookings have an exact time. Free-form requests only have a date
+        and a time bucket, so the start of that bucket is used for policy
+        checks and calendar invites.
+        """
+        if booking.slot_id and booking.slot:
+            return booking.slot.start
+        if not booking.preferred_date:
+            return None
+        hours = {
+            'Morning (8am-12pm)': 8,
+            'Afternoon (12pm-4pm)': 12,
+            'Evening (4pm-8pm)': 16,
+        }
+        hour = hours.get(booking.preferred_time, 8)
+        naive = datetime.combine(booking.preferred_date, dt_time(hour=hour))
+        return timezone.make_aware(naive, timezone.get_current_timezone())
+
+    @classmethod
+    def can_change_booking(cls, booking, now=None):
+        """Return ``(allowed, reason)`` for a customer cancel/reschedule."""
+        now = now or timezone.now()
+        if booking.status == 'cancelled':
+            return False, 'This booking has already been cancelled.'
+        if booking.status == 'completed':
+            return False, 'Completed sessions cannot be changed.'
+        if booking.status not in cls.ACTIVE_STATUSES:
+            return False, 'This booking cannot be changed.'
+
+        start = cls.session_start(booking)
+        if start is None:
+            return False, 'This booking has no session time to change.'
+        if start <= now:
+            return False, 'This session has already started.'
+
+        cutoff = start - timedelta(hours=settings.BOOKING_CANCELLATION_HOURS)
+        if now >= cutoff:
+            return False, (
+                'Changes are closed within '
+                f'{settings.BOOKING_CANCELLATION_HOURS} hours of the session. '
+                'Please contact us directly.'
+            )
+        return True, ''
+
+    @classmethod
+    def cancel_booking(cls, booking, *, by_customer=True, reason='', now=None):
+        """Cancel a booking and release its slot.
+
+        Cancelling is idempotent: cancelling an already-cancelled booking
+        returns it unchanged. Open payment attempts are closed so they cannot
+        be fulfilled after the session is released.
+        """
+        now = now or timezone.now()
+        with transaction.atomic():
+            booking = (
+                Booking.objects.select_for_update()
+                .get(pk=booking.pk)
+            )
+            if booking.status == 'cancelled':
+                return booking
+            if by_customer:
+                allowed, message = cls.can_change_booking(booking, now=now)
+                if not allowed:
+                    raise BookingChangeNotAllowed(message)
+            elif booking.status == 'completed':
+                raise BookingChangeNotAllowed(
+                    'Completed sessions cannot be cancelled.'
+                )
+
+            slot = None
+            if booking.slot_id:
+                slot = (
+                    ConsultantSlot.objects.select_for_update()
+                    .filter(pk=booking.slot_id)
+                    .first()
+                )
+
+            booking.status = 'cancelled'
+            booking.reminder_sent_at = None
+            booking.save(update_fields=[
+                'status', 'reminder_sent_at', 'updated_at',
+            ])
+
+            if slot is not None:
+                slot.status = ConsultantSlot.STATUS_OPEN
+                slot.held_until = None
+                slot.save(update_fields=[
+                    'status', 'held_until', 'updated_at',
+                ])
+
+            note = 'Booking cancelled'
+            if reason:
+                note = f'Booking cancelled: {reason}'
+            for payment in Payment.objects.select_for_update().filter(
+                booking=booking,
+                status__in=('pending', 'awaiting_verification'),
+            ):
+                payment.status = 'failed'
+                payment.admin_note = (
+                    f'{payment.admin_note}\n{note}'.strip()
+                    if payment.admin_note else note
+                )
+                payment.save(update_fields=[
+                    'status', 'admin_note', 'updated_at',
+                ])
+        return booking
+
+    @classmethod
+    def reschedule_booking(
+        cls, booking, new_slot_id, *, by_customer=True, now=None
+    ):
+        """Move a booking to another open slot, releasing the old one.
+
+        Confirmed or partially-paid bookings keep their paid status and the new
+        slot is marked booked. Pending bookings keep the slot held for the
+        normal bank-transfer window so the customer can still pay.
+        """
+        now = now or timezone.now()
+        try:
+            with transaction.atomic():
+                booking = (
+                    Booking.objects.select_for_update()
+                    .get(pk=booking.pk)
+                )
+                if booking.status in ('cancelled', 'completed'):
+                    raise BookingChangeNotAllowed(
+                        'This booking cannot be rescheduled.'
+                    )
+                if by_customer:
+                    allowed, message = cls.can_change_booking(booking, now=now)
+                    if not allowed:
+                        raise BookingChangeNotAllowed(message)
+
+                if str(new_slot_id) == str(booking.slot_id):
+                    raise BookingChangeNotAllowed(
+                        'This is already your booked time.'
+                    )
+
+                new_slot = (
+                    ConsultantSlot.objects.select_for_update()
+                    .select_related('consultant')
+                    .filter(pk=new_slot_id)
+                    .first()
+                )
+                if (
+                    new_slot is None
+                    or not new_slot.is_active
+                    or new_slot.status != ConsultantSlot.STATUS_OPEN
+                    or new_slot.start <= now
+                ):
+                    raise SlotUnavailable(
+                        'That session is no longer available. '
+                        'Please choose another time.'
+                    )
+                if (
+                    booking.consultant_id
+                    and new_slot.consultant_id != booking.consultant_id
+                ):
+                    raise SlotUnavailable(
+                        'Please choose a session with the same consultant.'
+                    )
+
+                old_slot = None
+                if booking.slot_id:
+                    old_slot = (
+                        ConsultantSlot.objects.select_for_update()
+                        .filter(pk=booking.slot_id)
+                        .first()
+                    )
+
+                keep_paid = booking.status == 'confirmed' or (
+                    booking.payment_status in ('deposit_paid', 'paid')
+                )
+                if keep_paid:
+                    new_slot.status = ConsultantSlot.STATUS_BOOKED
+                    new_slot.held_until = None
+                else:
+                    new_slot.status = ConsultantSlot.STATUS_HELD
+                    new_slot.held_until = now + timedelta(
+                        hours=settings.BOOKING_BANK_TRANSFER_HOLD_HOURS
+                    )
+                new_slot.save(update_fields=[
+                    'status', 'held_until', 'updated_at',
+                ])
+
+                if old_slot is not None:
+                    old_slot.status = ConsultantSlot.STATUS_OPEN
+                    old_slot.held_until = None
+                    old_slot.save(update_fields=[
+                        'status', 'held_until', 'updated_at',
+                    ])
+
+                local_start = timezone.localtime(new_slot.start)
+                booking.slot = new_slot
+                booking.consultant = new_slot.consultant
+                booking.preferred_date = local_start.date()
+                booking.preferred_time = cls.time_bucket(new_slot.start)
+                booking.reminder_sent_at = None
+                if keep_paid and booking.status != 'completed':
+                    booking.status = 'confirmed'
+                booking.save(update_fields=[
+                    'slot', 'consultant', 'preferred_date', 'preferred_time',
+                    'reminder_sent_at', 'status', 'updated_at',
+                ])
+        except IntegrityError as exc:
+            raise SlotUnavailable(
+                'That session was just booked by someone else. '
+                'Please choose another time.'
+            ) from exc
+        return booking
+
+    @classmethod
+    def reminder_candidates(cls, now=None, hours=None):
+        """Confirmed slot bookings starting inside the reminder window."""
+        now = now or timezone.now()
+        if hours is None:
+            hours = settings.BOOKING_REMINDER_HOURS
+        until = now + timedelta(hours=hours)
+        return (
+            Booking.objects.filter(
+                status='confirmed',
+                reminder_sent_at__isnull=True,
+                slot__isnull=False,
+                slot__start__gt=now,
+                slot__start__lte=until,
+            )
+            .select_related('slot', 'consultant', 'user')
+            .order_by('slot__start')
+        )
+
+    @staticmethod
+    def mark_reminder_sent(booking, now=None):
+        """Atomically claim the reminder slot for a booking.
+
+        Returns ``True`` only for the caller that won the claim, which keeps
+        overlapping scheduled runs from sending duplicate reminders.
+        """
+        return Booking.objects.filter(
+            pk=booking.pk,
+            reminder_sent_at__isnull=True,
+        ).update(reminder_sent_at=now or timezone.now()) == 1

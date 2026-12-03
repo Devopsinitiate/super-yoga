@@ -14,8 +14,14 @@ from django.utils import timezone
 from django.db.models import Q, Count
 
 from yoga_app.models import Booking, Payment, PaymentProof
-from yoga_app.services.booking_service import BookingService
+from yoga_app.services.booking_service import (
+    BookingChangeNotAllowed, BookingService,
+)
 from yoga_app.services.payment_service import PaymentService
+from yoga_app.tasks import (
+    send_booking_cancellation_email,
+    send_booking_confirmation_email,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -95,13 +101,38 @@ def booking_detail_view(request, booking_id):
 
         if new_status in dict(Booking.STATUS_CHOICES):
             old_status = booking.status
-            booking.status = new_status
-            booking.teacher_notes = teacher_notes
-            booking.save(update_fields=['status', 'teacher_notes', 'updated_at'])
+
             if new_status == 'cancelled' and old_status != 'cancelled':
-                BookingService.release_slot_for_booking(booking)
-            elif new_status in ('confirmed', 'completed'):
-                BookingService.mark_slot_booked(booking)
+                try:
+                    booking = BookingService.cancel_booking(
+                        booking,
+                        by_customer=False,
+                        reason='Cancelled by staff',
+                    )
+                except BookingChangeNotAllowed as exc:
+                    messages.error(request, str(exc))
+                    return redirect(
+                        'teacher_booking_detail', booking_id=booking.id
+                    )
+                try:
+                    send_booking_cancellation_email.delay(
+                        booking.id, 'Cancelled by staff'
+                    )
+                except Exception:
+                    pass
+            else:
+                booking.status = new_status
+                booking.save(update_fields=['status', 'updated_at'])
+                if new_status in ('confirmed', 'completed'):
+                    BookingService.mark_slot_booked(booking)
+                    if new_status == 'confirmed' and old_status != 'confirmed':
+                        try:
+                            send_booking_confirmation_email.delay(booking.id)
+                        except Exception:
+                            pass
+
+            booking.teacher_notes = teacher_notes
+            booking.save(update_fields=['teacher_notes', 'updated_at'])
             logger.info(
                 "Booking #%s status changed from %s to %s by %s",
                 booking.id, old_status, new_status, request.user.username
@@ -139,12 +170,30 @@ def update_booking_status_view(request, booking_id):
     if new_status not in dict(Booking.STATUS_CHOICES):
         return JsonResponse({'error': 'Invalid status'}, status=400)
 
-    booking.status = new_status
-    booking.save(update_fields=['status', 'updated_at'])
-    if new_status == 'cancelled':
-        BookingService.release_slot_for_booking(booking)
-    elif new_status in ('confirmed', 'completed'):
-        BookingService.mark_slot_booked(booking)
+    old_status = booking.status
+    if new_status == 'cancelled' and old_status != 'cancelled':
+        try:
+            booking = BookingService.cancel_booking(
+                booking, by_customer=False, reason='Cancelled by staff'
+            )
+        except BookingChangeNotAllowed as exc:
+            return JsonResponse({'error': str(exc)}, status=400)
+        try:
+            send_booking_cancellation_email.delay(
+                booking.id, 'Cancelled by staff'
+            )
+        except Exception:
+            pass
+    else:
+        booking.status = new_status
+        booking.save(update_fields=['status', 'updated_at'])
+        if new_status in ('confirmed', 'completed'):
+            BookingService.mark_slot_booked(booking)
+            if new_status == 'confirmed' and old_status != 'confirmed':
+                try:
+                    send_booking_confirmation_email.delay(booking.id)
+                except Exception:
+                    pass
     logger.info("Booking #%s quick-updated to %s by %s", booking.id, new_status, request.user.username)
 
     return JsonResponse({

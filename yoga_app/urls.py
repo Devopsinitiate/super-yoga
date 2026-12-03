@@ -9,6 +9,8 @@ from .forms import UserLoginForm
 urlpatterns = [
     path('', views.home_view, name='home'),
     path('booking/', views.booking_view, name='booking'),
+    path('bookings/manage/<str:token>/', views.booking_manage_view, name='booking_manage'),
+    path('bookings/manage/<str:token>/calendar.ics', views.booking_ics_view, name='booking_ics'),
     path('feedback/', views.feedback_view, name='feedback'),
     path('newsletter-subscribe/', views.newsletter_subscribe_view, name='newsletter_subscribe'),
 

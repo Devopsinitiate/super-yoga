@@ -1,0 +1,173 @@
+{% extends 'yoga_app/base.html' %}
+{% load static %}
+
+{% block title %}Manage Booking #{{ booking.id }} — Yoga Kailaasa{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+    .manage-page { font-family:'Manrope',sans-serif; background:#fff8f3; color:#1f1b14; min-height:100vh; }
+    .rs-headline { font-family:'Noto Serif',serif; line-height:1.4; }
+    .manage-card { background:#ffffff; border-radius:1rem; box-shadow:0 8px 32px rgba(31,27,20,0.06); }
+    .manage-label { font-size:.7rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700; color:#867461; }
+    .manage-value { color:#1f1b14; font-weight:600; }
+    .status-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem 1rem; border-radius:999px; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+    .status-pending, .status-pending_payment, .status-pending_verification { background:#fef3c7; color:#92400e; }
+    .status-confirmed { background:#d1fae5; color:#065f46; }
+    .status-cancelled { background:#fee2e2; color:#991b1b; }
+    .status-completed { background:#ede9fe; color:#4c1d95; }
+    .rs-btn-primary { background:linear-gradient(135deg,#855300 0%,#f59e0b 100%); color:#ffffff; transition:all .3s ease; }
+    .rs-btn-primary:hover:not(:disabled) { opacity:.92; transform:scale(1.01); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="manage-page">
+    <div class="pt-10 pb-20 px-4 md:px-6">
+        <div class="w-full max-w-3xl mx-auto">
+
+            <p class="text-xs uppercase tracking-widest font-semibold mb-3 text-center" style="color:#867461;">
+                Booking Management
+            </p>
+
+            <div class="manage-card overflow-hidden">
+
+                <div class="px-7 md:px-9 pt-8 pb-6" style="background:#fdf2e7;">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div>
+                            <h1 class="rs-headline text-2xl font-bold" style="color:#1f1b14;">
+                                Booking #{{ booking.id }}
+                            </h1>
+                            <p class="text-sm mt-1" style="color:#534434;">
+                                {{ booking.full_name }} &middot; {{ booking.email }}
+                            </p>
+                        </div>
+                        <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                    </div>
+                </div>
+
+                <div class="px-7 md:px-9 py-7" style="background:#ffffff;">
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 mb-7">
+                        <div>
+                            <dt class="manage-label mb-1">Session</dt>
+                            <dd class="manage-value">
+                                {% if booking.slot %}
+                                    {{ booking.slot.start|date:"l, F j, Y" }}<br>
+                                    <span class="font-normal" style="color:#534434;">{{ booking.slot.start|time:"g:i A" }} &middot; {{ booking.slot.duration_minutes }} minutes</span>
+                                {% else %}
+                                    {{ booking.preferred_date|date:"l, F j, Y" }}<br>
+                                    <span class="font-normal" style="color:#534434;">{{ booking.preferred_time }}</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="manage-label mb-1">Consultant</dt>
+                            <dd class="manage-value">{{ booking.consultant.name|default:"To be assigned" }}</dd>
+                        </div>
+                        <div>
+                            <dt class="manage-label mb-1">Payment</dt>
+                            <dd class="manage-value">{{ booking.get_payment_status_display }}</dd>
+                        </div>
+                        <div>
+                            <dt class="manage-label mb-1">Amount</dt>
+                            <dd class="manage-value">
+                                &#8358;{{ booking.amount_paid|floatformat:2 }} paid of &#8358;{{ booking.total_amount|floatformat:2 }}
+                            </dd>
+                        </div>
+                    </dl>
+
+                    {% if can_change %}
+                    <div class="rounded-xl p-4 mb-7 text-sm" style="background:#fdf2e7;color:#534434;">
+                        <span class="material-icons-round align-middle" style="font-size:1.05rem;color:#855300;">info</span>
+                        You can cancel or reschedule free of charge until {{ cancellation_hours }} hours before the session.
+                    </div>
+
+                    {% if slots %}
+                    <div class="mb-8">
+                        <h2 class="rs-headline text-lg font-bold mb-1" style="color:#855300;">Reschedule</h2>
+                        <p class="text-sm mb-4" style="color:#867461;">Choose another available time with {{ booking.consultant.name|default:"your consultant" }}.</p>
+                        <form method="post" action="{% url 'booking_manage' token %}" class="flex flex-col sm:flex-row gap-3 sm:items-end">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reschedule">
+                            <div class="flex-1">
+                                <label class="manage-label block mb-2" for="slot">New session time</label>
+                                <select name="slot" id="slot" required
+                                        class="w-full px-4 py-3 rounded-lg border-none outline-none text-sm"
+                                        style="background:#fdf2e7;color:#1f1b14;">
+                                    <option value="">Select a time…</option>
+                                    {% for slot in slots %}
+                                    <option value="{{ slot.id }}">
+                                        {{ slot.start|date:"D, M j, Y" }} at {{ slot.start|time:"g:i A" }} — &#8358;{{ slot.price|floatformat:2 }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="submit"
+                                    class="rs-btn-primary px-6 py-3 rounded-lg font-semibold text-sm whitespace-nowrap">
+                                Move session
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="rounded-xl p-4 mb-8 text-sm" style="background:#f4f1ea;color:#534434;">
+                        There are no other open times with this consultant right now. Please contact us to arrange a new time.
+                    </div>
+                    {% endif %}
+
+                    <div class="pt-6" style="border-top:1px solid rgba(216,195,173,0.5);">
+                        <h2 class="rs-headline text-lg font-bold mb-1" style="color:#a73a00;">Cancel booking</h2>
+                        <p class="text-sm mb-4" style="color:#867461;">
+                            This releases your session. Any refund is handled by our team according to the cancellation policy.
+                        </p>
+                        <form method="post" action="{% url 'booking_manage' token %}" class="space-y-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="cancel">
+                            <div>
+                                <label class="manage-label block mb-2" for="reason">Reason <span class="normal-case font-normal">(optional)</span></label>
+                                <textarea name="reason" id="reason" rows="2"
+                                          class="w-full px-4 py-3 rounded-lg border-none outline-none text-sm resize-none"
+                                          style="background:#fdf2e7;color:#1f1b14;"
+                                          placeholder="Let us know if you would like to tell us why"></textarea>
+                            </div>
+                            <button type="submit"
+                                    class="px-6 py-3 rounded-lg font-semibold text-sm text-white"
+                                    style="background:#a73a00;">
+                                Cancel this booking
+                            </button>
+                        </form>
+                    </div>
+
+                    {% else %}
+                    <div class="rounded-xl p-5 mb-2 text-sm" style="background:#f4f1ea;color:#534434;">
+                        <span class="material-icons-round align-middle" style="font-size:1.1rem;color:#855300;">lock</span>
+                        {{ change_message }}
+                        {% if booking.status == 'cancelled' %}
+                        This booking is already cancelled, so there is nothing left to change.
+                        {% else %}
+                        Please contact us and our team will help you.
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-8 pt-6 text-sm" style="border-top:1px solid rgba(216,195,173,0.4);">
+                        {% if booking.slot %}
+                        <a href="{% url 'booking_ics' token %}" class="inline-flex items-center gap-2 font-semibold" style="color:#855300;">
+                            <span class="material-icons-round" style="font-size:1.05rem;">download</span>
+                            Add to calendar
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'booking' %}" class="inline-flex items-center gap-2 font-semibold" style="color:#855300;">
+                            <span class="material-icons-round" style="font-size:1.05rem;">arrow_back</span>
+                            Back to booking
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

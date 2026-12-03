@@ -587,12 +587,15 @@ class PaymentService:
                 )
                 new_paid = booking.total_amount
 
+            became_confirmed = booking.status in (
+                'pending_payment', 'pending_verification'
+            )
             booking.amount_paid = new_paid
             if booking.total_amount and new_paid >= booking.total_amount:
                 booking.payment_status = 'paid'
             else:
                 booking.payment_status = 'deposit_paid'
-            if booking.status in ('pending_payment', 'pending_verification'):
+            if became_confirmed:
                 booking.status = 'confirmed'
             booking.save(update_fields=[
                 'amount_paid', 'payment_status', 'status', 'updated_at',
@@ -601,7 +604,24 @@ class PaymentService:
             if slot and booking.status == 'confirmed':
                 BookingService.mark_slot_booked(booking)
 
-            return True
+        if became_confirmed:
+            # Send the confirmation (and calendar invite) once the payment has
+            # been credited. Fall back to a synchronous send when Celery is
+            # unavailable, mirroring the enrollment flow.
+            try:
+                from yoga_app.tasks import send_booking_confirmation_email
+
+                try:
+                    send_booking_confirmation_email.delay(booking.id)
+                except Exception:
+                    send_booking_confirmation_email(booking.id)
+            except Exception as exc:  # pragma: no cover - email is best effort
+                logger.warning(
+                    "Booking confirmation email failed for #%s: %s",
+                    booking.id, exc,
+                )
+
+        return True
 
     # ── Lookups and helpers ──────────────────────────────────────────────────
 
