@@ -1,52 +1,115 @@
-We welcome contributions to the Yoga Kailaasa project! To ensure a smooth collaboration, please follow these guidelines.
+# Contributing to Yoga Kailaasa
 
-### How to Contribute
+Thanks for helping improve Yoga Kailaasa. This guide covers the workflow,
+local checks, migration policy, and documentation expectations.
 
-1.  **Fork the Repository**: Start by forking the `yoga_kailasa_project` repository to your GitHub account.
-2.  **Clone Your Fork**: Clone your forked repository to your local machine.
-    ```bash
-    git clone https://github.com/YOUR_USERNAME/yoga_kailasa_project.git
-    cd yoga_kailasa_project
-    ```
-3.  **Create a New Branch**: For each new feature or bug fix, create a new branch. Use descriptive names (e.g., `feature/add-course-ratings`, `bugfix/fix-login-issue`).
-    ```bash
-    git checkout -b feature/your-feature-name
-    ```
-4.  **Make Your Changes**: Implement your feature or bug fix.
-    -   Adhere to existing code style and conventions.
-    -   Write clear, concise, and well-documented code.
-    -   Ensure your code passes existing tests.
-5.  **Write Tests**: If you're adding new features, please write unit and/or integration tests to cover your changes.
-    ```bash
-    python manage.py test
-    ```
-6.  **Update Documentation**: If your changes affect any functionality or setup, update the `README.md` or other relevant documentation files.
-7.  **Commit Your Changes**: Write clear and concise commit messages.
-    ```bash
-    git commit -m "feat: Add new feature for X"
-    ```
-8.  **Push to Your Fork**: Push your new branch to your forked repository on GitHub.
-    ```bash
-    git push origin feature/your-feature-name
-    ```
-9.  **Create a Pull Request (PR)**:
-    -   Go to the original `yoga_kailasa_project` repository on GitHub.
-    -   You should see a prompt to create a new pull request from your recently pushed branch.
-    -   Provide a clear title and detailed description of your changes.
-    -   Reference any related issues.
+## 1. Set Up the Project
 
-### Code Style
+```bash
+git clone https://github.com/YOUR_USERNAME/yoga_kailasa_project.git
+cd yoga_kailasa_project
 
--   Follow [PEP 8](https://www.python.org/dev/peps/pep-0008/) for Python code.
--   Adhere to existing Tailwind CSS and JavaScript conventions.
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
 
-### Commit Message Guidelines
-
-We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for our commit messages. This allows for easier tracking of changes and automated changelog generation.
-
-The commit message should be structured as follows:
-
+cp .env.example .env
+# Fill in SECRET_KEY, database credentials, and optional Paystack/email values
+python manage.py migrate
+python manage.py createsuperuser
 ```
+
+Run the development server:
+
+```bash
+python manage.py runserver
+```
+
+Celery is optional locally. The development settings use console email and
+`LocMemCache`.
+
+## 2. Create a Branch
+
+Use a descriptive branch name:
+
+```bash
+git checkout -b feature/consultant-waitlist
+git checkout -b bugfix/booking-hold-expiry
+git checkout -b docs/update-booking-runbook
+```
+
+## 3. Make Changes
+
+- Follow the existing layered structure:
+  - HTTP concerns belong in `yoga_app/views/`.
+  - Business rules belong in `yoga_app/services/`.
+  - Data definitions belong in `yoga_app/models.py`.
+- Prefer small, focused changes with tests.
+- Preserve existing behaviour unless the change is intentional and documented.
+- Keep templates consistent with the "Radiant Sanctuary" design system.
+- Use `select_related` / `prefetch_related` for querysets that cross relations.
+- Never log secrets, payment references linked to customers, or proof file
+  contents.
+
+## 4. Run the Checks
+
+```bash
+# Full test suite with coverage
+python -m pytest -q
+
+# Faster targeted run while iterating
+python -m pytest yoga_app/tests/test_booking_lifecycle.py -q --no-cov
+
+# Django checks
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
+
+The test suite uses `pytest`, not `manage.py test`. `pytest.ini` enables
+parallel workers, coverage, and a 70% coverage gate.
+
+Useful markers:
+
+```bash
+python -m pytest -m service -q
+python -m pytest -m view -q
+python -m pytest -m api -q
+```
+
+## 5. Database Migrations
+
+- Generate migrations locally with `python manage.py makemigrations`.
+- Commit the migration file with the model change.
+- Run `python manage.py migrate` locally to verify it applies.
+- Run `python manage.py makemigrations --check --dry-run` before opening a PR.
+- **Never run `makemigrations` on PythonAnywhere.** The server only runs
+  `migrate`, and only when there are pending migrations.
+
+If a migration touches existing data, include a data migration or a clear
+rollback note.
+
+## 6. Documentation
+
+Update documentation when a change affects:
+
+- setup, environment variables, or deployment;
+- public routes, staff routes, or API endpoints;
+- models, status transitions, or payment behaviour;
+- scheduled tasks or management commands;
+- security controls or operational procedures.
+
+Relevant files:
+
+- `README.md` — project landing page and quick start.
+- `Project_Documentation.md` — full technical reference.
+- `docs/booking_phase1_deployment.md` — production booking/payment runbook.
+- `Project_Improvements.md` — completed work and remaining considerations.
+
+## 7. Commit Messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```text
 <type>[optional scope]: <description>
 
 [optional body]
@@ -54,26 +117,59 @@ The commit message should be structured as follows:
 [optional footer(s)]
 ```
 
-**Types**:
+Common types:
 
--   `feat`: A new feature
--   `fix`: A bug fix
--   `docs`: Documentation only changes
--   `style`: Changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc)
--   `refactor`: A code change that neither fixes a bug nor adds a feature
--   `perf`: A code change that improves performance
--   `test`: Adding missing tests or correcting existing tests
--   `build`: Changes that affect the build system or external dependencies (example scopes: gulp, broccoli, npm)
--   `ci`: Changes to our CI configuration files and scripts (example scopes: Travis, Circle, BrowserStack, SauceLabs)
--   `chore`: Other changes that don't modify src or test files
--   `revert`: Reverts a previous commit
+- `feat` — new feature
+- `fix` — bug fix
+- `docs` — documentation only
+- `style` — formatting or whitespace
+- `refactor` — code change without behaviour change
+- `perf` — performance improvement
+- `test` — tests only
+- `build` — build or dependency changes
+- `ci` — CI configuration
+- `chore` — maintenance
+- `revert` — revert a previous commit
 
-### Reporting Bugs
+Examples:
 
-If you find a bug, please open an issue on the GitHub repository. Provide a clear description of the bug, steps to reproduce it, and expected behavior.
+```bash
+git commit -m "feat: add consultant waitlist"
+git commit -m "fix: release slot when bank transfer is rejected"
+git commit -m "docs: update booking deployment runbook"
+```
 
-### Feature Requests
+## 8. Pull Request Checklist
 
-Feel free to open an issue to suggest new features. Describe the feature, why it would be useful, and how it might be implemented.
+Before opening a PR, confirm:
 
-Thank you for contributing to Yoga Kailaasa!
+- [ ] The change is scoped to one feature or fix.
+- [ ] New behaviour has tests.
+- [ ] `python -m pytest -q` passes.
+- [ ] `python manage.py check` is clean.
+- [ ] `python manage.py makemigrations --check --dry-run` reports no changes.
+- [ ] Documentation is updated where needed.
+- [ ] No secrets, `.env` values, customer data, or payment proofs are committed.
+- [ ] The PR description explains the problem, the approach, and any migration
+      or deployment steps.
+
+## 9. Reporting Bugs
+
+Open an issue with:
+
+- A clear description of the bug.
+- Steps to reproduce.
+- Expected and actual behaviour.
+- Environment details (local, Docker, PythonAnywhere).
+- Relevant logs with secrets and customer data removed.
+
+## 10. Feature Requests
+
+Open an issue describing:
+
+- The problem the feature solves.
+- The proposed behaviour.
+- Any alternatives considered.
+- Whether it affects payments, bookings, or production deployment.
+
+Thank you for contributing to Yoga Kailaasa.

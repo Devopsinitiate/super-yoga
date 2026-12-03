@@ -1,98 +1,199 @@
-# Yoga Kailaasa — Project Improvement Notes
+# Yoga Kailaasa — Improvement Notes
 
-> **Status:** All items from the original audit have been addressed.
-> This document is kept for reference. See git history for implementation details.
+> **Last updated:** December 3, 2026
+>
+> This document tracks completed hardening work and the remaining product and
+> operational decisions. For the current technical reference, see
+> [`Project_Documentation.md`](Project_Documentation.md).
 
 ---
 
-## Completed Improvements
+## Phase 1 Booking & Payments (Completed)
+
+### Data and availability
+
+- [x] Added `ConsultantSlot` for staff-created one-off sessions.
+- [x] Added atomic slot claiming with `select_for_update()`.
+- [x] Added a partial unique constraint so one slot cannot have two active
+      bookings.
+- [x] Added slot statuses (`open`, `held`, `booked`) and hold expiry.
+- [x] Added `release_expired_slot_holds` for hourly cleanup.
+- [x] Added deposit calculation (`BOOKING_DEPOSIT_PERCENT`, default 30%).
+- [x] Added free-form booking fallback with optional consultant linking.
+
+### Payments
+
+- [x] Added `Payment.purpose`, `method`, `booking`, `verified_by`, `admin_note`,
+      and `refunded_at`.
+- [x] Added `PaymentProof` with private storage outside `MEDIA_ROOT`.
+- [x] Added Paystack booking checkout for deposit, full payment, and balance.
+- [x] Added signed payment links with a 30-day expiry.
+- [x] Added idempotent webhook fulfilment with signature and kobo amount checks.
+- [x] Added bank-transfer checkout, proof upload, and staff verification.
+- [x] Added staff-recorded cash/offline balance payments.
+- [x] Added Payment Verification page and admin verify/reject actions.
+- [x] Added private proof download restricted to staff.
+
+### Customer lifecycle
+
+- [x] Added signed 90-day management links.
+- [x] Added customer reschedule with atomic release/reclaim.
+- [x] Added customer cancellation with a 24-hour change window.
+- [x] Added staff cancellation that closes open payments and releases slots.
+- [x] Added confirmation, reminder, reschedule, and cancellation emails.
+- [x] Added RFC 5545 `.ics` invites and cancellation events.
+- [x] Added `send_booking_reminders` with idempotent reminder claiming.
+- [x] Added `BOOKING_REMINDER_HOURS` configuration.
+
+### Hardening
+
+- [x] Rejected non-numeric reschedule slot IDs without a 500.
+- [x] Capped cancellation reasons at 500 characters.
+- [x] Added `Cache-Control: private, no-store` to management, `.ics`, and proof
+      downloads.
+- [x] Added `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`.
+- [x] Rate-limited the `.ics` endpoint.
+- [x] Added a read-only `booking_readiness` management command.
+- [x] Added the Phase 1 deployment runbook at
+      `docs/booking_phase1_deployment.md`.
+
+### Verification
+
+- [x] 454 tests passing.
+- [x] 83.95% coverage (70% gate enforced).
+- [x] `python manage.py check` clean.
+- [x] No pending model changes or migration drift.
+
+---
+
+## Earlier Audit Improvements (Completed)
 
 ### Security
-- [x] `DEBUG` fixed to proper boolean — production security headers now apply
-- [x] `SECRET_KEY = None` raises `RuntimeError` at startup
-- [x] Hardcoded ngrok URL removed — `EXTRA_CSRF_TRUSTED_ORIGINS` env var used instead
-- [x] All `print()` debug statements replaced with `logging` across all files
-- [x] `hmac.new()` webhook signature bug fixed in `payment_service.py`
-- [x] Email backend is environment-driven — console in dev, SMTP in production
-- [x] `ContentSecurityPolicyMiddleware` added — covers script, style, font, frame, img, connect sources
-- [x] Rate limiting already applied to login, register, and comment endpoints via `django-ratelimit`
+
+- [x] `DEBUG` fixed to a proper boolean so production security headers apply.
+- [x] `SECRET_KEY = None` raises `RuntimeError` at startup.
+- [x] Hardcoded tunnel URL removed; `EXTRA_CSRF_TRUSTED_ORIGINS` is used.
+- [x] Debug `print()` calls replaced with logging.
+- [x] Paystack webhook signature bug fixed.
+- [x] Email backend is environment-driven.
+- [x] `ContentSecurityPolicyMiddleware` added.
+- [x] Rate limiting applied to login, registration, comments, bookings, payment
+      pages, and management downloads.
 
 ### Configuration
-- [x] `STATICFILES_STORAGE` set to WhiteNoise `CompressedManifestStaticFilesStorage`
-- [x] `drf-spectacular` wired up — OpenAPI docs at `/api/v1/docs/` and `/api/v1/redoc/`
-- [x] `LOGGING` config added — structured log levels per environment
-- [x] `.env.example` fully synced with all settings variables
+
+- [x] `STATICFILES_STORAGE` uses WhiteNoise compressed manifest storage in
+      production.
+- [x] `drf-spectacular` wired up at `/api/v1/docs/` and `/api/v1/redoc/`.
+- [x] Structured logging configured per environment.
+- [x] `.env.example` synced with current settings, including booking/payment
+      variables.
 
 ### Models
-- [x] `UserProfile.save()` double-save eliminated — uses `QuerySet.update()` for picture name
-- [x] Recursive `post_save` signal fixed — no longer calls `profile.save()` on every `User.save()`
-- [x] Image optimization moved to Celery task (`optimize_profile_picture_task`)
-- [x] `Course.lessons` upgraded to `@cached_property` — DB hit once per instance
-- [x] `Booking.user` FK added — bookings now linked to authenticated users (migration 0032)
-- [x] `slugify` unused import removed from `models.py`
 
-### Views & Business Logic
-- [x] `enroll_free_course_view` now has `@login_required`
-- [x] `initiate_payment_view` now has `@login_required`
-- [x] Prev/next lesson uses ORM queries instead of loading all lessons into memory
-- [x] `submit_course_review_view` form-error context now includes `modules` key
-- [x] `booking_view` links booking to `request.user` when authenticated
+- [x] `UserProfile.save()` double-save eliminated.
+- [x] Recursive `post_save` signal fixed.
+- [x] Image optimisation moved to Celery where appropriate.
+- [x] `Course.lessons` uses `cached_property`.
+- [x] `Booking.user` FK added.
+- [x] Booking/payment model validation added for consultant mismatch,
+      overpayment, and deposit greater than total.
+
+### Views and business logic
+
+- [x] `enroll_free_course_view` and `initiate_payment_view` require login.
+- [x] Prev/next lesson uses ORM queries instead of loading all lessons.
+- [x] Course review error context includes modules.
+- [x] Free-form bookings link to `request.user` when authenticated.
 
 ### Templates
-- [x] `yoga_app/static/css/design_tokens.css` — all design tokens extracted, loaded once in `base.html`
-- [x] `yoga_app/static/yoga_app/js/kailasa.js` — shared CSRF, AJAX, like buttons, toasts, comment forms
-- [x] `base_detail.html` intermediate template created
-- [x] `padding: 0 !important` overrides removed from all detail page templates
-- [x] Back buttons added/fixed across all detail pages
-- [x] `read_time` template filter added — fixes broken `divisibleby` read time in `blog_detail.html`
+
+- [x] Design tokens extracted to `design_tokens.css`.
+- [x] Shared `kailasa.js` added for CSRF, AJAX, likes, toasts, and comments.
+- [x] `base_detail.html` intermediate template added.
+- [x] Padding overrides removed from detail templates.
+- [x] Back buttons added/fixed across detail pages.
+- [x] `read_time` filter fixed.
 
 ### API
-- [x] API versioned at `/api/v1/`
-- [x] `ConsultantSerializer` split — contact details hidden from unauthenticated users
-- [x] `BookingViewSet` and `ContactMessageViewSet` permissions tightened
-- [x] `DEFAULT_SCHEMA_CLASS` set to `drf_spectacular.openapi.AutoSchema`
+
+- [x] API versioned at `/api/v1/`.
+- [x] Consultant contact details hidden from anonymous users.
+- [x] Booking and contact message permissions tightened.
+- [x] `DEFAULT_SCHEMA_CLASS` set to `drf_spectacular.openapi.AutoSchema`.
 
 ### Testing
-- [x] `test_review_rating_validation` fixed — uses `full_clean()` and asserts `ValidationError`
-- [x] `yoga_app/tests/test_views.py` created — view tests, auth flows, payment integration tests
-- [x] `pytest.ini` — `--cov-fail-under=70` added, `view` marker registered
-- [x] Legacy `tests.py` replaced with redirect comment
-- [x] Celery task tests added with `unittest.mock.patch`
+
+- [x] Review rating validation fixed.
+- [x] `test_views.py` added for views, auth, and payment integration.
+- [x] `pytest.ini` enforces a 70% coverage gate.
+- [x] Celery tasks tested with eager mode and mocks.
+- [x] Booking tests split by concern: slots, payments, bank transfers,
+      lifecycle, admin, and hardening.
 
 ### Performance
-- [x] `@cache_page` on `pose_list_view` (5 min), `breathing_list_view` (8 min), `course_list_view` (5 min, `vary_on_cookie`)
-- [x] `UserProfileMiddleware` — attaches `request.user_profile` once per request
-- [x] `context_processors.py` — uses `request.user_profile` from middleware, avoids second DB hit
-- [x] `select_related` and `prefetch_related` added throughout views and services
 
-### Code Quality
-- [x] `yoga_app/tests.py` legacy file cleaned up
-- [x] `yoga_app/views.py` is a thin re-export shim (legacy compatibility)
-- [x] Type hints added to `enrollment_service.py` and `progress_service.py`
-- [x] `tasks.py` — real retry logic, `DEFAULT_FROM_EMAIL`, no `time.sleep()` placeholders
+- [x] Page caching on pose, breathing, and course lists.
+- [x] `UserProfileMiddleware` attaches the profile once per request.
+- [x] Context processor reuses `request.user_profile`.
+- [x] `select_related` / `prefetch_related` used across views and services.
+
+### Code quality
+
+- [x] Legacy `tests.py` cleaned up.
+- [x] `yoga_app/views.py` is a thin re-export shim.
+- [x] Type hints added to enrollment and progress services.
+- [x] Retry logic and `DEFAULT_FROM_EMAIL` used in tasks.
 
 ### Admin
-- [x] `ConsultantAdmin` — removed non-existent `icon_class` field reference
-- [x] `BookingAdmin` — `user` field added to list display and fieldsets
-- [x] `ContactMessageAdmin` — `is_read` in list display with `list_editable`
-- [x] `TestimonialAdmin` — `is_approved` in `list_editable` for quick moderation
+
+- [x] Consultant admin fixed.
+- [x] Booking admin includes user, slot, payment, and reminder fields.
+- [x] Contact messages support inline read/unread.
+- [x] Testimonials support inline approval.
+- [x] Consultant slots have a dedicated admin.
+- [x] Payments support verify/reject actions.
+- [x] Payment proofs show a staff-only download link and hide the raw file field.
 
 ### DevOps
-- [x] `Dockerfile` — multi-stage build, non-root user, `collectstatic` at build time
-- [x] `docker-compose.yml` — web + db + redis + celery with health checks
-- [x] `gunicorn.conf.py` — worker count, timeouts, logging, graceful restart
-- [x] `.github/workflows/django-ci.yml` — Python 3.13, Redis service, pytest, Codecov
-- [x] `/health/` endpoint added
+
+- [x] Multi-stage Dockerfile with non-root user and `collectstatic`.
+- [x] Docker Compose with web, db, redis, and celery health checks.
+- [x] Gunicorn configuration.
+- [x] GitHub Actions CI with PostgreSQL, Redis, pytest, and Codecov.
+- [x] `/health/` endpoint.
 
 ---
 
-## Remaining Considerations (Future Work)
+## Remaining Before Go-Live
 
-These are architectural decisions that go beyond bug-fixing and require product decisions:
+These are operational/product items rather than code defects:
 
-- **Settings split** — `settings/base.py` + `settings/development.py` + `settings/production.py` for cleaner environment separation
-- **`Consultant.profile_picture_url`** — still a `URLField`; migrating to `ImageField` requires a data migration and storage decision
-- **`image_url` fields on `YogaPose`/`BreathingTechnique`/`Course`** — same as above; URLField vs ImageField is a content management decision
-- **Database connection pooling** — PgBouncer or `django-db-geventpool` for high-traffic production
-- **Full-text search index** — PostgreSQL `SearchVectorField` with a trigger for automatic updates would replace the per-query `SearchVector` annotation
-- **Certificate/completion emails** — `UserCourseCompletion` signal could trigger a congratulations email via Celery
+- **Real bank details** — set `COMPANY_BANK_NAME`,
+  `COMPANY_BANK_ACCOUNT_NAME`, and `COMPANY_BANK_ACCOUNT_NUMBER` in production.
+- **Live Paystack keys** — switch from test keys, configure the live webhook, and
+  run a low-value live transaction.
+- **Gmail SMTP** — confirm the sender account, app password, and deliverability.
+- **Company identity** — fill in address, public email, phone, TIN, and VAT
+  number where applicable.
+- **Scheduled tasks** — add hourly `release_expired_slot_holds` and
+  `send_booking_reminders` tasks on PythonAnywhere.
+- **Readiness gate** — run `python manage.py booking_readiness --strict` and
+  complete the smoke test in the deployment runbook.
+- **Backups** — back up the database and `PRIVATE_MEDIA_ROOT` before deploying.
+
+---
+
+## Future Work
+
+- **Recurring availability** — templates and bulk slot creation for consultants.
+- **Automated refunds** — Paystack refund initiation and reconciliation.
+- **Waitlists** — notify customers when a fully booked consultant adds slots.
+- **Timezone preferences** — per-user timezone display and calendar settings.
+- **SMS/WhatsApp reminders** — additional reminder channels.
+- **Revenue analytics** — staff dashboard for booking revenue and conversion.
+- **Public availability API** — expose open slots through the REST API.
+- **Database connection pooling** — PgBouncer or `django-db-geventpool` for
+  high-traffic production.
+- **Media storage** — migrate legacy `*_url` fields to managed image storage
+  where product requirements justify it.

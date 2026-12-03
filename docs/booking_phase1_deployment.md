@@ -4,6 +4,10 @@ This runbook covers the paid consultant-booking flow: staff-created slots,
 Paystack and bank-transfer payments, proof verification, reminders, calendar
 invites, and customer reschedule/cancel.
 
+For the full technical reference, see
+[`../Project_Documentation.md`](../Project_Documentation.md). For a docs index,
+see [`README.md`](README.md).
+
 > **Never run `makemigrations` on PythonAnywhere.** Migrations are generated
 > and committed locally. The server only runs `migrate`, and only when there
 > are pending migrations.
