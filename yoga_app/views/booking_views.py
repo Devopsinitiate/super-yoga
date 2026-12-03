@@ -18,6 +18,7 @@ from yoga_app.tasks import (
     send_booking_reschedule_email,
 )
 from yoga_app.utils.calendar import booking_ics_filename, build_booking_ics
+from yoga_app.utils.http import private_response
 
 
 def _slot_from_id(slot_id, open_only=True):
@@ -230,6 +231,7 @@ def _booking_manage_context(booking, token):
 
 
 @ratelimit(key='ip', rate='30/h', block=True)
+@private_response
 def booking_manage_view(request, token):
     """Let a customer cancel or reschedule their booking with a signed link."""
     booking = BookingService.get_booking_by_manage_token(token)
@@ -241,7 +243,9 @@ def booking_manage_view(request, token):
         action = request.POST.get('action')
 
         if action == 'cancel':
-            reason = request.POST.get('reason', '').strip()
+            reason = BookingService.clean_cancellation_reason(
+                request.POST.get('reason', '')
+            )
             try:
                 BookingService.cancel_booking(
                     booking, by_customer=True, reason=reason
@@ -287,6 +291,8 @@ def booking_manage_view(request, token):
     return render(request, 'yoga_app/booking_manage.html', context)
 
 
+@ratelimit(key='ip', rate='30/h', block=True)
+@private_response
 def booking_ics_view(request, token):
     """Download a customer's calendar invite using a signed link."""
     booking = BookingService.get_booking_by_manage_token(token)

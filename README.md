@@ -9,6 +9,7 @@ A full-stack Django platform for online yoga education, wellness practice, and c
 - **Daily Practice Journal** — authenticated users log daily sessions with mood tracking, streak counter, and session history
 - **Blog** — categories, tags, likes, comments; managed via admin
 - **Payments** — Paystack inline checkout with webhook verification and duplicate-enrollment prevention
+- **Consultant Bookings** — staff-created slots, deposit or full payment, Paystack or bank transfer with proof verification, reminders, calendar invites, and customer reschedule/cancel
 - **Community** — course discussion forums, lesson comments, course reviews
 - **Notifications** — real-time in-app notification bell with unread count
 - **Global Search** — live autocomplete across poses, breathing techniques, and courses
@@ -99,6 +100,10 @@ See `.env.example` for all required variables. Key ones:
 ## Project Documentation
 
 See `Project_Documentation.md` for the complete technical reference including all models, URL patterns, services, tasks, and deployment details.
+
+Booking/payment deployment steps, environment variables, Paystack webhook setup,
+scheduled tasks, and the readiness check are documented in
+[`docs/booking_phase1_deployment.md`](docs/booking_phase1_deployment.md).
 
 ## License
 

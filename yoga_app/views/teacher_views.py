@@ -22,6 +22,7 @@ from yoga_app.tasks import (
     send_booking_cancellation_email,
     send_booking_confirmation_email,
 )
+from yoga_app.utils.http import private_response
 
 logger = logging.getLogger(__name__)
 
@@ -319,6 +320,7 @@ def teacher_record_payment_view(request, booking_id):
 
 @login_required
 @staff_required
+@private_response
 def payment_proof_download_view(request, proof_id):
     """Stream a private payment proof to an authenticated staff member."""
     proof = get_object_or_404(PaymentProof, id=proof_id)

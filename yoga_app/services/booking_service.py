@@ -36,6 +36,15 @@ class BookingService:
     PAYMENT_TOKEN_MAX_AGE = 60 * 60 * 24 * 30  # 30 days
     MANAGE_TOKEN_SALT = 'yoga-app.booking-manage'
     MANAGE_TOKEN_MAX_AGE = 60 * 60 * 24 * 90  # 90 days
+    MAX_CANCELLATION_REASON_LENGTH = 500
+
+    @classmethod
+    def clean_cancellation_reason(cls, reason):
+        """Normalise and cap a customer-supplied cancellation reason."""
+        reason = (reason or '').strip()
+        if len(reason) > cls.MAX_CANCELLATION_REASON_LENGTH:
+            return reason[: cls.MAX_CANCELLATION_REASON_LENGTH].rstrip()
+        return reason
 
     @staticmethod
     def open_slots(consultant=None):
@@ -343,6 +352,7 @@ class BookingService:
         be fulfilled after the session is released.
         """
         now = now or timezone.now()
+        reason = cls.clean_cancellation_reason(reason)
         with transaction.atomic():
             booking = (
                 Booking.objects.select_for_update()
@@ -409,6 +419,14 @@ class BookingService:
         """
         now = now or timezone.now()
         try:
+            new_slot_pk = int(new_slot_id)
+        except (TypeError, ValueError) as exc:
+            raise SlotUnavailable(
+                'That session is no longer available. Please choose another '
+                'time.'
+            ) from exc
+
+        try:
             with transaction.atomic():
                 booking = (
                     Booking.objects.select_for_update()
@@ -423,7 +441,7 @@ class BookingService:
                     if not allowed:
                         raise BookingChangeNotAllowed(message)
 
-                if str(new_slot_id) == str(booking.slot_id):
+                if str(new_slot_pk) == str(booking.slot_id):
                     raise BookingChangeNotAllowed(
                         'This is already your booked time.'
                     )
@@ -431,7 +449,7 @@ class BookingService:
                 new_slot = (
                     ConsultantSlot.objects.select_for_update()
                     .select_related('consultant')
-                    .filter(pk=new_slot_id)
+                    .filter(pk=new_slot_pk)
                     .first()
                 )
                 if (
