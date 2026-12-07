@@ -1,50 +1,173 @@
 import logging
-from django.shortcuts import render, redirect, get_object_or_404
+from datetime import datetime, time as dt_time, timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django_ratelimit.decorators import ratelimit
+from django.db.models import Q, Sum
 from django.http import JsonResponse
-from yoga_app.models import UserProfile, Payment, Notification
-from yoga_app.services import ProgressService, NotificationService
+from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
+from django.utils import timezone
+from django_ratelimit.decorators import ratelimit
+
+from yoga_app.models import (
+    Booking, Lesson, Notification, Payment, UserLessonCompletion, UserProfile,
+)
+from yoga_app.services import BookingService, NotificationService, ProgressService
 
 logger = logging.getLogger(__name__)
+
+ACTIVE_BOOKING_STATUSES = (
+    'pending', 'pending_payment', 'pending_verification', 'confirmed',
+)
+
+
+def _profile_completion(profile):
+    """Return the percentage of optional profile fields that are filled in."""
+    values = [
+        profile.profile_picture, profile.bio, profile.date_of_birth,
+        profile.phone_number, profile.address, profile.city, profile.country,
+    ]
+    filled = sum(1 for value in values if value)
+    return int((filled / len(values)) * 100)
+
+
+def _learning_streak(user):
+    """Count consecutive days with at least one completed lesson.
+
+    A streak remains alive if the last completion was yesterday, so the
+    dashboard does not reset before the user has had a chance to practice.
+    """
+    completion_dates = set(
+        UserLessonCompletion.objects.filter(user=user)
+        .values_list('completed_at__date', flat=True)
+    )
+    if not completion_dates:
+        return 0
+
+    cursor = timezone.localdate()
+    if cursor not in completion_dates:
+        cursor -= timedelta(days=1)
+
+    streak = 0
+    while cursor in completion_dates:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return streak
+
+
+def _booking_sort_key(booking):
+    """Sort slot bookings and legacy free-form bookings on one timeline."""
+    if booking.slot_id:
+        return booking.slot.start
+    return timezone.make_aware(
+        datetime.combine(booking.preferred_date, dt_time.min),
+        timezone.get_current_timezone(),
+    )
+
+
+def _attach_manage_urls(bookings):
+    for booking in bookings:
+        booking.manage_url = reverse(
+            'booking_manage', args=[BookingService.manage_token(booking)]
+        )
+    return bookings
 
 
 @login_required
 def user_dashboard_view(request):
     dashboard_data = ProgressService.get_user_dashboard_data(request.user)
-    payment_history = Payment.objects.filter(
-        user=request.user
-    ).select_related('course').order_by('-paid_at')
-    recent_notifications = Notification.objects.filter(
-        recipient=request.user
-    ).select_related('sender').order_by('-created_at')[:5]
+    user_profile = dashboard_data['user_profile']
+    last_viewed_lesson = dashboard_data['last_viewed_lesson']
+
+    payment_qs = Payment.objects.filter(user=request.user)
+    payment_history = list(
+        payment_qs.select_related('course', 'booking').order_by('-created_at')
+    )
+    total_invested = payment_qs.filter(status='success').aggregate(
+        total=Sum('amount')
+    )['total'] or 0
+
+    recent_notifications = list(
+        Notification.objects.filter(recipient=request.user)
+        .select_related('sender').order_by('-created_at')[:5]
+    )
     unread_notifications_count = Notification.objects.filter(
         recipient=request.user, read=False
     ).count()
 
-    # Booking history — uses the new Booking.user FK
-    from yoga_app.models import Booking
-    booking_history = Booking.objects.filter(
-        user=request.user
-    ).order_by('-booked_at')[:5]
+    # Booking history and the next upcoming session. The dashboard shows the
+    # five most recent records but counts every booking for the stat cards.
+    booking_qs = Booking.objects.filter(user=request.user).select_related(
+        'consultant', 'slot'
+    )
+    booking_history = list(booking_qs.order_by('-booked_at')[:5])
+    total_bookings = booking_qs.count()
 
-    # Recent activity — last 5 completed lessons
-    from yoga_app.models import UserLessonCompletion
-    recent_completions = UserLessonCompletion.objects.filter(
-        user=request.user
-    ).select_related('lesson__module__course').order_by('-completed_at')[:5]
+    now = timezone.now()
+    today = timezone.localdate()
+    upcoming_bookings = list(
+        booking_qs.filter(status__in=ACTIVE_BOOKING_STATUSES).filter(
+            Q(slot__start__gte=now)
+            | Q(slot__isnull=True, preferred_date__gte=today)
+        )
+    )
+    upcoming_bookings.sort(key=_booking_sort_key)
+    next_booking = upcoming_bookings[0] if upcoming_bookings else None
+
+    _attach_manage_urls(booking_history)
+    if next_booking is not None:
+        _attach_manage_urls([next_booking])
+
+    recent_completions = list(
+        UserLessonCompletion.objects.filter(user=request.user)
+        .select_related('lesson__module__course').order_by('-completed_at')[:5]
+    )
+    completed_lesson_ids = list(
+        UserLessonCompletion.objects.filter(user=request.user)
+        .values_list('lesson_id', flat=True)
+    )
+    lessons_completed_count = len(completed_lesson_ids)
+    minutes_practiced = (
+        UserLessonCompletion.objects.filter(user=request.user)
+        .aggregate(total=Sum('lesson__duration_minutes'))['total'] or 0
+    )
+
+    # Prefer the lesson the user last opened, otherwise offer the next
+    # incomplete lesson in one of their enrolled courses.
+    resume_lesson = last_viewed_lesson
+    if resume_lesson is None:
+        resume_lesson = (
+            Lesson.objects.filter(
+                module__course__in=user_profile.enrolled_courses.all()
+            )
+            .exclude(id__in=completed_lesson_ids)
+            .select_related('module__course')
+            .order_by('module__course_id', 'module__order', 'order')
+            .first()
+        )
 
     context = {
         'enrolled_courses_data': dashboard_data['enrolled_courses_data'],
-        'user_profile': dashboard_data['user_profile'],
+        'user_profile': user_profile,
         'payment_history': payment_history,
-        'last_viewed_lesson': dashboard_data['last_viewed_lesson'],
+        'last_viewed_lesson': last_viewed_lesson,
         'recent_notifications': recent_notifications,
         'unread_notifications_count': unread_notifications_count,
         'completed_courses_count': dashboard_data['completed_courses_count'],
         'booking_history': booking_history,
         'recent_completions': recent_completions,
+        # Dashboard upgrade data
+        'profile_completion': _profile_completion(user_profile),
+        'learning_streak': _learning_streak(request.user),
+        'lessons_completed_count': lessons_completed_count,
+        'minutes_practiced': minutes_practiced,
+        'total_invested': total_invested,
+        'total_bookings': total_bookings,
+        'upcoming_bookings_count': len(upcoming_bookings),
+        'next_booking': next_booking,
+        'resume_lesson': resume_lesson,
+        'resume_is_last_viewed': last_viewed_lesson is not None,
     }
     return render(request, 'yoga_app/user_dashboard.html', context)
 

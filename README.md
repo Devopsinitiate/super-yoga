@@ -5,7 +5,7 @@ consultant bookings, and community engagement.
 
 > **Current release:** Phase 1 consultant bookings and payments
 >
-> **Baseline:** 454 tests passing · 83.95% coverage · 44 migrations
+> **Baseline:** 456 tests passing · 84.10% coverage · 44 migrations
 
 ## Features
 
@@ -135,8 +135,8 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-Coverage threshold: 70% (enforced in CI). Current baseline: 454 tests,
-83.95% coverage.
+Coverage threshold: 70% (enforced in CI). Current baseline: 456 tests,
+84.10% coverage.
 
 ## Documentation
 

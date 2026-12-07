@@ -3,10 +3,17 @@ View-level tests using Django's test Client.
 Covers URL routing, auth redirects, form submissions, and template rendering.
 """
 import pytest
+from decimal import Decimal
+from datetime import timedelta
 from unittest.mock import patch
+
 from django.urls import reverse
 from django.contrib.auth.models import User
-from yoga_app.models import Course, YogaPose, UserProfile, CourseReview, Payment
+from django.utils import timezone
+from yoga_app.models import (
+    Booking, Course, YogaPose, UserProfile, CourseReview, Payment,
+    UserLessonCompletion,
+)
 from yoga_app.tasks import send_newsletter_email
 
 
@@ -83,6 +90,68 @@ class TestAuthViews:
     def test_profile_edit_requires_login(self, client):
         response = client.get(reverse('profile_edit'))
         assert response.status_code == 302
+
+
+# ─── Dashboard ────────────────────────────────────────────────────────────────
+
+@pytest.mark.view
+class TestUserDashboard:
+    def test_dashboard_renders_upgraded_sections(self, client, user):
+        user.is_active = True
+        user.save(update_fields=['is_active'])
+        client.force_login(user)
+
+        response = client.get(reverse('dashboard'))
+
+        assert response.status_code == 200
+        html = response.content.decode()
+        assert 'Your Radiant Sanctuary' in html
+        assert 'Enrolled courses' in html
+        assert 'Booking history' in html
+        assert 'Payment history' in html
+        assert 'Total invested' in html
+        assert 'dash-mobile-nav' in html
+
+    def test_dashboard_context_aggregates_learning_and_bookings(
+        self, client, user, course, module, lesson, consultant, consultant_slot,
+    ):
+        user.is_active = True
+        user.save(update_fields=['is_active'])
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.enrolled_courses.add(course)
+
+        UserLessonCompletion.objects.create(user=user, lesson=lesson)
+        Payment.objects.create(
+            user=user, course=course, amount=Decimal('29.99'),
+            reference='dashboard-ref-1', status='success',
+        )
+        booking = Booking.objects.create(
+            user=user, consultant=consultant, slot=consultant_slot,
+            full_name='Test User', email='test@example.com',
+            preferred_date=timezone.localdate() + timedelta(days=1),
+            preferred_time='Morning (8am-12pm)',
+            status='confirmed', total_amount=Decimal('25000.00'),
+            amount_paid=Decimal('25000.00'), payment_status='paid',
+        )
+
+        client.force_login(user)
+        response = client.get(reverse('dashboard'))
+
+        assert response.status_code == 200
+        assert response.context['lessons_completed_count'] == 1
+        assert response.context['minutes_practiced'] == lesson.duration_minutes
+        assert response.context['enrolled_courses_data'][0]['progress_percentage'] == 100
+        assert response.context['upcoming_bookings_count'] == 1
+        assert response.context['next_booking'].pk == booking.pk
+        assert response.context['next_booking'].manage_url
+        assert response.context['total_bookings'] == 1
+        assert response.context['total_invested'] == Decimal('29.99')
+        assert response.context['learning_streak'] == 1
+
+        html = response.content.decode()
+        assert 'Confirmed' in html
+        assert 'dash-status--confirmed' in html
+        assert '₦29.99' in html
 
 
 # ─── Course Views ─────────────────────────────────────────────────────────────
