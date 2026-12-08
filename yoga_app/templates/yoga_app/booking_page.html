@@ -1,4 +1,5 @@
 {% extends 'yoga_app/base.html' %}
+{% load static %}
 {% load static app_filters %}
 
 {% block title %}Sanctuary Booking - Yoga Kailaasa{% endblock %}
@@ -114,7 +115,7 @@
         <section class="relative h-[400px] md:h-[500px] flex items-center justify-center overflow-hidden">
             <div class="absolute inset-0 z-0">
                 <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#fff8f3]/90 z-10"></div>
-                <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1920&h=800&fit=crop" alt="Sanctuary Environment" class="w-full h-full object-cover grayscale-[20%] sepia-[10%]">
+                <img src="{% static 'yoga_app/images/hero_image.jpg' %}" alt="Sanctuary Environment" class="w-full h-full object-cover grayscale-[20%] sepia-[10%]">
             </div>
             <div class="relative z-20 text-center max-w-3xl px-6">
                 <span class="rs-text-primary font-label tracking-[0.2em] uppercase text-xs mb-4 block">Begin Your Journey</span>
@@ -194,7 +195,7 @@
                                     <img src="{{ consultant.profile_picture_url }}" alt="{{ consultant.name }}" class="w-16 h-16 rounded-lg object-cover guide-image">
                                     {% else %}
                                     <div class="w-16 h-16 rounded-lg rs-bg-surface-container flex items-center justify-center guide-image">
-                                        <i class="fas fa-user rs-text-primary/50"></i>
+                                        <i class="fas fa-user text-[#855300]/50"></i>
                                     </div>
                                     {% endif %}
                                     <div class="absolute -bottom-1 -right-1 w-5 h-5 rs-bg-primary-container rounded-full border-4 rs-bg-surface-container-low"></div>
@@ -269,14 +270,14 @@
                                 <div class="group">
                                     <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.full_name.id_for_label }}">{{ slot_form.full_name.label }}</label>
                                     <input type="text" name="{{ slot_form.full_name.html_name }}" id="{{ slot_form.full_name.id_for_label }}"
-                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all"
                                            placeholder="Your name" value="{{ slot_form.full_name.value|default_if_none:'' }}" required>
                                     {% if slot_form.full_name.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.full_name.errors.0 }}</p>{% endif %}
                                 </div>
                                 <div class="group">
                                     <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.email.id_for_label }}">{{ slot_form.email.label }}</label>
                                     <input type="email" name="{{ slot_form.email.html_name }}" id="{{ slot_form.email.id_for_label }}"
-                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all"
                                            placeholder="Your email" value="{{ slot_form.email.value|default_if_none:'' }}" required>
                                     {% if slot_form.email.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.email.errors.0 }}</p>{% endif %}
                                 </div>
@@ -285,7 +286,7 @@
                             <div class="group">
                                 <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.phone_number.id_for_label }}">{{ slot_form.phone_number.label }}</label>
                                 <input type="text" name="{{ slot_form.phone_number.html_name }}" id="{{ slot_form.phone_number.id_for_label }}"
-                                       class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                       class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all"
                                        placeholder="Phone number" value="{{ slot_form.phone_number.value|default_if_none:'' }}">
                                 {% if slot_form.phone_number.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.phone_number.errors.0 }}</p>{% endif %}
                             </div>
@@ -314,7 +315,7 @@
                             <div class="group">
                                 <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2" for="{{ slot_form.message.id_for_label }}">{{ slot_form.message.label }}</label>
                                 <textarea name="{{ slot_form.message.html_name }}" id="{{ slot_form.message.id_for_label }}"
-                                          class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all resize-none"
+                                          class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all resize-none"
                                           placeholder="Injuries, goals, or specific needs..." rows="3">{{ slot_form.message.value|default_if_none:'' }}</textarea>
                                 {% if slot_form.message.errors %}<p class="text-red-500 text-xs mt-1">{{ slot_form.message.errors.0 }}</p>{% endif %}
                             </div>
@@ -350,7 +351,7 @@
                                 <div class="group">
                                     <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2 group-focus-within:rs-text-primary transition-colors" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
                                     <input type="text" name="{{ form.full_name.html_name }}" id="{{ form.full_name.id_for_label }}"
-                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all"
                                            placeholder="Your name"
                                            value="{{ form.full_name.value|default_if_none:'' }}"
                                            {% if form.full_name.field.required %}required{% endif %}>
@@ -361,7 +362,7 @@
                                 <div class="group">
                                     <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2 group-focus-within:rs-text-primary transition-colors" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
                                     <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
-                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all"
                                            placeholder="Your email"
                                            value="{{ form.email.value|default_if_none:'' }}"
                                            {% if form.email.field.required %}required{% endif %}>
@@ -375,7 +376,7 @@
                                 <div class="group">
                                     <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2 group-focus-within:rs-text-primary transition-colors" for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
                                     <input type="text" name="{{ form.phone_number.html_name }}" id="{{ form.phone_number.id_for_label }}"
-                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all"
+                                           class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all"
                                            placeholder="Phone number"
                                            value="{{ form.phone_number.value|default_if_none:'' }}">
                                     {% if form.phone_number.errors %}
@@ -426,7 +427,7 @@
                             <div class="group">
                                 <label class="block text-xs font-label uppercase tracking-widest rs-text-on-surface-variant mb-2 group-focus-within:rs-text-primary transition-colors" for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
                                 <textarea name="{{ form.message.html_name }}" id="{{ form.message.id_for_label }}"
-                                          class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:rs-text-outline-variant/60 transition-all resize-none"
+                                          class="w-full rs-input-field px-0 py-3 rs-text-on-surface placeholder:text-[#d8c3ad]/60 transition-all resize-none"
                                           placeholder="Injuries, meditation goals, or specific needs..."
                                           rows="3">{{ form.message.value|default_if_none:'' }}</textarea>
                                 {% if form.message.errors %}

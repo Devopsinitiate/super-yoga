@@ -7,212 +7,184 @@
 
 {% block og_title %}Feedback & Testimonials - Yoga Kailaasa{% endblock %}
 {% block og_description %}Provide your valuable feedback and testimonials for Yoga Kailaasa. Your insights help us improve our services and courses.{% endblock %}
-{% block og_image %}{% static 'yoga_app/images/default_feedback_og_image.jpg' %}{% endblock %} {# Placeholder for a default feedback OG image #}
+{% block og_image %}{% static 'yoga_app/images/default_feedback_og_image.jpg' %}{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* CSS for the fade-in-up animation, specific to feedback.html elements */
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .rating-star {
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0.15rem;
+        line-height: 1;
+        transition: color 0.15s ease, transform 0.15s ease;
     }
-    .animate-fade-in-up {
-        opacity: 0; /* Hidden by default */
-        animation: fadeInUp 0.6s ease-out forwards;
+    .rating-star:hover,
+    .rating-star:focus-visible {
+        transform: translateY(-2px);
     }
-    /* Testimonial card styling (re-used from index.html) */
     .testimonial-card {
-        background-color: #ffffff;
-        border-radius: 0.75rem; /* rounded-xl */
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        padding: 1.5rem;
+        position: relative;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        text-align: center;
-        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-    }
-    .testimonial-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    }
-    .testimonial-card .star-rating {
-        color: #f5b82e; /* amber-500 */
-        margin-bottom: 0.75rem;
+        gap: 0.75rem;
+        padding: 1.6rem;
+        border: 1px solid rgba(216, 195, 173, 0.55);
+        border-radius: 1.25rem;
+        background: var(--rs-surface-container-lowest);
+        box-shadow: 0 16px 38px rgba(133, 83, 0, 0.06);
     }
     .testimonial-card .quote-icon {
-        color: #fbd771; /* amber-300 */
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
-    .testimonial-card .author {
-        font-weight: 600; /* semibold */
-        color: #4a5568; /* gray-700 */
-        margin-top: 1rem;
+        color: rgba(245, 158, 11, 0.35);
+        font-size: 1.9rem;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="py-16 bg-gradient-to-r from-amber-100 to-amber-50 min-h-screen">
-    <div class="container mx-auto px-4 max-w-4xl">
-        {# Back to Home #}
-        <div class="mb-6">
-            <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-gray-600 hover:text-[#855300] font-medium transition-colors">
-                <i class="fas fa-arrow-left"></i>
-                <span class="text-sm">Back to Home</span>
-            </a>
-        </div>
+<div class="page-shell page-section">
 
-        <div class="bg-white p-8 rounded-xl shadow-lg">
-            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 text-center animate-fade-in-up" style="animation-delay: 0.1s;">Share Your Feedback</h2>
-            <p class="text-gray-600 text-center mb-8 animate-fade-in-up" style="animation-delay: 0.2s;">We'd love to hear about your experience with Yoga Kailaasa. Your feedback helps us grow and improve!</p>
+    {# Back to Home #}
+    <div class="mb-8">
+        <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rs-text-on-surface-variant hover:rs-text-primary text-sm font-medium transition-colors">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Home</span>
+        </a>
+    </div>
 
-            <div class="feedback-form-container animate-fade-in-up" style="animation-delay: 0.3s;">
-                <form method="post" action="{% url 'feedback' %}" class="space-y-6" id="feedback-form-page">
-                    {% csrf_token %}
-                    
-                    {# Display non-field errors #}
-                    {% if form.non_field_errors %}
-                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                            <strong class="font-bold">Error!</strong>
-                            <span class="block sm:inline">{{ form.non_field_errors }}</span>
-                        </div>
-                    {% endif %}
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="form-field-wrapper">
-                            {{ form.author_name.label_tag }}
-                            {{ form.author_name }}
-                            {% if form.author_name.help_text %}<p class="helptext">{{ form.author_name.help_text }}</p>{% endif %}
-                            {% for error in form.author_name.errors %}<p class="errorlist">{{ error }}</p>{% endfor %}
-                        </div>
-                        <div class="form-field-wrapper">
-                            {{ form.email.label_tag }}
-                            {{ form.email }}
-                            {% if form.email.help_text %}<p class="helptext">{{ form.email.help_text }}</p>{% endif %}
-                            {% for error in form.email.errors %}<p class="errorlist">{{ error }}</p>{% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="form-field-wrapper">
-                        <label for="id_rating_testimonial" class="block font-semibold text-gray-700 mb-2">Your Rating</label> {# Corrected ID #}
-                        <div class="flex justify-center space-x-1 text-3xl text-gray-300" id="feedback-star-container"> {# Added container ID #}
-                            <i class="far fa-star rating-star" data-rating="1"></i>
-                            <i class="far fa-star rating-star" data-rating="2"></i>
-                            <i class="far fa-star rating-star" data-rating="3"></i>
-                            <i class="far fa-star rating-star" data-rating="4"></i>
-                            <i class="far fa-star rating-star" data-rating="5"></i>
-                        </div>
-                        {# Hidden input to store the actual rating value - Django's default ID is 'id_rating_testimonial' #}
-                        {{ form.rating }} {# This will render the hidden input with id="id_rating_testimonial" #}
-                        {% if form.rating.errors %}<p class="errorlist">{{ form.rating.errors }}</p>{% endif %}
-                    </div>
-
-                    <div class="form-field-wrapper">
-                        {{ form.feedback_text.label_tag }}
-                        {{ form.feedback_text }}
-                        {% if form.feedback_text.help_text %}<p class="helptext">{{ form.feedback_text.help_text }}</p>{% endif %}
-                        {% for error in form.feedback_text.errors %}<p class="errorlist">{{ error }}</p>{% endfor %}
-                    </div>
-
-                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 transform hover:scale-105 flex items-center justify-center">
-                        Submit Feedback <i class="fas fa-paper-plane ml-2"></i>
-                    </button>
-                </form>
-            </div>
-
-            {% if testimonials %}
-            <div class="mt-12 text-center animate-fade-in-up" style="animation-delay: 0.4s;">
-                <h3 class="text-2xl font-bold text-gray-800 mb-6">What Others Are Saying</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {% for testimonial in testimonials %}
-                    <div class="testimonial-card">
-                        <div class="star-rating">
-                            {% for i in "12345"|make_list %}
-                                {% if testimonial.rating >= forloop.counter %}
-                                    <i class="fas fa-star"></i>
-                                {% else %}
-                                    <i class="far fa-star"></i>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                        <i class="fas fa-quote-right quote-icon"></i>
-                        <p class="text-gray-700 italic mb-4">"{{ testimonial.feedback_text }}"</p>
-                        <p class="author">- {{ testimonial.author_name }}</p>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">Your Voice</p>
+            <h1 class="page-title">Share Your Feedback</h1>
+            <p class="page-lede">We would love to hear about your experience with Yoga Kailaasa. Your reflections help us grow and serve you better.</p>
         </div>
     </div>
-</section>
+
+    {# Feedback form #}
+    <form method="post" action="{% url 'feedback' %}" id="feedback-form-page"
+          class="page-form mx-auto w-full max-w-2xl">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="rounded-lg border border-[#ffdad6] bg-[#ffdad6]/40 px-4 py-3 text-sm rs-text-on-error-container" role="alert">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="page-field">
+                {{ form.author_name.label_tag }}
+                {{ form.author_name }}
+                {% if form.author_name.help_text %}<p class="helptext">{{ form.author_name.help_text }}</p>{% endif %}
+                {% for error in form.author_name.errors %}<p class="errorlist">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="page-field">
+                {{ form.email.label_tag }}
+                {{ form.email }}
+                {% if form.email.help_text %}<p class="helptext">{{ form.email.help_text }}</p>{% endif %}
+                {% for error in form.email.errors %}<p class="errorlist">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="page-field">
+            <label for="id_rating_testimonial">Your Rating</label>
+            <div class="flex justify-center gap-1 text-3xl" id="feedback-star-container" role="group" aria-label="Choose a star rating">
+                <button type="button" class="rating-star rs-star-empty" data-rating="1" aria-label="1 out of 5 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                <button type="button" class="rating-star rs-star-empty" data-rating="2" aria-label="2 out of 5 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                <button type="button" class="rating-star rs-star-empty" data-rating="3" aria-label="3 out of 5 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                <button type="button" class="rating-star rs-star-empty" data-rating="4" aria-label="4 out of 5 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                <button type="button" class="rating-star rs-star-empty" data-rating="5" aria-label="5 out of 5 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+            </div>
+            {# Hidden input — Django renders id="id_rating_testimonial" #}
+            {{ form.rating }}
+            {% if form.rating.errors %}<p class="errorlist">{{ form.rating.errors }}</p>{% endif %}
+        </div>
+
+        <div class="page-field">
+            {{ form.feedback_text.label_tag }}
+            {{ form.feedback_text }}
+            {% if form.feedback_text.help_text %}<p class="helptext">{{ form.feedback_text.help_text }}</p>{% endif %}
+            {% for error in form.feedback_text.errors %}<p class="errorlist">{{ error }}</p>{% endfor %}
+        </div>
+
+        <button type="submit" class="rs-btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+            Submit Feedback <i class="fas fa-paper-plane" aria-hidden="true"></i>
+        </button>
+    </form>
+
+    {# Approved testimonials #}
+    {% if testimonials %}
+    <section class="mt-16" aria-labelledby="testimonials-heading">
+        <div class="mb-8 text-center">
+            <p class="page-eyebrow">Community Voices</p>
+            <h2 id="testimonials-heading" class="mt-2 font-serif text-3xl font-bold text-[#855300]">What Others Are Saying</h2>
+        </div>
+        <div class="page-grid page-grid--3">
+            {% for testimonial in testimonials %}
+            <article class="testimonial-card">
+                <div class="flex gap-1 text-lg" aria-label="{{ testimonial.rating }} out of 5 stars">
+                    {% for i in "12345"|make_list %}
+                        {% if testimonial.rating >= forloop.counter %}
+                            <i class="fas fa-star rs-star-filled" aria-hidden="true"></i>
+                        {% else %}
+                            <i class="far fa-star rs-star-empty" aria-hidden="true"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <i class="fas fa-quote-right quote-icon" aria-hidden="true"></i>
+                <p class="rs-text-on-surface-variant italic leading-relaxed">&ldquo;{{ testimonial.feedback_text }}&rdquo;</p>
+                <p class="mt-2 text-sm font-semibold rs-text-on-surface">&mdash; {{ testimonial.author_name }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
 {% endblock %}
 
 {% block extra_js %}
 {{ block.super }}
 <script nonce="{{ request.csp_nonce }}">
-    document.addEventListener('DOMContentLoaded', function() {
-        // Star rating for the feedback form on the dedicated feedback page
-        const feedbackStarContainer = document.getElementById('feedback-star-container');
-        // IMPORTANT: Ensure this ID matches the one set in forms.py for the hidden input
-        const hiddenFeedbackRatingInput = document.getElementById('id_rating_testimonial'); 
+    document.addEventListener('DOMContentLoaded', function () {
+        const container = document.getElementById('feedback-star-container');
+        const hiddenInput = document.getElementById('id_rating_testimonial');
+        if (!container || !hiddenInput) return;
 
-        if (feedbackStarContainer && hiddenFeedbackRatingInput) {
-            const feedbackStars = feedbackStarContainer.querySelectorAll('.rating-star');
-            console.log("DEBUG: Feedback page star rating script active.");
+        const stars = Array.from(container.querySelectorAll('.rating-star'));
 
-            function updateFeedbackStarVisuals(rating) {
-                feedbackStars.forEach(s => {
-                    const starRating = parseInt(s.getAttribute('data-rating'));
-                    if (starRating <= rating) {
-                        s.classList.remove('far');
-                        s.classList.add('fas');
-                        s.classList.add('text-amber-400');
-                    } else {
-                        s.classList.remove('fas');
-                        s.classList.add('far');
-                        s.classList.remove('text-amber-400');
-                    }
-                });
-            }
-
-            // Set initial visual state based on current value (if any)
-            const initialFeedbackRating = hiddenFeedbackRatingInput.value ? parseInt(hiddenFeedbackRatingInput.value) : 0;
-            if (initialFeedbackRating > 0) {
-                updateFeedbackStarVisuals(initialFeedbackRating);
-            }
-
-            feedbackStars.forEach(star => {
-                star.addEventListener('click', function() {
-                    const rating = parseInt(this.getAttribute('data-rating'));
-                    hiddenFeedbackRatingInput.value = rating; // Update hidden input
-                    updateFeedbackStarVisuals(rating); // Update visuals
-                    console.log("DEBUG: Feedback rating set to:", rating);
-                });
-
-                star.addEventListener('mouseover', function() {
-                    const rating = parseInt(this.getAttribute('data-rating'));
-                    updateFeedbackStarVisuals(rating); // Show hover effect
-                });
-
-                star.addEventListener('mouseout', function() {
-                    const currentRating = hiddenFeedbackRatingInput.value ? parseInt(hiddenFeedbackRatingInput.value) : 0;
-                    updateFeedbackStarVisuals(currentRating); // Revert to selected rating or 0
-                });
+        function paint(rating) {
+            stars.forEach(function (star) {
+                const value = parseInt(star.getAttribute('data-rating'), 10);
+                const icon = star.querySelector('i');
+                const filled = value <= rating;
+                star.classList.toggle('rs-star-filled', filled);
+                star.classList.toggle('rs-star-empty', !filled);
+                if (icon) {
+                    icon.classList.toggle('fas', filled);
+                    icon.classList.toggle('far', !filled);
+                }
+                star.setAttribute('aria-pressed', String(value === rating));
             });
-        } else {
-            console.log("DEBUG: Feedback page star rating script NOT active (elements not found or no stars).");
-            if (!feedbackStarContainer) console.log("DEBUG: feedbackStarContainer not found.");
-            if (!hiddenFeedbackRatingInput) console.log("DEBUG: hiddenFeedbackRatingInput (id_rating_testimonial) not found.");
         }
+
+        const initial = hiddenInput.value ? parseInt(hiddenInput.value, 10) : 0;
+        if (initial > 0) paint(initial);
+
+        stars.forEach(function (star) {
+            star.addEventListener('click', function () {
+                const rating = parseInt(this.getAttribute('data-rating'), 10);
+                hiddenInput.value = rating;
+                paint(rating);
+            });
+            star.addEventListener('mouseenter', function () {
+                paint(parseInt(this.getAttribute('data-rating'), 10));
+            });
+        });
+
+        container.addEventListener('mouseleave', function () {
+            paint(hiddenInput.value ? parseInt(hiddenInput.value, 10) : 0);
+        });
     });
 </script>
 {% endblock %}

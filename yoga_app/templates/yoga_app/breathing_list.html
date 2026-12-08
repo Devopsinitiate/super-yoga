@@ -172,7 +172,7 @@
                             <img src="{{ technique.display_image }}" alt="{{ technique.name }}" class="absolute inset-0 w-full h-full object-cover mix-blend-multiply opacity-80 rs-technique-image">
                             {% else %}
                             <div class="absolute inset-0 rs-surface-container flex items-center justify-center">
-                                <i class="fas fa-lungs text-8xl rs-primary/10 rs-breathing-circle"></i>
+                                <i class="fas fa-lungs text-8xl text-[#855300]/10 rs-breathing-circle"></i>
                             </div>
                             {% endif %}
                             <div class="absolute inset-0 bg-gradient-to-t from-[#fff8f3]/90 via-transparent to-transparent"></div>
@@ -184,7 +184,7 @@
                                 </div>
                                 <h2 class="rs-headline text-3xl italic rs-on-surface">{{ technique.name }}</h2>
                                 {% if technique.sanskrit_name %}
-                                <h3 class="text-lg rs-primary/70 font-body uppercase tracking-[0.2em] text-sm">{{ technique.sanskrit_name }}</h3>
+                                <h3 class="text-lg text-[#855300]/70 font-body uppercase tracking-[0.2em] text-sm">{{ technique.sanskrit_name }}</h3>
                                 {% endif %}
                                 <p class="max-w-md rs-on-surface-variant font-body leading-relaxed mt-2">{{ technique.description|plain_text|truncatechars:150 }}</p>
                             </div>
@@ -203,12 +203,12 @@
                                 </div>
                                 {% else %}
                                 <div class="mb-6 overflow-hidden rounded-lg aspect-square rs-surface-container flex items-center justify-center">
-                                    <i class="fas fa-wind text-6xl rs-primary/20"></i>
+                                    <i class="fas fa-wind text-6xl text-[#855300]/20"></i>
                                 </div>
                                 {% endif %}
                                 <h2 class="rs-headline text-2xl italic rs-on-surface">{{ technique.name }}</h2>
                                 {% if technique.sanskrit_name %}
-                                <h3 class="text-xs rs-primary/70 font-body uppercase tracking-widest mt-1">{{ technique.sanskrit_name }}</h3>
+                                <h3 class="text-xs text-[#855300]/70 font-body uppercase tracking-widest mt-1">{{ technique.sanskrit_name }}</h3>
                                 {% endif %}
                                 <p class="rs-on-surface-variant font-body leading-relaxed mt-4 text-sm">{{ technique.description|plain_text|truncatechars:100 }}</p>
                             </div>
@@ -230,7 +230,7 @@
                                 <div class="p-10 space-y-4">
                                     <h2 class="rs-headline text-3xl italic rs-on-surface">{{ technique.name }}</h2>
                                     {% if technique.sanskrit_name %}
-                                    <h3 class="text-sm rs-primary/70 font-body uppercase tracking-[0.2em]">{{ technique.sanskrit_name }}</h3>
+                                    <h3 class="text-sm text-[#855300]/70 font-body uppercase tracking-[0.2em]">{{ technique.sanskrit_name }}</h3>
                                     {% endif %}
                                     <p class="rs-on-surface-variant font-body leading-relaxed">{{ technique.description|plain_text|truncatechars:150 }}</p>
                                     <button class="mt-4 px-6 py-2 rs-btn-primary rounded-md font-body text-sm font-semibold transition-transform active:scale-95">
@@ -242,7 +242,7 @@
                                     <img src="{{ technique.display_image }}" alt="{{ technique.name }}" class="absolute inset-0 w-full h-full object-cover rs-technique-image">
                                     {% else %}
                                     <div class="absolute inset-0 rs-surface-container flex items-center justify-center">
-                                        <i class="fas fa-lungs text-8xl rs-primary/10"></i>
+                                        <i class="fas fa-lungs text-8xl text-[#855300]/10"></i>
                                     </div>
                                     {% endif %}
                                 </div>
@@ -256,14 +256,14 @@
                     <a href="{% url 'breathing_technique_detail' technique.id %}" class="block h-full">
                         <div class="h-full rs-surface-container-low rounded-xl p-8 rs-technique-card">
                             <div class="mb-6 flex items-center justify-between">
-                                <i class="fas fa-wind text-4xl rs-primary/40"></i>
+                                <i class="fas fa-wind text-4xl text-[#855300]/40"></i>
                                 {% if technique.duration %}
                                 <span class="text-[10px] uppercase tracking-widest font-bold px-2 py-1 rs-surface-container-highest rounded">{{ technique.duration }}</span>
                                 {% endif %}
                             </div>
                             <h2 class="rs-headline text-2xl italic rs-on-surface">{{ technique.name }}</h2>
                             {% if technique.sanskrit_name %}
-                            <h3 class="text-xs rs-primary/70 font-body uppercase tracking-widest mt-1">{{ technique.sanskrit_name }}</h3>
+                            <h3 class="text-xs text-[#855300]/70 font-body uppercase tracking-widest mt-1">{{ technique.sanskrit_name }}</h3>
                             {% endif %}
                             <p class="rs-on-surface-variant font-body leading-relaxed mt-4 text-sm">{{ technique.description|plain_text|truncatechars:100 }}</p>
                             {% if technique.video_url %}
@@ -314,7 +314,7 @@
         {% else %}
         {# Empty State #}
         <div class="text-center py-20 px-6">
-            <i class="fas fa-wind text-6xl rs-primary/20 mb-6"></i>
+            <i class="fas fa-wind text-6xl text-[#855300]/20 mb-6"></i>
             <h3 class="rs-headline text-2xl font-bold rs-on-surface mb-2">No techniques found</h3>
             <p class="rs-on-surface-variant mb-6">
                 {% if request.GET.q %}

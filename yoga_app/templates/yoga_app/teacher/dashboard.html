@@ -131,8 +131,7 @@
                             <td class="px-5 py-4">
                                 {# Inline status selector #}
                                 <select class="inline-status status-badge status-{{ booking.status }}"
-                                        data-booking-id="{{ booking.id }}"
-                                        onchange="updateStatus(this)">
+                                        data-booking-id="{{ booking.id }}">
                                     {% for val, label in status_choices %}
                                     <option value="{{ val }}" {% if booking.status == val %}selected{% endif %}>{{ label }}</option>
                                     {% endfor %}
@@ -180,11 +179,15 @@ async function updateStatus(select) {
         });
         const data = await resp.json();
         if (!data.success) {
-            alert('Failed to update status. Please refresh and try again.');
+            window.showToast ? window.showToast('Failed to update status. Please refresh and try again.', 'error') : alert('Failed to update status. Please refresh and try again.');
         }
     } catch (e) {
-        alert('Network error. Please refresh and try again.');
+        window.showToast ? window.showToast('Network error. Please refresh and try again.', 'error') : alert('Network error. Please refresh and try again.');
     }
 }
+
+document.querySelectorAll('select.inline-status').forEach(function (select) {
+    select.addEventListener('change', function () { updateStatus(this); });
+});
 </script>
 {% endblock %}

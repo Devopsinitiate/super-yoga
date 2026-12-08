@@ -198,7 +198,7 @@
                 </div>
                 {% else %}
                 <div class="aspect-[16/9] w-full rounded-xl overflow-hidden rs-surface-container-low relative flex items-center justify-center">
-                    <i class="fas fa-newspaper text-8xl rs-primary/10"></i>
+                    <i class="fas fa-newspaper text-8xl text-[#855300]/10"></i>
                 </div>
                 {% endif %}
             </div>
@@ -288,7 +288,7 @@
                             <img src="{{ r_post.featured_image.url }}" alt="{{ r_post.title }}" class="w-full h-full object-cover rs-related-image">
                             {% else %}
                             <div class="w-full h-full rs-surface-container flex items-center justify-center">
-                                <i class="fas fa-newspaper text-6xl rs-primary/10"></i>
+                                <i class="fas fa-newspaper text-6xl text-[#855300]/10"></i>
                             </div>
                             {% endif %}
                         </div>
@@ -341,7 +341,7 @@
                 <form method="post" action="{% url 'add_blog_comment' post.slug %}" class="space-y-4">
                     {% csrf_token %}
                     <textarea name="content" id="id_content" 
-                              class="w-full rs-surface border-none focus:ring-1 focus:ring-[#ffb95f] rounded-lg p-4 rs-on-surface-variant font-body placeholder:rs-outline-variant/50"
+                              class="w-full rs-surface border-none focus:ring-1 focus:ring-[#ffb95f] rounded-lg p-4 rs-on-surface-variant font-body placeholder:text-[#d8c3ad]/50"
                               placeholder="Let your thoughts flow..." rows="4" required></textarea>
                     {% if comment_form.content.errors %}
                     <p class="text-red-500 text-xs">{{ comment_form.content.errors }}</p>

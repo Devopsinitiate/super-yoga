@@ -1,4 +1,5 @@
 {% extends 'yoga_app/base.html' %}
+{% load static %}
 {% load static app_filters %}
 
 {% block title %}Teacher Sanctuary - Yoga Kailaasa{% endblock %}
@@ -131,7 +132,7 @@
                 </div>
                 <div class="lg:col-span-5 relative">
                     <div class="aspect-[4/5] rounded-[2rem] overflow-hidden shadow-2xl relative z-0">
-                        <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=1000&fit=crop" alt="Yoga studio" class="w-full h-full object-cover">
+                        <img src="{% static 'yoga_app/images/yoga_kailasa_team.jpg' %}" alt="Yoga studio" class="w-full h-full object-cover">
                     </div>
                     {# Organic Asymmetric Element #}
                     <div class="absolute -bottom-8 -left-8 md:-left-12 rs-primary-container-bg p-8 rounded-2xl shadow-xl max-w-[240px] hidden md:block">
@@ -147,7 +148,7 @@
                 <div class="w-full md:flex-1 relative">
                     <i class="fas fa-search absolute left-6 top-1/2 -translate-y-1/2 rs-outline"></i>
                     <input type="search" name="q" 
-                           class="w-full rs-input rounded-2xl py-4 pl-16 pr-6 font-body transition-all rs-on-surface placeholder:rs-outline/60"
+                           class="w-full rs-input rounded-2xl py-4 pl-16 pr-6 font-body transition-all rs-on-surface placeholder:text-[#867461]/60"
                            placeholder="Search by name, specialty, or focus..."
                            value="{{ query|default_if_none:'' }}">
                 </div>
@@ -172,10 +173,10 @@
                             <img src="{{ consultant.profile_picture_url }}" alt="{{ consultant.name }}" class="w-full h-full object-cover rs-consultant-image">
                             {% else %}
                             <div class="w-full h-full rs-surface-container flex items-center justify-center">
-                                <i class="fas fa-user-circle text-8xl rs-primary/20"></i>
+                                <i class="fas fa-user-circle text-8xl text-[#855300]/20"></i>
                             </div>
                             {% endif %}
-                            <div class="absolute top-4 right-4 rs-surface-container-lowest/90 backdrop-blur px-4 py-2 rounded-full text-xs font-bold tracking-widest rs-secondary flex items-center gap-2 uppercase">
+                            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-2 rounded-full text-xs font-bold tracking-widest rs-secondary flex items-center gap-2 uppercase">
                                 {% if consultant.is_available %}
                                 <span class="w-2 h-2 rounded-full bg-green-500"></span> Available
                                 {% else %}
@@ -208,7 +209,7 @@
         {% else %}
         {# Empty State #}
         <div class="text-center py-20 px-6">
-            <i class="fas fa-user-friends text-6xl rs-primary/20 mb-6"></i>
+            <i class="fas fa-user-friends text-6xl text-[#855300]/20 mb-6"></i>
             <h3 class="rs-headline text-2xl font-bold rs-on-surface mb-2">No consultants found</h3>
             <p class="rs-on-surface-variant mb-6">
                 {% if query %}

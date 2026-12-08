@@ -212,7 +212,7 @@
                             <img src="{{ user_profile.profile_picture.url }}" alt="Yoga practitioner avatar" class="w-full h-full object-cover">
                             {% else %}
                             <div class="w-full h-full rs-bg-surface-container flex items-center justify-center">
-                                <i class="fas fa-user text-5xl rs-text-primary/50"></i>
+                                <i class="fas fa-user text-5xl text-[#855300]/50"></i>
                             </div>
                             {% endif %}
                         </div>
@@ -289,7 +289,7 @@
                         <form method="post" action="{% url 'profile_edit' %}">
                             {% csrf_token %}
                             <div class="space-y-8">
-                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rs-bg-surface-container-lowest/50 rounded-lg">
+                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-white/50 rounded-lg">
                                     <div class="flex-1">
                                         <p class="text-xs font-bold rs-text-on-surface-variant uppercase tracking-widest">Username</p>
                                         <input type="text" name="{{ user_account_form.username.html_name }}" id="{{ user_account_form.username.id_for_label }}"
@@ -300,7 +300,7 @@
                                         {% endif %}
                                     </div>
                                 </div>
-                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rs-bg-surface-container-lowest/50 rounded-lg">
+                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-white/50 rounded-lg">
                                     <div class="flex-1">
                                         <p class="text-xs font-bold rs-text-on-surface-variant uppercase tracking-widest">Email Address</p>
                                         <input type="email" name="{{ user_account_form.email.html_name }}" id="{{ user_account_form.email.id_for_label }}"
@@ -392,7 +392,7 @@
                 </section>
 
                 {# Danger Zone Section #}
-                <section id="danger-zone" class="rs-bg-error-container/20 p-8 md:p-10 rounded-xl rs-border-error border-l-4">
+                <section id="danger-zone" class="bg-[#ffdad6]/20 p-8 md:p-10 rounded-xl rs-border-error border-l-4">
                     <div class="max-w-3xl">
                         <h2 class="text-xl rs-headline rs-text-on-error-container mb-4">Departing the Sanctuary</h2>
                         <p class="rs-text-on-surface-variant font-body mb-8">Deleting your account will permanently remove your class history, practice streaks, and personalized teacher notes. This action is intentional and irreversible.</p>

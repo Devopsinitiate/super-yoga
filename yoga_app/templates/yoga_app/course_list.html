@@ -15,28 +15,7 @@
 <style>
     body { font-family: 'Manrope', sans-serif; }
     .rs-headline { font-family: 'Noto Serif', serif; line-height: 1.4; }
-    
-    .rs-surface { background-color: #fff8f3; }
-    .rs-surface-container { background-color: #f7ece1; }
-    .rs-surface-container-low { background-color: #fdf2e7; }
-    .rs-surface-container-lowest { background-color: #ffffff; }
-    .rs-surface-container-high { background-color: #f1e7db; }
-    .rs-surface-container-highest { background-color: #ebe1d6; }
-    .rs-surface-dim { background-color: #e2d8cd; }
-    
-    .rs-on-surface { color: #1f1b14; }
-    .rs-on-surface-variant { color: #534434; }
-    .rs-primary { color: #855300; }
-    .rs-secondary { color: #a73a00; }
-    .rs-outline { color: #867461; }
-    .rs-outline-variant { color: #d8c3ad; }
-    .rs-primary-container { color: #f59e0b; }
-    .rs-tertiary-container { color: #f79a6c; }
-    .rs-on-tertiary-container { color: #72300a; }
-    .rs-on-primary { color: #ffffff; }
-    .rs-on-primary-container { color: #613b00; }
-    .rs-on-secondary-container { color: #571a00; }
-    
+
     @keyframes fadeInUp {
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
@@ -146,7 +125,7 @@
             </div>
             <div class="w-full md:w-1/2 relative rs-animate-in" style="animation-delay: 0.2s;">
                 <div class="aspect-[4/5] rounded-xl overflow-hidden rs-surface-container-high translate-x-4 translate-y-4">
-                    <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=1000&fit=crop" alt="Yoga practice" class="w-full h-full object-cover">
+                    <img src="{% static 'yoga_app/images/hero_image.jpg' %}" alt="Yoga practice" class="w-full h-full object-cover">
                 </div>
                 <div class="absolute inset-0 -z-10 bg-[#f59e0b]/20 rounded-xl"></div>
             </div>
@@ -163,7 +142,7 @@
                     <input type="text" name="q" id="search" 
                            value="{{ request.GET.q }}"
                            placeholder="Search for paths, teachers..."
-                           class="w-full rs-input py-3 pl-12 pr-4 text-on-surface rounded-lg text-sm">
+                           class="w-full rs-input py-3 pl-12 pr-4 text-[#1f1b14] rounded-lg text-sm">
                 </div>
                 <button type="button" id="mobileFilterToggle" class="rs-btn-secondary px-4 py-3 rounded-lg text-sm font-semibold whitespace-nowrap flex items-center gap-2">
                     <i class="fas fa-sliders-h"></i> Filters
@@ -177,7 +156,7 @@
                     <input type="text" name="q" id="searchDesktop" 
                            value="{{ request.GET.q }}"
                            placeholder="Search for paths, teachers..."
-                           class="w-full rs-input py-4 pl-12 pr-4 text-on-surface rounded-lg">
+                           class="w-full rs-input py-4 pl-12 pr-4 text-[#1f1b14] rounded-lg">
                 </div>
                 
                 {# Mobile: Hidden filter dropdowns, toggled via button #}

@@ -105,7 +105,7 @@
                 <h3 class="text-xl rs-headline rs-text-on-surface">Recent Activity</h3>
                 <form method="post" action="{% url 'get_notifications_api' %}" class="inline">
                     {% csrf_token %}
-                    <button type="button" id="markAllReadBtn" class="rs-text-secondary text-sm font-semibold hover:underline decoration-secondary/30 underline-offset-4">
+                    <button type="button" id="markAllReadBtn" class="rs-text-secondary text-sm font-semibold hover:underline decoration-[#a73a00]/30 underline-offset-4">
                         Mark all as read
                     </button>
                 </form>
@@ -118,7 +118,7 @@
                     {% for notification in notifications %}
                     <div class="group relative {% if not notification.read %}rs-bg-surface-container-low{% else %}rs-bg-surface-container-lowest opacity-90{% endif %} rounded-xl p-6 rs-notification-card {% if not notification.read %}rs-border-primary border-l-4{% else %}border-l-4 border-transparent{% endif %}">
                         <div class="flex gap-5">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-full {% if not notification.read %}rs-bg-primary-container/20{% else %}rs-bg-surface-container-high{% endif %} flex items-center justify-center rs-notification-icon">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-full {% if not notification.read %}bg-[#f59e0b]/20{% else %}rs-bg-surface-container-high{% endif %} flex items-center justify-center rs-notification-icon">
                                 {% if notification.notification_type == 'reply' %}
                                 <i class="fas fa-reply {% if not notification.read %}rs-text-primary{% else %}rs-text-outline{% endif %}"></i>
                                 {% elif notification.notification_type == 'like' or notification.notification_type == 'blog_post_like' %}
@@ -141,7 +141,7 @@
                                         {% endif %}
                                         {{ notification.message }}
                                     </p>
-                                    <span class="text-xs rs-text-on-surface-variant/60 font-medium whitespace-nowrap ml-4">{{ notification.created_at|timesince }} ago</span>
+                                    <span class="text-xs text-[#534434]/60 font-medium whitespace-nowrap ml-4">{{ notification.created_at|timesince }} ago</span>
                                 </div>
                                 {% if notification.link %}
                                 <div class="flex items-center gap-4">

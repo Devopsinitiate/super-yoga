@@ -150,7 +150,7 @@
                         <div class="relative group">
                             <label class="block text-xs font-semibold uppercase tracking-wider rs-text-outline mb-2 ml-1" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
                             <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
-                                   class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:rs-text-outline-variant/60 font-body"
+                                   class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:text-[#d8c3ad]/60 font-body"
                                    placeholder="Your name"
                                    value="{{ form.name.value|default_if_none:'' }}"
                                    {% if form.name.field.required %}required{% endif %}>
@@ -161,7 +161,7 @@
                         <div class="relative group">
                             <label class="block text-xs font-semibold uppercase tracking-wider rs-text-outline mb-2 ml-1" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
                             <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}"
-                                   class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:rs-text-outline-variant/60 font-body"
+                                   class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:text-[#d8c3ad]/60 font-body"
                                    placeholder="hello@yourjourney.com"
                                    value="{{ form.email.value|default_if_none:'' }}"
                                    {% if form.email.field.required %}required{% endif %}>
@@ -173,7 +173,7 @@
                     <div class="relative group">
                         <label class="block text-xs font-semibold uppercase tracking-wider rs-text-outline mb-2 ml-1" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
                         <input type="text" name="{{ form.subject.html_name }}" id="{{ form.subject.id_for_label }}"
-                               class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:rs-text-outline-variant/60 font-body"
+                               class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:text-[#d8c3ad]/60 font-body"
                                placeholder="Subject of your message"
                                value="{{ form.subject.value|default_if_none:'' }}"
                                {% if form.subject.field.required %}required{% endif %}>
@@ -184,7 +184,7 @@
                     <div class="relative group">
                         <label class="block text-xs font-semibold uppercase tracking-wider rs-text-outline mb-2 ml-1" for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
                         <textarea name="{{ form.message.html_name }}" id="{{ form.message.id_for_label }}"
-                                  class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:rs-text-outline-variant/60 font-body resize-none"
+                                  class="w-full rs-input-field py-3 px-1 rs-text-on-surface placeholder:text-[#d8c3ad]/60 font-body resize-none"
                                   placeholder="How can we assist your practice today?"
                                   rows="4"
                                   {% if form.message.field.required %}required{% endif %}>{{ form.message.value|default_if_none:'' }}</textarea>
@@ -208,28 +208,28 @@
                     {% if company.email %}
                     {# Email Support #}
                     <div class="rs-contact-card p-8 rounded-xl group">
-                        <div class="w-12 h-12 rs-bg-primary/10 rounded-full flex items-center justify-center mb-6 rs-text-primary rs-contact-icon">
+                        <div class="w-12 h-12 bg-[#855300]/10 rounded-full flex items-center justify-center mb-6 rs-text-primary rs-contact-icon">
                             <i class="fas fa-envelope text-xl"></i>
                         </div>
                         <h3 class="text-xl mb-2 rs-headline">Connect via Email</h3>
                         <p class="rs-text-on-surface-variant font-light mb-4">For detailed inquiries and retreat bookings.</p>
-                        <a href="mailto:{{ company.email }}" class="rs-text-secondary font-semibold hover:underline decoration-secondary/30 transition-all">{{ company.email }}</a>
+                        <a href="mailto:{{ company.email }}" class="rs-text-secondary font-semibold hover:underline decoration-[#a73a00]/30 transition-all">{{ company.email }}</a>
                     </div>
                     {% endif %}
                     {% if company.phone %}
                     {# Call the Studio #}
                     <div class="rs-contact-card p-8 rounded-xl group">
-                        <div class="w-12 h-12 rs-bg-primary/10 rounded-full flex items-center justify-center mb-6 rs-text-primary rs-contact-icon">
+                        <div class="w-12 h-12 bg-[#855300]/10 rounded-full flex items-center justify-center mb-6 rs-text-primary rs-contact-icon">
                             <i class="fas fa-phone text-xl"></i>
                         </div>
                         <h3 class="text-xl mb-2 rs-headline">Voice Assistance</h3>
                         <p class="rs-text-on-surface-variant font-light mb-4">Available Mon-Fri, 8am - 6pm for immediate help.</p>
-                        <a href="tel:{{ company.phone }}" class="rs-text-secondary font-semibold hover:underline decoration-secondary/30 transition-all">{{ company.phone }}</a>
+                        <a href="tel:{{ company.phone }}" class="rs-text-secondary font-semibold hover:underline decoration-[#a73a00]/30 transition-all">{{ company.phone }}</a>
                     </div>
                     {% endif %}
                     {% if not company.email and not company.phone %}
                     <div class="rs-contact-card p-8 rounded-xl group">
-                        <div class="w-12 h-12 rs-bg-primary/10 rounded-full flex items-center justify-center mb-6 rs-text-primary rs-contact-icon">
+                        <div class="w-12 h-12 bg-[#855300]/10 rounded-full flex items-center justify-center mb-6 rs-text-primary rs-contact-icon">
                             <i class="fas fa-comment-dots text-xl"></i>
                         </div>
                         <h3 class="text-xl mb-2 rs-headline">Send a Message</h3>
@@ -246,7 +246,7 @@
                         <div>
                             <h4 class="font-bold rs-text-on-surface rs-headline">Registered Office</h4>
                             <p class="text-sm rs-text-on-surface-variant leading-relaxed mt-2">{{ company.address|linebreaksbr }}</p>
-                            <a href="https://maps.google.com/?q={{ company.address|urlencode }}" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 text-xs font-bold uppercase tracking-widest rs-text-primary border-b rs-border-primary pb-1 hover:border-primary transition-all">Get Directions</a>
+                            <a href="https://maps.google.com/?q={{ company.address|urlencode }}" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 text-xs font-bold uppercase tracking-widest rs-text-primary border-b rs-border-primary pb-1 hover:border-[#855300] transition-all">Get Directions</a>
                         </div>
                     </div>
                 </div>
@@ -260,19 +260,19 @@
             <div class="flex flex-wrap justify-center gap-12">
                 <a href="#" class="flex flex-col items-center gap-4 group">
                     <div class="w-16 h-16 rounded-full border rs-border-outline-variant flex items-center justify-center rs-social-icon">
-                        <i class="fab fa-instagram text-on-surface-variant group-hover:text-on-primary transition-colors text-xl"></i>
+                        <i class="fab fa-instagram text-[#534434] group-hover:text-white transition-colors text-xl"></i>
                     </div>
                     <span class="text-xs font-semibold tracking-widest uppercase rs-text-outline">Instagram</span>
                 </a>
                 <a href="#" class="flex flex-col items-center gap-4 group">
                     <div class="w-16 h-16 rounded-full border rs-border-outline-variant flex items-center justify-center rs-social-icon">
-                        <i class="fab fa-youtube text-on-surface-variant group-hover:text-on-primary transition-colors text-xl"></i>
+                        <i class="fab fa-youtube text-[#534434] group-hover:text-white transition-colors text-xl"></i>
                     </div>
                     <span class="text-xs font-semibold tracking-widest uppercase rs-text-outline">YouTube</span>
                 </a>
                 <a href="#" class="flex flex-col items-center gap-4 group">
                     <div class="w-16 h-16 rounded-full border rs-border-outline-variant flex items-center justify-center rs-social-icon">
-                        <i class="fab fa-facebook-f text-on-surface-variant group-hover:text-on-primary transition-colors text-xl"></i>
+                        <i class="fab fa-facebook-f text-[#534434] group-hover:text-white transition-colors text-xl"></i>
                     </div>
                     <span class="text-xs font-semibold tracking-widest uppercase rs-text-outline">Facebook</span>
                 </a>

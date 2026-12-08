@@ -44,26 +44,6 @@
     .about-page .rs-btn-secondary:hover {
         background-color: #ebe1d6;
     }
-    .about-page .rs-text-primary { color: #855300; }
-    .about-page .rs-text-secondary { color: #a73a00; }
-    .about-page .rs-text-on-surface { color: #1f1b14; }
-    .about-page .rs-text-on-surface-variant { color: #534434; }
-    .about-page .rs-text-outline { color: #867461; }
-    .about-page .rs-text-outline-variant { color: #d8c3ad; }
-    .about-page .rs-text-on-primary-container { color: #613b00; }
-    .about-page .rs-text-on-primary { color: #ffffff; }
-    .about-page .rs-text-stone-600 { color: #57534e; }
-    .about-page .rs-bg-surface { background-color: #fff8f3; }
-    .about-page .rs-bg-surface-container { background-color: #f7ece1; }
-    .about-page .rs-bg-surface-container-low { background-color: #fdf2e7; }
-    .about-page .rs-bg-surface-container-lowest { background-color: #ffffff; }
-    .about-page .rs-bg-surface-container-high { background-color: #f1e7db; }
-    .about-page .rs-bg-surface-container-highest { background-color: #ebe1d6; }
-    .about-page .rs-bg-surface-dim { background-color: #e2d8cd; }
-    .about-page .rs-bg-primary-container { background-color: #f59e0b; }
-    .about-page .rs-bg-primary { background-color: #855300; }
-    .about-page .rs-border-outline-variant { border-color: rgba(216, 195, 173, 0.3); }
-    .about-page .rs-border-primary { border-color: rgba(133, 83, 0, 0.3); }
     .about-page .rs-offering-card {
         transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -107,7 +87,7 @@
     <div class="pt-6">
         {# Back to Home #}
         <div class="max-w-screen-2xl mx-auto px-6 md:px-8 pt-6">
-            <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rs-text-on-surface/60 hover:rs-text-primary font-medium transition-all duration-300">
+            <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-[#1f1b14]/60 hover:rs-text-primary font-medium transition-all duration-300">
                 <i class="fas fa-arrow-left"></i>
                 <span class="text-sm uppercase tracking-widest">Back to Home</span>
             </a>
@@ -116,7 +96,7 @@
         {# Hero Section #}
         <section class="relative min-h-[600px] md:min-h-[700px] flex items-center justify-center overflow-hidden px-6 md:px-8">
             <div class="absolute inset-0 z-0">
-                <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1920&h=1080&fit=crop" alt="Yoga at sunrise" class="w-full h-full object-cover opacity-60 mix-blend-multiply grayscale-[20%]">
+                <img src="{% static 'yoga_app/images/hero_image.jpg' %}" alt="Yoga at sunrise" class="w-full h-full object-cover opacity-60 mix-blend-multiply grayscale-[20%]">
                 <div class="absolute inset-0 bg-gradient-to-b from-[#fff8f3]/40 via-transparent to-[#fff8f3]"></div>
             </div>
             <div class="relative z-10 text-center max-w-4xl mx-auto">
@@ -146,7 +126,7 @@
                 </div>
                 <div class="md:col-span-5 relative">
                     <div class="aspect-[4/5] rs-bg-surface-container-high rounded-xl overflow-hidden shadow-2xl">
-                        <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=1000&fit=crop" alt="Yoga mudra" class="w-full h-full object-cover">
+                        <img src="{% static 'yoga_app/images/about.png' %}" alt="Yoga mudra" class="w-full h-full object-cover">
                     </div>
                     <div class="absolute -bottom-8 -left-8 rs-bg-primary-container p-12 hidden md:block">
                         <p class="rs-headline text-2xl rs-text-on-primary-container leading-tight">
@@ -222,7 +202,7 @@
                 </div>
                 <div class="space-y-32 relative">
                     {# Vertical Timeline Line #}
-                    <div class="absolute left-1/2 top-0 bottom-0 w-[1px] rs-border-outline-variant -translate-x-1/2 hidden md:block"></div>
+                    <div class="absolute left-1/2 top-0 bottom-0 w-[1px] border-l border-[#d8c3ad]/30 -translate-x-1/2 hidden md:block"></div>
                     {# Step 1 #}
                     <div class="relative flex flex-col md:flex-row items-center gap-12">
                         <div class="md:w-1/2 md:text-right">
@@ -263,8 +243,8 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
                     <div class="order-2 md:order-1">
                         <div class="relative">
-                            <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=600&fit=crop" alt="Yoga Kailaasa Team" class="w-full h-auto rounded-lg shadow-xl">
-                            <div class="absolute -top-12 -right-12 w-48 h-48 rs-bg-primary-container/20 rounded-full blur-3xl -z-10"></div>
+                            <img src="{% static 'yoga_app/images/yoga_kailasa_team.jpg' %}" alt="Yoga Kailaasa Team" class="w-full h-auto rounded-lg shadow-xl">
+                            <div class="absolute -top-12 -right-12 w-48 h-48 bg-[#f59e0b]/20 rounded-full blur-3xl -z-10"></div>
                         </div>
                     </div>
                     <div class="order-1 md:order-2">
@@ -274,7 +254,7 @@
                         </p>
                         <div class="space-y-6">
                             <a href="{% url 'consultant_list' %}" class="rs-team-member flex items-center gap-4 group cursor-pointer block">
-                                <div class="w-12 h-12 rounded-full rs-bg-primary/10 flex items-center justify-center rs-text-primary rs-team-icon">
+                                <div class="w-12 h-12 rounded-full bg-[#855300]/10 flex items-center justify-center rs-text-primary rs-team-icon">
                                     <i class="fas fa-spa"></i>
                                 </div>
                                 <div>
@@ -283,7 +263,7 @@
                                 </div>
                             </a>
                             <a href="{% url 'consultant_list' %}" class="rs-team-member flex items-center gap-4 group cursor-pointer block">
-                                <div class="w-12 h-12 rounded-full rs-bg-primary/10 flex items-center justify-center rs-text-primary rs-team-icon">
+                                <div class="w-12 h-12 rounded-full bg-[#855300]/10 flex items-center justify-center rs-text-primary rs-team-icon">
                                     <i class="fas fa-chalkboard-teacher"></i>
                                 </div>
                                 <div>
@@ -292,7 +272,7 @@
                                 </div>
                             </a>
                         </div>
-                        <a href="{% url 'consultant_list' %}" class="mt-12 rs-text-secondary underline decoration-secondary/30 underline-offset-8 font-bold hover:rs-text-primary transition-colors inline-block">Meet the full faculty</a>
+                        <a href="{% url 'consultant_list' %}" class="mt-12 rs-text-secondary underline decoration-[#a73a00]/30 underline-offset-8 font-bold hover:rs-text-primary transition-colors inline-block">Meet the full faculty</a>
                     </div>
                 </div>
             </div>
@@ -310,7 +290,7 @@
                     <a href="{% url 'courses' %}" class="rs-bg-primary rs-text-on-primary px-10 py-5 rounded-lg text-lg font-bold shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
                         View All Courses
                     </a>
-                    <a href="{% url 'booking' %}" class="rs-bg-surface-container-high rs-text-primary px-10 py-5 rounded-lg text-lg font-bold hover:bg-surface-container-highest transition-all">
+                    <a href="{% url 'booking' %}" class="rs-bg-surface-container-high rs-text-primary px-10 py-5 rounded-lg text-lg font-bold hover:bg-[#ebe1d6] transition-all">
                         Schedule a Consultation
                     </a>
                 </div>

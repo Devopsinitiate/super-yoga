@@ -1,25 +1,46 @@
 {% extends 'yoga_app/base.html' %}
-{% block content %}
-<div class="max-w-lg mx-auto mt-10 p-6 bg-white rounded shadow">
-    {# Back to Dashboard #}
-    <div class="mb-6">
-        <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 text-gray-600 hover:text-[#855300] font-medium transition-colors">
-            <i class="fas fa-arrow-left"></i>
-            <span class="text-sm">Back to Dashboard</span>
-        </a>
-    </div>
+{% load static %}
 
-    <h2 class="text-2xl font-bold mb-4">Request a Report</h2>
-    <form method="post">
-        {% csrf_token %}
-        <label for="report_type" class="block mb-2 font-semibold">Select Report Type:</label>
-        <select name="report_type" id="report_type" class="w-full mb-4 p-2 border rounded">
-            <option value="progress">Progress Report</option>
-            <option value="payment">Payment Report</option>
-            <option value="activity">Activity Report</option>
-        </select>
-        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded w-full">Request Report</button>
-    </form>
-    <p class="mt-4 text-gray-600 text-sm">A link to your report will be sent to your email address on file.</p>
+{% block title %}Request a Report — Yoga Kailaasa{% endblock %}
+
+{% block content %}
+<div class="page-shell page-section">
+    <div class="mx-auto w-full max-w-lg">
+
+        {# Back to Dashboard #}
+        <div class="mb-8">
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-2 rs-text-on-surface-variant hover:rs-text-primary text-sm font-medium transition-colors">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <p class="page-eyebrow">Your Practice</p>
+                <h1 class="page-title">Request a Report</h1>
+                <p class="page-lede">Choose the report you would like us to prepare. A secure link will be sent to the email address on file.</p>
+            </div>
+        </div>
+
+        <form method="post" class="page-form">
+            {% csrf_token %}
+            <div class="page-field">
+                <label for="report_type">Report type</label>
+                <select name="report_type" id="report_type" required>
+                    <option value="progress">Progress Report</option>
+                    <option value="payment">Payment Report</option>
+                    <option value="activity">Activity Report</option>
+                </select>
+            </div>
+            <button type="submit" class="rs-btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+                <i class="fas fa-file-arrow-down" aria-hidden="true"></i> Request Report
+            </button>
+        </form>
+
+        <p class="mt-4 text-center text-sm rs-text-on-surface-variant">
+            A link to your report will be sent to your email address on file.
+        </p>
+    </div>
 </div>
 {% endblock %}

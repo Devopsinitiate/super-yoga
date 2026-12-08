@@ -120,6 +120,21 @@ function initNotificationPagination() {
   });
 }
 
+/* ─── Confirmation dialogs ───────────────────────────────────────────────────── */
+/* CSP-safe replacement for inline `onsubmit="return confirm(...)"`. Templates
+   opt in with `data-confirm="Your message"` on the <form>. */
+function initConfirmForms() {
+  document.addEventListener('submit', function (e) {
+    const form = e.target.closest('form[data-confirm]');
+    if (!form) return;
+    if (form.dataset.confirmed === 'true') return;
+    if (!window.confirm(form.dataset.confirm)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+}
+
 /* ─── Delegated data-action dispatcher ──────────────────────────────────────── */
 /* Replaces inline onclick="" handlers so the site can run without CSP
    'unsafe-inline' for scripts. Templates use:
@@ -182,4 +197,5 @@ document.addEventListener('DOMContentLoaded', function () {
   initCommentForms();
   initNotificationPagination();
   initDataActions();
+  initConfirmForms();
 });

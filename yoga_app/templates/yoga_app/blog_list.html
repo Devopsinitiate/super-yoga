@@ -147,7 +147,7 @@
                 </div>
                 <div class="relative w-full md:w-80 group">
                     <input type="search" name="q" 
-                           class="w-full rs-input py-2 pr-10 rs-on-surface placeholder:rs-outline/60 italic"
+                           class="w-full rs-input py-2 pr-10 rs-on-surface placeholder:text-[#867461]/60 italic"
                            placeholder="Search the archives..."
                            value="{{ query|default_if_none:'' }}">
                     <button type="submit" class="absolute right-2 top-2 rs-outline group-focus-within:rs-primary">
@@ -171,12 +171,12 @@
                             <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="w-full h-full object-cover rs-blog-image">
                             {% else %}
                             <div class="w-full h-full rs-surface-container flex items-center justify-center">
-                                <i class="fas fa-newspaper text-8xl rs-primary/10"></i>
+                                <i class="fas fa-newspaper text-8xl text-[#855300]/10"></i>
                             </div>
                             {% endif %}
                             {% if post.category %}
                             <div class="absolute top-6 left-6">
-                                <span class="rs-surface-container-lowest/90 backdrop-blur px-4 py-1 text-xs font-bold tracking-widest uppercase rs-secondary rounded">{{ post.category.name }}</span>
+                                <span class="bg-white/90 backdrop-blur px-4 py-1 text-xs font-bold tracking-widest uppercase rs-secondary rounded">{{ post.category.name }}</span>
                             </div>
                             {% endif %}
                         </div>
@@ -223,7 +223,7 @@
                         </div>
                         {% else %}
                         <div class="aspect-[4/5] rounded-xl overflow-hidden mb-6 rs-surface-container flex items-center justify-center">
-                            <i class="fas fa-newspaper text-6xl rs-primary/20"></i>
+                            <i class="fas fa-newspaper text-6xl text-[#855300]/20"></i>
                         </div>
                         {% endif %}
                         {% if post.category %}
@@ -253,7 +253,7 @@
                     <span class="w-12 h-12 flex items-center justify-center rounded-full rs-primary-bg text-white font-bold">{{ i }}</span>
                     {% elif i <= posts.number|add:2 and i >= posts.number|add:-2 %}
                     <a href="?page={{ i }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category_slug={{ current_category.slug }}{% endif %}{% if current_tag %}&tag_slug={{ current_tag.slug }}{% endif %}{% if current_author %}&author_id={{ current_author.id }}{% endif %}{% if date_range_filter %}&date_range={{ date_range_filter }}{% endif %}{% if sort_by %}&sort_by={{ sort_by }}{% endif %}"
-                       class="w-12 h-12 flex items-center justify-center rounded-full rs-on-surface-variant hover:bg-surface-container-high transition-all">{{ i }}</a>
+                       class="w-12 h-12 flex items-center justify-center rounded-full rs-on-surface-variant hover:bg-[#f1e7db] transition-all">{{ i }}</a>
                     {% endif %}
                 {% endfor %}
                 
@@ -269,7 +269,7 @@
             {% else %}
             {# Empty State #}
             <div class="text-center py-20">
-                <i class="fas fa-newspaper text-6xl rs-primary/20 mb-6"></i>
+                <i class="fas fa-newspaper text-6xl text-[#855300]/20 mb-6"></i>
                 <h3 class="rs-headline text-2xl font-bold rs-on-surface mb-2">No stories found</h3>
                 <p class="rs-on-surface-variant mb-6">
                     {% if query or current_category or current_tag %}
@@ -300,7 +300,7 @@
                     <form action="{% url 'newsletter_subscribe' %}" method="post" class="flex flex-col md:flex-row gap-4 max-w-md mx-auto">
                         {% csrf_token %}
                         <input type="email" name="email" placeholder="Your soulful email" required
-                               class="flex-grow rs-surface-container-lowest border-none px-6 py-4 rounded-lg focus:ring-2 focus:ring-[#855300]/20 focus:outline-none placeholder:rs-outline/50 rs-on-surface">
+                               class="flex-grow rs-surface-container-lowest border-none px-6 py-4 rounded-lg focus:ring-2 focus:ring-[#855300]/20 focus:outline-none placeholder:text-[#867461]/50 rs-on-surface">
                         <button type="submit" class="rs-btn-primary px-8 py-4 rounded-lg font-bold transition-all hover:scale-[1.02] active:scale-95 whitespace-nowrap shadow-xl shadow-[#855300]/10">
                             Subscribe
                         </button>

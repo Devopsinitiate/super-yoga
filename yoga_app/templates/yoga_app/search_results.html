@@ -1,4 +1,5 @@
 {% extends 'yoga_app/base.html' %}
+{% load static %}
 {% load static app_filters %}
 
 {% block title %}Search Results - Yoga Kailaasa{% endblock %}
@@ -136,7 +137,7 @@
                 <div class="flex-1 min-w-[280px] flex items-center px-4 gap-3 rs-bg-surface-container-lowest rounded-lg focus-within:ring-1 focus-within:ring-[#855300]/20 transition-colors">
                     <i class="fas fa-search rs-text-outline"></i>
                     <input type="search" name="q" 
-                           class="w-full py-4 bg-transparent border-none focus:ring-0 font-body rs-text-on-surface placeholder:rs-text-outline/60"
+                           class="w-full py-4 bg-transparent border-none focus:ring-0 font-body rs-text-on-surface placeholder:text-[#867461]/60"
                            placeholder="Search for poses, flows, or teachers..."
                            value="{{ query|default_if_none:'' }}">
                 </div>
@@ -189,11 +190,11 @@
                             <img src="{{ pose.display_image }}" alt="{{ pose.name }}" class="w-full h-full object-cover rs-search-image">
                             {% else %}
                             <div class="w-full h-full rs-bg-surface-container flex items-center justify-center">
-                                <i class="fas fa-spa text-6xl rs-text-primary/20"></i>
+                                <i class="fas fa-spa text-6xl text-[#855300]/20"></i>
                             </div>
                             {% endif %}
                             <div class="absolute top-4 right-4 flex gap-2">
-                                <span class="rs-bg-surface-bright/90 backdrop-blur px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-tighter rs-text-primary">{{ pose.difficulty }}</span>
+                                <span class="bg-[#fffdfb]/90 backdrop-blur px-3 py-1 rounded-full text-[10px] uppercase font-bold tracking-tighter rs-text-primary">{{ pose.difficulty }}</span>
                             </div>
                         </div>
                         <div class="p-6">
@@ -201,7 +202,7 @@
                             {% if pose.sanskrit_name %}
                             <p class="italic rs-text-on-surface-variant rs-headline mb-4">{{ pose.sanskrit_name }}</p>
                             {% endif %}
-                            <p class="text-sm rs-text-on-surface-variant/80 font-body line-clamp-2">{{ pose.description|plain_text|truncatechars:100 }}</p>
+                            <p class="text-sm text-[#534434]/80 font-body line-clamp-2">{{ pose.description|plain_text|truncatechars:100 }}</p>
                         </div>
                     </a>
                     {% endfor %}
@@ -224,7 +225,7 @@
                             <img src="{{ technique.display_image }}" alt="{{ technique.name }}" class="w-full h-full object-cover rs-search-image">
                             {% else %}
                             <div class="w-full h-full rs-bg-surface-container flex items-center justify-center">
-                                <i class="fas fa-wind text-6xl rs-text-primary/20"></i>
+                                <i class="fas fa-wind text-6xl text-[#855300]/20"></i>
                             </div>
                             {% endif %}
                         </div>
@@ -257,7 +258,7 @@
                             <img src="{{ course.display_image }}" alt="{{ course.title }}" class="w-full h-full object-cover rs-search-image">
                             {% else %}
                             <div class="w-full h-full rs-bg-surface-container flex items-center justify-center">
-                                <i class="fas fa-book-open text-6xl rs-text-primary/20"></i>
+                                <i class="fas fa-book-open text-6xl text-[#855300]/20"></i>
                             </div>
                             {% endif %}
                             <div class="absolute top-4 right-4 flex gap-2">
@@ -271,7 +272,7 @@
                         <div class="p-6">
                             <h3 class="text-xl rs-headline font-bold mb-1 group-hover:rs-text-primary transition-colors">{{ course.title }}</h3>
                             <p class="italic rs-text-on-surface-variant rs-headline mb-4">{{ course.instructor_name }}</p>
-                            <p class="text-sm rs-text-on-surface-variant/80 font-body line-clamp-2">{{ course.description|plain_text|truncatechars:100 }}</p>
+                            <p class="text-sm text-[#534434]/80 font-body line-clamp-2">{{ course.description|plain_text|truncatechars:100 }}</p>
                             <div class="mt-4 flex items-center justify-between">
                                 <span class="text-sm rs-text-on-surface-variant"><i class="fas fa-clock rs-text-primary mr-1"></i> {{ course.duration }}</span>
                                 {% if not course.is_free %}
@@ -289,7 +290,7 @@
         </section>
         {% else %}
         <div class="rs-bg-surface-container-low p-12 rounded-xl text-center">
-            <i class="fas fa-search text-6xl rs-text-primary/20 mb-6"></i>
+            <i class="fas fa-search text-6xl text-[#855300]/20 mb-6"></i>
             <h3 class="text-2xl rs-headline font-bold rs-text-on-surface mb-2">No results found</h3>
             <p class="rs-text-on-surface-variant text-lg">Try adjusting your search criteria or explore our curated collections.</p>
             <div class="mt-8 flex flex-wrap justify-center gap-4">
@@ -302,7 +303,7 @@
         {# Join Community CTA #}
         <section class="mt-24 rs-cta-section rounded-2xl p-12 text-center rs-text-on-primary relative overflow-hidden">
             <div class="absolute inset-0 opacity-10 pointer-events-none">
-                <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&h=600&fit=crop" alt="Yoga community" class="w-full h-full object-cover">
+                <img src="{% static 'yoga_app/images/yoga_kailasa_team.jpg' %}" alt="Yoga community" class="w-full h-full object-cover">
             </div>
             <div class="relative z-10">
                 <h2 class="text-4xl rs-headline font-bold mb-6">Join the Community</h2>

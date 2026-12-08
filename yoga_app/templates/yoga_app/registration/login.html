@@ -33,19 +33,6 @@
     .login-page .rs-btn-primary:active {
         transform: scale(0.98);
     }
-    .login-page .rs-text-primary { color: #855300; }
-    .login-page .rs-text-secondary { color: #a73a00; }
-    .login-page .rs-text-on-surface { color: #1f1b14; }
-    .login-page .rs-text-on-surface-variant { color: #534434; }
-    .login-page .rs-text-outline { color: #867461; }
-    .login-page .rs-text-outline-variant { color: #d8c3ad; }
-    .login-page .rs-bg-surface-container-low { background-color: #fdf2e7; }
-    .login-page .rs-bg-surface-container-lowest { background-color: #ffffff; }
-    .login-page .rs-bg-surface-container-high { background-color: #f1e7db; }
-    .login-page .rs-bg-surface-container-highest { background-color: #ebe1d6; }
-    .login-page .rs-bg-primary-container { background-color: #f59e0b; }
-    .login-page .rs-bg-tertiary-container { background-color: #f79a6c; }
-    .login-page .rs-border-outline-variant { border-color: rgba(216, 195, 173, 0.2); }
     .login-page .rs-input-field {
         background-color: #fdf2e7;
         border: none;
@@ -70,8 +57,8 @@
 {% block content %}
 <div class="login-page min-h-screen flex items-center justify-center relative overflow-hidden" style="background-image: linear-gradient(rgba(255, 248, 243, 0.85), rgba(255, 248, 243, 0.85)), url('{% static 'yoga_app/images/hero_image.jpg' %}'); background-size: cover; background-position: center;">
     {# Background decorative asymmetry #}
-    <div class="absolute -top-24 -left-24 w-96 h-96 rs-bg-primary-container/10 rounded-full blur-3xl"></div>
-    <div class="absolute -bottom-24 -right-24 w-96 h-96 rs-bg-tertiary-container/10 rounded-full blur-3xl"></div>
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#f59e0b]/10 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-[#f79a6c]/10 rounded-full blur-3xl"></div>
     
     <div class="w-full max-w-md px-6 py-12 relative z-10">
         {# Brand Anchor #}
@@ -84,7 +71,7 @@
         </div>
         
         {# Login Card (Organic Tonal Layering) #}
-        <div class="rs-glass p-8 md:p-10 rounded-xl shadow-2xl shadow-[#1f1b14]/5 rs-border-outline-variant border">
+        <div class="rs-glass p-8 md:p-10 rounded-xl shadow-2xl shadow-[#1f1b14]/5 border border-[#d8c3ad]/20">
             <div class="mb-8">
                 <h2 class="rs-headline text-2xl font-bold rs-text-on-surface mb-2">Welcome Back</h2>
                 <p class="rs-text-on-surface-variant text-sm">Find your breath and return to your practice.</p>
@@ -156,7 +143,7 @@
             <div class="mt-10 text-center">
                 <p class="rs-text-on-surface-variant text-sm">
                     New to Kailaasa?
-                    <a href="{% url 'register' %}" class="rs-text-secondary font-bold ml-1 hover:underline underline-offset-4 decoration-secondary/30">Create Account</a>
+                    <a href="{% url 'register' %}" class="rs-text-secondary font-bold ml-1 hover:underline underline-offset-4 decoration-[#a73a00]/30">Create Account</a>
                 </p>
             </div>
         </div>

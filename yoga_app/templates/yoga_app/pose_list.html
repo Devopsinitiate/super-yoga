@@ -146,7 +146,7 @@
                 </div>
                 <div class="w-full md:w-1/2 relative">
                     <div class="aspect-[4/5] rounded-xl overflow-hidden rs-surface-container-low">
-                        <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=1000&fit=crop" alt="Yoga practice" class="w-full h-full object-cover opacity-90 mix-blend-multiply">
+                        <img src="{% static 'yoga_app/images/hero_image.jpg' %}" alt="Yoga practice" class="w-full h-full object-cover opacity-90 mix-blend-multiply">
                     </div>
                     {# Organic Asymmetric Element #}
                     <div class="absolute -bottom-8 -left-8 rs-surface-container p-8 rounded-lg max-w-xs shadow-sm">
@@ -158,7 +158,7 @@
         </section>
 
         {# Search & Filter Bar #}
-        <section class="sticky top-[73px] z-40 rs-surface/90 backdrop-blur-md py-4 px-6 md:px-12 border-b border-[#d8c3ad]/10">
+        <section class="sticky top-[73px] z-40 bg-[#fff8f3]/90 backdrop-blur-md py-4 px-6 md:px-12 border-b border-[#d8c3ad]/10">
             <div class="max-w-7xl mx-auto">
                 {# Mobile: Search + Toggle Filters Button #}
                 <div class="flex gap-3 items-center lg:hidden mb-3">
@@ -214,7 +214,7 @@
                             <img src="{{ pose.display_image }}" alt="{{ pose.name }}" class="w-full h-full object-contain rs-pose-image">
                             {% else %}
                             <div class="w-full h-full rs-surface-container flex items-center justify-center">
-                                <i class="fas fa-spa text-8xl rs-primary/10"></i>
+                                <i class="fas fa-spa text-8xl text-[#855300]/10"></i>
                             </div>
                             {% endif %}
                             <div class="absolute top-4 right-4 {% if pose.difficulty == 'Advanced' %}rs-primary rs-on-primary{% elif pose.difficulty == 'Intermediate' %}rs-surface-container-high rs-on-surface-variant{% else %}rs-secondary-fixed rs-on-secondary-fixed{% endif %} text-[10px] uppercase tracking-widest px-3 py-1 rounded-full">
@@ -244,7 +244,7 @@
                             <img src="{{ pose.display_image }}" alt="{{ pose.name }}" class="w-full h-full object-contain rs-pose-image">
                             {% else %}
                             <div class="w-full h-full rs-surface-container flex items-center justify-center">
-                                <i class="fas fa-spa text-6xl rs-primary/20"></i>
+                                <i class="fas fa-spa text-6xl text-[#855300]/20"></i>
                             </div>
                             {% endif %}
                             <div class="absolute top-4 right-4 {% if pose.difficulty == 'Advanced' %}rs-primary rs-on-primary{% elif pose.difficulty == 'Intermediate' %}rs-surface-container-high rs-on-surface-variant{% else %}rs-secondary-fixed rs-on-secondary-fixed{% endif %} text-[10px] uppercase tracking-widest px-3 py-1 rounded-full">
@@ -302,7 +302,7 @@
         {% else %}
         {# Empty State #}
         <div class="text-center py-20 px-6">
-            <i class="fas fa-spa text-6xl rs-primary/20 mb-6"></i>
+            <i class="fas fa-spa text-6xl text-[#855300]/20 mb-6"></i>
             <h3 class="rs-headline text-2xl font-bold rs-on-surface mb-2">No postures found</h3>
             <p class="rs-on-surface-variant mb-6">
                 {% if request.GET.q or request.GET.difficulty %}
