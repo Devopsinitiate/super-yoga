@@ -158,7 +158,7 @@ function initDataActions() {
         if (!embed) return;
         const iframe = document.createElement('iframe');
         iframe.src = embed + (embed.includes('?') ? '&' : '?') + 'autoplay=1';
-        iframe.title = slot.getAttribute('aria-label') || 'Highlighted session video';
+        iframe.title = slot.dataset.title || slot.getAttribute('aria-label') || 'Highlighted session video';
         iframe.className = 'absolute inset-0 w-full h-full';
         iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
         iframe.setAttribute('allowfullscreen', '');

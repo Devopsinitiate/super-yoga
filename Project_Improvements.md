@@ -59,8 +59,8 @@
 
 ### Verification
 
-- [x] 456 tests passing.
-- [x] 84.10% coverage (70% gate enforced).
+- [x] 459 tests passing.
+- [x] 84.17% coverage (70% gate enforced).
 - [x] `python manage.py check` clean.
 - [x] No pending model changes or migration drift.
 

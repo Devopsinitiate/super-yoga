@@ -43,6 +43,39 @@ class TestPublicPages:
         assert response.json() == {'status': 'ok'}
 
 
+@pytest.mark.view
+class TestHomePageUpgrade:
+    def test_home_renders_upgraded_sections(self, client, course, yoga_pose, testimonial):
+        response = client.get(reverse('home'))
+
+        assert response.status_code == 200
+        html = response.content.decode()
+        assert 'home-hero' in html
+        assert 'A sanctuary for your' in html
+        assert 'Practice library' in html
+        assert 'Featured paths' in html
+        assert 'Sacred postures' in html
+        assert 'Loved by our community' in html
+        assert 'Join the circle' in html
+        assert 'Get in touch' in html
+
+    def test_home_shows_next_open_slot(self, client, consultant, consultant_slot):
+        response = client.get(reverse('home'))
+
+        assert response.status_code == 200
+        html = response.content.decode()
+        assert 'Next available session' in html
+        assert consultant.name in html
+
+    def test_home_greets_authenticated_user(self, client, user):
+        client.force_login(user)
+
+        response = client.get(reverse('home'))
+
+        assert response.status_code == 200
+        assert 'return to your dashboard' in response.content.decode()
+
+
 # ─── Auth Views ───────────────────────────────────────────────────────────────
 
 @pytest.mark.view

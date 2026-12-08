@@ -4,7 +4,7 @@
 >
 > **Current release:** Phase 1 consultant bookings and payments
 >
-> **Codebase state:** 32 models, 44 migrations, 456 tests, 84.10% coverage
+> **Codebase state:** 32 models, 44 migrations, 459 tests, 84.17% coverage
 
 This document is the technical reference for the current codebase. For a docs
 index, see [`docs/README.md`](docs/README.md). For the production deployment
@@ -1106,7 +1106,7 @@ Registered markers: `slow`, `integration`, `api`, `service`, `model`, `view`.
 | `test_site_consistency.py` | Navigation, templates, site-wide consistency |
 | `test_views.py` | View tests, auth flows, payment integration |
 
-**Current baseline:** 456 tests passing, 84.10% coverage.
+**Current baseline:** 459 tests passing, 84.17% coverage.
 
 **Fixtures:** `conftest.py` provides users, profiles, courses, lessons, wellness
 content, blog data, consultants, slots, bookings, payments, notifications, and

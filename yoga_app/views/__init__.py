@@ -1,17 +1,29 @@
 from django.shortcuts import render, redirect
-from yoga_app.forms import ContactMessageForm
-from yoga_app.models import YogaPose, BreathingTechnique, Course, Consultant, Testimonial, HighlightSession
+from django.utils import timezone
+
+from yoga_app.models import (
+    Consultant, ConsultantSlot, Course, HighlightSession, Testimonial, YogaPose,
+)
 
 
 def _build_home_context(request):
+    now = timezone.now()
+    next_open_slot = (
+        ConsultantSlot.objects.filter(
+            status=ConsultantSlot.STATUS_OPEN,
+            start__gte=now,
+        )
+        .select_related('consultant')
+        .order_by('start')
+        .first()
+    )
     return {
         'yoga_poses': YogaPose.objects.all().order_by('?')[:3],
-        'breathing_techniques': BreathingTechnique.objects.all().order_by('name'),
-        'courses': Course.objects.order_by('-is_popular', 'price'),
-        'consultants': Consultant.objects.all().order_by('name'),
+        'courses': Course.objects.order_by('-is_popular', 'price')[:3],
+        'consultants': Consultant.objects.all().order_by('name')[:3],
         'testimonials': Testimonial.objects.filter(is_approved=True).order_by('-submitted_at')[:3],
         'highlight_sessions': HighlightSession.objects.filter(is_active=True)[:6],
-        'contact_form': ContactMessageForm(),
+        'next_open_slot': next_open_slot,
     }
 
 

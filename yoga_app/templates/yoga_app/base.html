@@ -218,15 +218,16 @@
             {# Desktop Navigation #}
             <nav class="hidden md:flex items-center space-x-5" role="navigation" aria-label="Main navigation">
                 {# Global Search Bar #}
-                <div class="relative flex items-center">
-                    <input type="text" id="global-search-input" placeholder="Search..."
+                <form action="{% url 'global_search' %}" method="get" class="relative flex items-center" role="search">
+                    <label for="global-search-input" class="sr-only">Search Yoga Kailaasa</label>
+                    <input type="text" id="global-search-input" name="q" placeholder="Search..."
                            class="pl-4 pr-10 py-2 rounded-full border border-[#d8c3ad]/30 focus:outline-none focus:ring-1 focus:ring-[#855300] focus:border-[#855300] text-sm w-44 bg-[#fdf2e7]/50">
-                    <button type="submit" class="absolute right-3 text-[#867461] hover:text-[#855300]">
-                        <i class="fas fa-search"></i>
+                    <button type="submit" aria-label="Search" class="absolute right-2 p-1 text-[#867461] hover:text-[#855300]">
+                        <i class="fas fa-search" aria-hidden="true"></i>
                     </button>
                     <div id="search-suggestions-container" class="absolute top-full left-0 w-full bg-white border border-[#d8c3ad]/20 rounded-md shadow-lg z-30 hidden mt-1">
                     </div>
-                </div>
+                </form>
 
                 <a href="{% url 'home' %}" class="text-[#534434] hover:text-[#855300] font-medium transition duration-300">Home</a>
                 <a href="{% url 'courses' %}" class="text-[#534434] hover:text-[#855300] font-medium transition duration-300">Courses</a>
@@ -482,9 +483,9 @@
                 <a href="{% url 'contact' %}" class="hover:text-[#855300] transition duration-300 font-medium">Contact</a>
                 <a href="{% url 'about' %}" class="hover:text-[#855300] transition duration-300 font-medium">About</a>
             </div>
-            <p class="text-center text-[#534434]/60 text-sm mb-4">&copy; {% now "Y" %} {{ company.trade_name|default:"Yoga Kailaasa" }}. All rights reserved.</p>
+            <p class="text-center text-[#534434] text-sm mb-4">&copy; {% now "Y" %} {{ company.trade_name|default:"Yoga Kailaasa" }}. All rights reserved.</p>
             {# Registered entity disclosure — required for registered businesses #}
-            <div class="text-center text-[#534434]/70 text-xs leading-relaxed mb-6 max-w-2xl mx-auto">
+            <div class="text-center text-[#534434] text-xs leading-relaxed mb-6 max-w-2xl mx-auto">
                 {% if company.legal_name %}
                 <p>
                     {{ company.trade_name|default:"Yoga Kailaasa" }} is a trading name of <strong>{{ company.legal_name }}</strong>{% if company.bn_number %} &middot; BN {{ company.bn_number }}{% elif company.tin %} &middot; TIN {{ company.tin }}{% endif %}
@@ -501,10 +502,10 @@
                 </p>
             </div>
             <div class="flex justify-center space-x-6">
-                <a href="#" class="text-[#534434]/60 hover:text-[#855300] transition duration-300"><i class="fab fa-facebook-f text-lg"></i></a>
-                <a href="#" class="text-[#534434]/60 hover:text-[#855300] transition duration-300"><i class="fab fa-twitter text-lg"></i></a>
-                <a href="#" class="text-[#534434]/60 hover:text-[#855300] transition duration-300"><i class="fab fa-instagram text-lg"></i></a>
-                <a href="#" class="text-[#534434]/60 hover:text-[#855300] transition duration-300"><i class="fab fa-youtube text-lg"></i></a>
+                <a href="#" aria-label="Yoga Kailaasa on Facebook" class="text-[#534434] hover:text-[#855300] transition duration-300"><i class="fab fa-facebook-f text-lg" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Yoga Kailaasa on Twitter" class="text-[#534434] hover:text-[#855300] transition duration-300"><i class="fab fa-twitter text-lg" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Yoga Kailaasa on Instagram" class="text-[#534434] hover:text-[#855300] transition duration-300"><i class="fab fa-instagram text-lg" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Yoga Kailaasa on YouTube" class="text-[#534434] hover:text-[#855300] transition duration-300"><i class="fab fa-youtube text-lg" aria-hidden="true"></i></a>
             </div>
         </div>
     </footer>
