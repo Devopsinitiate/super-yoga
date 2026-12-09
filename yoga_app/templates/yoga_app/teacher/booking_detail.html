@@ -4,132 +4,132 @@
 {% block title %}Booking #{{ booking.id }} — Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    body { font-family:'Manrope',sans-serif; background:#fff8f3; }
-    .rs-headline { font-family:'Noto Serif',serif; line-height:1.4; }
-    .status-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem 1rem; border-radius:999px; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-    .status-pending  { background:#fef3c7; color:#92400e; }
-    .status-confirmed { background:#d1fae5; color:#065f46; }
-    .status-cancelled { background:#fee2e2; color:#991b1b; }
-    .status-completed { background:#ede9fe; color:#4c1d95; }
+    .status-choice {
+        background: #f1e7db;
+        color: #534434;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .status-choice.is-selected {
+        background: #855300;
+        color: #ffffff;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="teacher-page min-h-screen" style="background:#fff8f3;">
+<div class="page-shell page-section">
+    <div class="mx-auto w-full max-w-4xl">
 
-    <div class="pt-6 pb-20 px-6 md:px-10 max-w-4xl mx-auto">
-
-        <div class="mb-6 flex items-center justify-between">
+        <div class="mb-8 flex flex-wrap items-start justify-between gap-4">
             <div>
-                <p class="text-xs uppercase tracking-widest font-semibold mb-1" style="color:#867461;">Booking #{{ booking.id }}</p>
-                <h1 class="rs-headline text-3xl font-bold" style="color:#855300;">{{ booking.full_name }}</h1>
+                <p class="page-eyebrow">Booking #{{ booking.id }}</p>
+                <h1 class="page-title">{{ booking.full_name }}</h1>
             </div>
             <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
 
             {# Student info #}
-            <div class="p-6 rounded-2xl" style="background:#fdf2e7;">
-                <h2 class="rs-headline text-lg font-bold mb-4" style="color:#855300;">Student Details</h2>
+            <section class="rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-6">
+                <h2 class="mb-4 font-serif text-lg font-bold rs-text-primary">Student Details</h2>
                 <dl class="space-y-3 text-sm">
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Name</dt>
-                        <dd class="font-semibold" style="color:#1f1b14;">{{ booking.full_name }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Name</dt>
+                        <dd class="text-right font-semibold rs-text-on-surface">{{ booking.full_name }}</dd>
                     </div>
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Email</dt>
-                        <dd><a href="mailto:{{ booking.email }}" style="color:#855300;" class="hover:underline">{{ booking.email }}</a></dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Email</dt>
+                        <dd class="text-right"><a href="mailto:{{ booking.email }}" class="rs-text-primary hover:underline underline-offset-4">{{ booking.email }}</a></dd>
                     </div>
                     {% if booking.phone_number %}
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Phone</dt>
-                        <dd style="color:#534434;">{{ booking.phone_number }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Phone</dt>
+                        <dd class="text-right rs-text-on-surface-variant">{{ booking.phone_number }}</dd>
                     </div>
                     {% endif %}
                     {% if booking.user %}
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Account</dt>
-                        <dd style="color:#534434;">@{{ booking.user.username }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Account</dt>
+                        <dd class="text-right rs-text-on-surface-variant">@{{ booking.user.username }}</dd>
                     </div>
                     {% endif %}
                 </dl>
-            </div>
+            </section>
 
             {# Session info #}
-            <div class="p-6 rounded-2xl" style="background:#fdf2e7;">
-                <h2 class="rs-headline text-lg font-bold mb-4" style="color:#855300;">Session Details</h2>
+            <section class="rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-6">
+                <h2 class="mb-4 font-serif text-lg font-bold rs-text-primary">Session Details</h2>
                 <dl class="space-y-3 text-sm">
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Date</dt>
-                        <dd class="font-semibold" style="color:#1f1b14;">{{ booking.preferred_date|date:"l, F j, Y" }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Date</dt>
+                        <dd class="text-right font-semibold rs-text-on-surface">{{ booking.preferred_date|date:"l, F j, Y" }}</dd>
                     </div>
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Time</dt>
-                        <dd style="color:#534434;">{{ booking.preferred_time }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Time</dt>
+                        <dd class="text-right rs-text-on-surface-variant">{{ booking.preferred_time }}</dd>
                     </div>
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Booked</dt>
-                        <dd style="color:#534434;">{{ booking.booked_at|date:"M j, Y H:i" }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Booked</dt>
+                        <dd class="text-right rs-text-on-surface-variant">{{ booking.booked_at|date:"M j, Y H:i" }}</dd>
                     </div>
-                    <div class="flex justify-between">
-                        <dt style="color:#867461;">Last updated</dt>
-                        <dd style="color:#534434;">{{ booking.updated_at|date:"M j, Y H:i" }}</dd>
+                    <div class="flex justify-between gap-4">
+                        <dt class="rs-text-outline">Last updated</dt>
+                        <dd class="text-right rs-text-on-surface-variant">{{ booking.updated_at|date:"M j, Y H:i" }}</dd>
                     </div>
                 </dl>
-            </div>
+            </section>
         </div>
 
         {# Student message #}
         {% if booking.message %}
-        <div class="p-6 rounded-2xl mb-6" style="background:#f1e7db;">
-            <h2 class="rs-headline text-lg font-bold mb-3" style="color:#855300;">Student's Message</h2>
-            <p class="text-sm leading-relaxed" style="color:#534434;">{{ booking.message }}</p>
-        </div>
+        <section class="mb-6 rounded-xl border border-[#d8c3ad]/50 bg-[#f1e7db] p-6">
+            <h2 class="mb-3 font-serif text-lg font-bold rs-text-primary">Student's Message</h2>
+            <p class="text-sm leading-relaxed rs-text-on-surface-variant">{{ booking.message }}</p>
+        </section>
         {% endif %}
 
         {# Payments #}
-        <div class="p-6 rounded-2xl mb-6" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
-                <h2 class="rs-headline text-lg font-bold" style="color:#855300;">Payments</h2>
+        <section class="page-card mb-6 p-6">
+            <div class="mb-5 flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                <h2 class="font-serif text-lg font-bold rs-text-primary">Payments</h2>
                 <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                    <span style="color:#867461;">Total: <strong style="color:#1f1b14;">&#8358;{{ booking.total_amount|floatformat:2 }}</strong></span>
-                    <span style="color:#867461;">Paid: <strong style="color:#2f7d32;">&#8358;{{ booking.amount_paid|floatformat:2 }}</strong></span>
-                    <span style="color:#867461;">Balance: <strong style="color:#a73a00;">&#8358;{{ booking.balance_due|floatformat:2 }}</strong></span>
+                    <span class="rs-text-outline">Total: <strong class="rs-text-on-surface">&#8358;{{ booking.total_amount|floatformat:2 }}</strong></span>
+                    <span class="rs-text-outline">Paid: <strong class="text-[#2f7d32]">&#8358;{{ booking.amount_paid|floatformat:2 }}</strong></span>
+                    <span class="rs-text-outline">Balance: <strong class="rs-text-secondary">&#8358;{{ booking.balance_due|floatformat:2 }}</strong></span>
                 </div>
             </div>
 
             {% if payments %}
-            <div class="overflow-x-auto mb-5">
+            <div class="mb-5 overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
-                        <tr style="background:#f1e7db;color:#534434;">
-                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Method</th>
-                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Amount</th>
-                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Status</th>
-                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Proof</th>
-                            <th class="text-left px-3 py-2 text-xs uppercase tracking-widest font-semibold">Verified</th>
+                        <tr class="bg-[#f1e7db] rs-text-on-surface-variant">
+                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-widest">Method</th>
+                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-widest">Amount</th>
+                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-widest">Status</th>
+                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-widest">Proof</th>
+                            <th class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-widest">Verified</th>
                             <th class="px-3 py-2"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y" style="divide-color:rgba(216,195,173,0.2);">
+                    <tbody class="divide-y divide-[#d8c3ad]/20">
                         {% for payment in payments %}
                         <tr>
-                            <td class="px-3 py-3" style="color:#534434;">{{ payment.get_method_display }}</td>
-                            <td class="px-3 py-3 font-semibold" style="color:#1f1b14;">&#8358;{{ payment.amount|floatformat:2 }}</td>
+                            <td class="px-3 py-3 rs-text-on-surface-variant">{{ payment.get_method_display }}</td>
+                            <td class="px-3 py-3 font-semibold rs-text-on-surface">&#8358;{{ payment.amount|floatformat:2 }}</td>
                             <td class="px-3 py-3"><span class="status-badge status-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
                             <td class="px-3 py-3">
                                 {% for proof in payment.proofs.all %}
-                                <a href="{% url 'payment_proof_download' proof.id %}" class="text-xs font-semibold hover:underline" style="color:#855300;">
-                                    <i class="fas fa-download"></i> File {{ forloop.counter }}
+                                <a href="{% url 'payment_proof_download' proof.id %}" class="text-xs font-semibold rs-text-primary hover:underline underline-offset-4">
+                                    <i class="fas fa-download" aria-hidden="true"></i> File {{ forloop.counter }}
                                 </a>
                                 {% empty %}
-                                <span class="text-xs" style="color:#867461;">—</span>
+                                <span class="text-xs rs-text-outline">&mdash;</span>
                                 {% endfor %}
                             </td>
-                            <td class="px-3 py-3 text-xs" style="color:#867461;">
+                            <td class="px-3 py-3 text-xs rs-text-outline">
                                 {{ payment.verified_by.username|default:"—" }}
                                 {% if payment.verified_at %}<br>{{ payment.verified_at|date:"M j, Y" }}{% endif %}
                             </td>
@@ -139,11 +139,11 @@
                                     {% csrf_token %}
                                     <input type="hidden" name="redirect_to" value="booking">
                                     <button type="submit" name="action" value="verify"
-                                            class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#2f7d32;">
+                                            class="rounded-lg bg-[#2f7d32] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#276a29]">
                                         Verify
                                     </button>
                                     <button type="submit" name="action" value="reject"
-                                            class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#a73a00;">
+                                            class="rounded-lg bg-[#a73a00] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#8c3000]">
                                         Reject
                                     </button>
                                 </form>
@@ -155,108 +155,88 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-sm mb-5" style="color:#867461;">No payments recorded yet.</p>
+            <p class="mb-5 text-sm rs-text-outline">No payments recorded yet.</p>
             {% endif %}
 
             {% if booking.balance_due > 0 %}
-            <div class="pt-4" style="border-top:1px solid rgba(216,195,173,0.4);">
-                <h3 class="text-xs uppercase tracking-widest font-semibold mb-3" style="color:#534434;">Record Offline Payment</h3>
-                <form method="POST" action="{% url 'teacher_record_payment' booking.id %}" class="flex flex-col md:flex-row gap-3 md:items-end">
+            <div class="border-t border-[#d8c3ad]/40 pt-4">
+                <h3 class="mb-3 text-xs font-semibold uppercase tracking-widest rs-text-on-surface-variant">Record Offline Payment</h3>
+                <form method="POST" action="{% url 'teacher_record_payment' booking.id %}" class="flex flex-col gap-3 md:flex-row md:items-end">
                     {% csrf_token %}
-                    <div class="md:w-40">
-                        <label class="block text-xs mb-1" style="color:#867461;">Amount</label>
-                        <input type="number" step="0.01" min="0.01" name="amount" value="{{ booking.balance_due|floatformat:2 }}"
-                               class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm"
-                               style="background:#fdf2e7;color:#1f1b14;" required>
+                    <div class="page-field md:w-40">
+                        <label for="offline-amount">Amount</label>
+                        <input type="number" step="0.01" min="0.01" id="offline-amount" name="amount" value="{{ booking.balance_due|floatformat:2 }}" required>
                     </div>
-                    <div class="md:w-44">
-                        <label class="block text-xs mb-1" style="color:#867461;">Method</label>
-                        <select name="method" class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm" style="background:#fdf2e7;color:#534434;">
+                    <div class="page-field md:w-44">
+                        <label for="offline-method">Method</label>
+                        <select name="method" id="offline-method">
                             <option value="manual">Cash / offline</option>
                             <option value="bank_transfer">Bank transfer</option>
                         </select>
                     </div>
-                    <div class="flex-1">
-                        <label class="block text-xs mb-1" style="color:#867461;">Note (optional)</label>
-                        <input type="text" name="note" placeholder="Receipt number, cash received by..."
-                               class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm"
-                               style="background:#fdf2e7;color:#1f1b14;">
+                    <div class="page-field flex-1">
+                        <label for="offline-note">Note (optional)</label>
+                        <input type="text" id="offline-note" name="note" placeholder="Receipt number, cash received by...">
                     </div>
-                    <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-bold text-white" style="background:#855300;">
+                    <button type="submit" class="rs-btn-primary inline-flex items-center justify-center rounded-lg px-6 py-2.5 text-sm font-bold text-white shadow-lg transition">
                         Record Payment
                     </button>
                 </form>
             </div>
             {% endif %}
-        </div>
+        </section>
 
         {# Update form #}
-        <div class="p-6 rounded-2xl" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
-            <h2 class="rs-headline text-lg font-bold mb-5" style="color:#855300;">Update Booking</h2>
+        <section class="page-card p-6">
+            <h2 class="mb-5 font-serif text-lg font-bold rs-text-primary">Update Booking</h2>
             <form method="POST" action="{% url 'teacher_booking_detail' booking.id %}" class="space-y-5">
                 {% csrf_token %}
 
                 <div>
-                    <label class="block text-xs uppercase tracking-widest font-semibold mb-2" style="color:#534434;">Status</label>
+                    <p class="mb-2 text-xs font-semibold uppercase tracking-widest rs-text-on-surface-variant">Status</p>
                     <div class="flex flex-wrap gap-3">
                         {% for val, label in status_choices %}
-                        <label class="flex items-center gap-2 px-4 py-2 rounded-lg cursor-pointer transition-all text-sm font-semibold
-                                      {% if booking.status == val %}text-white{% else %}{% endif %}"
-                               style="background:{% if booking.status == val %}#855300{% else %}#f1e7db{% endif %};
-                                      color:{% if booking.status == val %}#ffffff{% else %}#534434{% endif %};">
-                            <input type="radio" name="status" value="{{ val }}" class="hidden"
-                                   {% if booking.status == val %}checked{% endif %}>
+                        <label class="status-choice inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold {% if booking.status == val %}is-selected{% endif %}">
+                            <input type="radio" name="status" value="{{ val }}" class="sr-only" {% if booking.status == val %}checked{% endif %}>
                             {{ label }}
                         </label>
                         {% endfor %}
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs uppercase tracking-widest font-semibold mb-2" style="color:#534434;">
-                        Teacher Notes <span class="normal-case font-normal" style="color:#867461;">(private — not visible to student)</span>
+                <div class="page-field">
+                    <label for="teacher-notes">
+                        Teacher Notes <span class="normal-case font-normal rs-text-outline">(private &mdash; not visible to student)</span>
                     </label>
-                    <textarea name="teacher_notes" rows="4"
-                              placeholder="Session preparation notes, student preferences, follow-up actions..."
-                              class="w-full px-4 py-3 rounded-lg border-none outline-none focus:ring-1 focus:ring-[#855300] resize-none text-sm"
-                              style="background:#fdf2e7;color:#1f1b14;">{{ booking.teacher_notes }}</textarea>
+                    <textarea id="teacher-notes" name="teacher_notes" rows="4"
+                              placeholder="Session preparation notes, student preferences, follow-up actions...">{{ booking.teacher_notes }}</textarea>
                 </div>
 
-                <div class="flex gap-3">
-                    <button type="submit"
-                            class="px-8 py-3 rounded-xl font-bold text-sm text-white"
-                            style="background:linear-gradient(135deg,#855300,#f59e0b);">
+                <div class="flex flex-wrap gap-3">
+                    <button type="submit" class="rs-btn-primary inline-flex items-center justify-center rounded-xl px-8 py-3 text-sm font-bold text-white shadow-lg transition">
                         Save Changes
                     </button>
-                    <a href="{% url 'teacher_dashboard' %}"
-                       class="px-8 py-3 rounded-xl font-bold text-sm"
-                       style="background:#f1e7db;color:#534434;">
+                    <a href="{% url 'teacher_dashboard' %}" class="rs-btn-secondary inline-flex items-center justify-center rounded-xl px-8 py-3 text-sm font-bold transition-colors">
                         Back to List
                     </a>
                     <a href="mailto:{{ booking.email }}?subject=Your Yoga Kailaasa Booking on {{ booking.preferred_date|date:'M j, Y' }}"
-                       class="px-8 py-3 rounded-xl font-bold text-sm flex items-center gap-2"
-                       style="background:#fdf2e7;color:#855300;">
-                        <i class="fas fa-envelope text-xs"></i> Email Student
+                       class="inline-flex items-center gap-2 rounded-xl border border-[#d8c3ad]/60 bg-[#fdf2e7] px-8 py-3 text-sm font-bold rs-text-primary transition-colors hover:bg-[#f1e7db]">
+                        <i class="fas fa-envelope text-xs" aria-hidden="true"></i> Email Student
                     </a>
                 </div>
             </form>
-        </div>
+        </section>
 
     </div>
 </div>
 
 <script nonce="{{ request.csp_nonce }}">
-// Highlight selected status radio visually
-document.querySelectorAll('input[name="status"]').forEach(radio => {
-    radio.addEventListener('change', function() {
-        document.querySelectorAll('input[name="status"]').forEach(r => {
-            const label = r.closest('label');
-            label.style.background = '#f1e7db';
-            label.style.color = '#534434';
+document.querySelectorAll('input[name="status"]').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+        document.querySelectorAll('input[name="status"]').forEach(function (r) {
+            r.closest('label').classList.remove('is-selected');
         });
-        const selected = this.closest('label');
-        selected.style.background = '#855300';
-        selected.style.color = '#ffffff';
+        this.closest('label').classList.add('is-selected');
     });
 });
 </script>

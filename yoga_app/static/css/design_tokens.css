@@ -293,6 +293,18 @@
 .status-cancelled { background: #fee2e2; color: #991b1b; }
 .status-completed { background: #ede9fe; color: #4c1d95; }
 
+/* Additional booking/payment states used across the account + teacher portals */
+.status-pending_payment,
+.status-pending_verification,
+.status-awaiting_verification,
+.status-unpaid { background: #fef3c7; color: #92400e; }
+.status-success,
+.status-paid,
+.status-deposit_paid,
+.status-published { background: #d1fae5; color: #065f46; }
+.status-failed { background: #fee2e2; color: #991b1b; }
+.status-refunded { background: #ede9fe; color: #4c1d95; }
+
 /* ══════════════════════════════════════════════════════════════════════════════
    Page primitives — used by the upgraded inner pages
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -465,6 +477,31 @@
   color: var(--rs-primary);
 }
 .auth-card p { color: var(--rs-on-surface-variant); line-height: 1.65; }
+
+/* Legal prose — shared by privacy, terms and other long-form policy pages */
+.legal-prose { color: var(--rs-on-surface-variant); }
+.legal-prose h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-family: 'Noto Serif', serif;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  color: var(--rs-primary);
+}
+.legal-prose h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rs-on-surface);
+}
+.legal-prose p { margin-bottom: 1rem; line-height: 1.8; }
+.legal-prose ul { margin: 0 0 1rem; padding: 0; list-style: none; }
+.legal-prose ul li { position: relative; padding-left: 1.25rem; line-height: 1.8; }
+.legal-prose ul li::before { content: "—"; position: absolute; left: 0; color: var(--rs-secondary); }
+.legal-prose a { color: var(--rs-primary); text-decoration: underline; text-underline-offset: 3px; }
+.legal-prose a:hover { color: var(--rs-secondary); }
+.legal-prose strong { color: var(--rs-on-surface); }
 
 /* Global focus + motion hygiene */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {

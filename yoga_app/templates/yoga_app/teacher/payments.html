@@ -3,166 +3,143 @@
 
 {% block title %}Payment Verification — Yoga Kailaasa{% endblock %}
 
-{% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-    body { font-family:'Manrope',sans-serif; background:#fff8f3; }
-    .rs-headline { font-family:'Noto Serif',serif; line-height:1.4; }
-    .status-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .75rem; border-radius:999px; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-    .status-pending { background:#fef3c7; color:#92400e; }
-    .status-awaiting_verification { background:#fef3c7; color:#92400e; }
-    .status-success { background:#d1fae5; color:#065f46; }
-    .status-failed { background:#fee2e2; color:#991b1b; }
-    .row-hover:hover { background:#fdf2e7; }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="teacher-page min-h-screen" style="background:#fff8f3;">
-    <div class="pt-6 pb-20 px-6 md:px-10 max-w-6xl mx-auto">
+<div class="page-shell page-section">
 
-        <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <p class="text-xs uppercase tracking-widest font-semibold mb-1" style="color:#867461;">Staff Portal</p>
-                <h1 class="rs-headline text-4xl font-bold" style="color:#855300;">Payment Verification</h1>
-                <p class="text-sm mt-2" style="color:#867461;">Review bank transfers that students have submitted.</p>
-            </div>
-            <div class="flex gap-3">
-                <a href="{% url 'teacher_dashboard' %}"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
-                   style="background:#f1e7db;color:#534434;">
-                    <i class="fas fa-arrow-left text-xs"></i> Bookings
-                </a>
-            </div>
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">Staff Portal</p>
+            <h1 class="page-title">Payment Verification</h1>
+            <p class="page-lede">Review bank transfers that students have submitted and confirm or reject each payment.</p>
         </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-            <div class="p-4 rounded-xl text-center" style="background:#fef3c7;">
-                <p class="rs-headline text-3xl font-bold" style="color:#92400e;">{{ pending_count }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#92400e;">Awaiting Verification</p>
-            </div>
-            <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                <p class="rs-headline text-3xl font-bold" style="color:#855300;">{{ recent_payments|length }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#867461;">Recent Transfers</p>
-            </div>
+        <div class="page-actions">
+            <a href="{% url 'teacher_dashboard' %}" class="rs-btn-secondary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors">
+                <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i> Bookings
+            </a>
         </div>
+    </div>
 
-        <h2 class="rs-headline text-xl font-bold mb-4" style="color:#855300;">Awaiting Verification</h2>
-        {% if pending_payments %}
-        <div class="space-y-4 mb-10">
-            {% for payment in pending_payments %}
-            <div class="rounded-2xl p-6" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
-                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                    <div>
-                        <div class="flex items-center gap-3 mb-2">
-                            <span class="status-badge status-{{ payment.status }}">{{ payment.get_status_display }}</span>
-                            <span class="text-xs font-mono" style="color:#867461;">{{ payment.reference }}</span>
-                        </div>
-                        <p class="font-semibold text-lg" style="color:#1f1b14;">
-                            {% if payment.booking %}
-                            <a href="{% url 'teacher_booking_detail' payment.booking.id %}" class="hover:underline" style="color:#1f1b14;">
-                                Booking #{{ payment.booking.id }} — {{ payment.booking.full_name }}
-                            </a>
-                            {% else %}
-                            {{ payment.get_purpose_display }}
-                            {% endif %}
-                        </p>
-                        <p class="text-sm" style="color:#867461;">
-                            &#8358;{{ payment.amount|floatformat:2 }} &middot; submitted {{ payment.created_at|date:"M j, Y g:i A" }}
-                            {% if payment.booking %}&middot; {{ payment.booking.email }}{% endif %}
-                        </p>
-                        {% if payment.booking.slot %}
-                        <p class="text-xs mt-1" style="color:#867461;">
-                            Session: {{ payment.booking.slot.start|date:"D, M j, Y g:i A" }}
-                        </p>
-                        {% endif %}
+    <div class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#fef3c7] p-5 text-center">
+            <p class="font-serif text-3xl font-bold text-[#92400e]">{{ pending_count }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest text-[#92400e]">Awaiting Verification</p>
+        </div>
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-5 text-center">
+            <p class="font-serif text-3xl font-bold rs-text-primary">{{ recent_payments|length }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Recent Transfers</p>
+        </div>
+    </div>
+
+    <h2 class="mb-4 font-serif text-xl font-bold rs-text-primary">Awaiting Verification</h2>
+    {% if pending_payments %}
+    <div class="mb-10 space-y-4">
+        {% for payment in pending_payments %}
+        <article class="page-card p-6">
+            <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                <div class="min-w-0">
+                    <div class="mb-2 flex flex-wrap items-center gap-3">
+                        <span class="status-badge status-{{ payment.status }}">{{ payment.get_status_display }}</span>
+                        <span class="text-xs font-mono rs-text-outline">{{ payment.reference }}</span>
                     </div>
-                    <div class="text-right">
-                        <p class="text-xs uppercase tracking-widest mb-1" style="color:#867461;">Proof</p>
-                        {% for proof in payment.proofs.all %}
-                        <a href="{% url 'payment_proof_download' proof.id %}"
-                           class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold"
-                           style="background:#f1e7db;color:#855300;">
-                            <i class="fas fa-download"></i> Download {{ forloop.counter }}
+                    <p class="text-lg font-semibold rs-text-on-surface">
+                        {% if payment.booking %}
+                        <a href="{% url 'teacher_booking_detail' payment.booking.id %}" class="hover:underline underline-offset-4">
+                            Booking #{{ payment.booking.id }} &mdash; {{ payment.booking.full_name }}
                         </a>
-                        {% empty %}
-                        <span class="text-xs" style="color:#a73a00;">No proof uploaded</span>
-                        {% endfor %}
-                    </div>
+                        {% else %}
+                        {{ payment.get_purpose_display }}
+                        {% endif %}
+                    </p>
+                    <p class="text-sm rs-text-outline">
+                        &#8358;{{ payment.amount|floatformat:2 }} &middot; submitted {{ payment.created_at|date:"M j, Y g:i A" }}
+                        {% if payment.booking %}&middot; {{ payment.booking.email }}{% endif %}
+                    </p>
+                    {% if payment.booking.slot %}
+                    <p class="mt-1 text-xs rs-text-outline">Session: {{ payment.booking.slot.start|date:"D, M j, Y g:i A" }}</p>
+                    {% endif %}
                 </div>
 
-                <form method="POST" action="{% url 'teacher_verify_payment' payment.id %}" class="mt-5 pt-4" style="border-top:1px solid rgba(216,195,173,0.4);">
-                    {% csrf_token %}
-                    <input type="hidden" name="redirect_to" value="payments">
-                    <div class="flex flex-col md:flex-row gap-3 md:items-end">
-                        <div class="flex-1">
-                            <label class="block text-xs uppercase tracking-widest font-semibold mb-2" style="color:#534434;">Note (optional)</label>
-                            <input type="text" name="note" placeholder="Verification note or rejection reason"
-                                   class="w-full px-3 py-2 rounded-lg border-none outline-none text-sm"
-                                   style="background:#fdf2e7;color:#1f1b14;">
-                        </div>
-                        <div class="flex gap-2">
-                            <button type="submit" name="action" value="verify"
-                                    class="px-6 py-2.5 rounded-lg text-sm font-bold text-white"
-                                    style="background:#2f7d32;">
-                                <i class="fas fa-check mr-1"></i> Verify
-                            </button>
-                            <button type="submit" name="action" value="reject"
-                                    class="px-6 py-2.5 rounded-lg text-sm font-bold text-white"
-                                    style="background:#a73a00;">
-                                <i class="fas fa-times mr-1"></i> Reject
-                            </button>
-                        </div>
-                    </div>
-                </form>
+                <div class="text-left md:text-right">
+                    <p class="mb-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Proof</p>
+                    {% for proof in payment.proofs.all %}
+                    <a href="{% url 'payment_proof_download' proof.id %}"
+                       class="mb-2 inline-flex items-center gap-2 rounded-lg bg-[#f1e7db] px-3 py-2 text-xs font-semibold rs-text-primary transition-colors hover:bg-[#ebe1d6]">
+                        <i class="fas fa-download" aria-hidden="true"></i> Download {{ forloop.counter }}
+                    </a>
+                    {% empty %}
+                    <span class="text-xs rs-text-secondary">No proof uploaded</span>
+                    {% endfor %}
+                </div>
             </div>
-            {% endfor %}
+
+            <form method="POST" action="{% url 'teacher_verify_payment' payment.id %}" class="mt-5 border-t border-[#d8c3ad]/40 pt-4">
+                {% csrf_token %}
+                <input type="hidden" name="redirect_to" value="payments">
+                <div class="flex flex-col gap-3 md:flex-row md:items-end">
+                    <div class="page-field flex-1">
+                        <label for="note-{{ payment.id }}">Note (optional)</label>
+                        <input type="text" id="note-{{ payment.id }}" name="note" placeholder="Verification note or rejection reason">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" name="action" value="verify"
+                                class="inline-flex items-center gap-2 rounded-lg bg-[#2f7d32] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#276a29]">
+                            <i class="fas fa-check" aria-hidden="true"></i> Verify
+                        </button>
+                        <button type="submit" name="action" value="reject"
+                                class="inline-flex items-center gap-2 rounded-lg bg-[#a73a00] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#8c3000]">
+                            <i class="fas fa-times" aria-hidden="true"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="page-empty mb-10">
+        <i class="fas fa-check-circle" aria-hidden="true"></i>
+        <h3>Nothing waiting for verification</h3>
+        <p>All submitted transfers have been reviewed.</p>
+    </div>
+    {% endif %}
+
+    <h2 class="mb-4 font-serif text-xl font-bold rs-text-primary">Recent Transfers</h2>
+    <div class="page-card">
+        {% if recent_payments %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-[#f1e7db] rs-text-on-surface-variant">
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Booking</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Amount</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Status</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Verified By</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#d8c3ad]/20">
+                    {% for payment in recent_payments %}
+                    <tr class="transition-colors hover:bg-[#fdf2e7]">
+                        <td class="px-5 py-4">
+                            {% if payment.booking %}
+                            <a href="{% url 'teacher_booking_detail' payment.booking.id %}" class="font-semibold rs-text-primary hover:underline underline-offset-4">
+                                #{{ payment.booking.id }} {{ payment.booking.full_name }}
+                            </a>
+                            {% else %}&mdash;{% endif %}
+                        </td>
+                        <td class="px-5 py-4 rs-text-on-surface-variant">&#8358;{{ payment.amount|floatformat:2 }}</td>
+                        <td class="px-5 py-4"><span class="status-badge status-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
+                        <td class="px-5 py-4 text-xs rs-text-outline">{{ payment.verified_by.username|default:"—" }}</td>
+                        <td class="px-5 py-4 text-xs rs-text-outline">{{ payment.updated_at|date:"M j, Y g:i A" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
         {% else %}
-        <div class="rounded-2xl text-center py-12 mb-10" style="background:#ffffff;">
-            <i class="fas fa-check-circle text-4xl mb-3" style="color:#2f7d32;"></i>
-            <p class="rs-headline text-lg" style="color:#855300;">Nothing waiting for verification.</p>
-        </div>
+        <p class="py-10 text-center text-sm rs-text-outline">No bank transfers yet.</p>
         {% endif %}
-
-        <h2 class="rs-headline text-xl font-bold mb-4" style="color:#855300;">Recent Transfers</h2>
-        <div class="rounded-2xl overflow-hidden" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
-            {% if recent_payments %}
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead>
-                        <tr style="background:#f1e7db;color:#534434;">
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Booking</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Amount</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Status</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Verified By</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Date</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y" style="divide-color:rgba(216,195,173,0.2);">
-                        {% for payment in recent_payments %}
-                        <tr class="row-hover">
-                            <td class="px-5 py-4">
-                                {% if payment.booking %}
-                                <a href="{% url 'teacher_booking_detail' payment.booking.id %}" class="font-semibold hover:underline" style="color:#855300;">
-                                    #{{ payment.booking.id }} {{ payment.booking.full_name }}
-                                </a>
-                                {% else %}—{% endif %}
-                            </td>
-                            <td class="px-5 py-4" style="color:#534434;">&#8358;{{ payment.amount|floatformat:2 }}</td>
-                            <td class="px-5 py-4"><span class="status-badge status-{{ payment.status }}">{{ payment.get_status_display }}</span></td>
-                            <td class="px-5 py-4 text-xs" style="color:#867461;">{{ payment.verified_by.username|default:"—" }}</td>
-                            <td class="px-5 py-4 text-xs" style="color:#867461;">{{ payment.updated_at|date:"M j, Y g:i A" }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <p class="text-center py-10 text-sm" style="color:#867461;">No bank transfers yet.</p>
-            {% endif %}
-        </div>
-
     </div>
+
 </div>
 {% endblock %}

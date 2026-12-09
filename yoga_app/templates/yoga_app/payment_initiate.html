@@ -4,33 +4,25 @@
 {% block title %}Complete Enrollment — {{ course.title }} | Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
 <style>
-    .payment-page {
-        font-family: 'Manrope', sans-serif;
-        background-color: #fff8f3;
-        color: #1f1b14;
-        min-height: 100vh;
+    .payment-shell { min-height: 70vh; display: flex; align-items: center; justify-content: center; }
+    .price-tag {
+        font-family: 'Noto Serif', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #855300;
+        line-height: 1;
     }
-    .payment-page .rs-glass {
-        background-color: rgba(255, 248, 243, 0.85);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-    }
-    .payment-page .rs-btn-primary {
-        background: linear-gradient(135deg, #855300 0%, #f59e0b 100%);
-        color: #ffffff;
-        transition: all 0.3s ease;
-    }
-    .payment-page .rs-btn-primary:hover:not(:disabled) {
-        opacity: 0.92;
-        transform: scale(1.02);
-    }
-    .payment-page .rs-btn-primary:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        transform: none;
+    .quote-bar {
+        background: #f1e7db;
+        color: #534434;
+        font-family: 'Noto Serif', serif;
+        font-style: italic;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        padding: 1.25rem 2rem;
+        text-align: center;
     }
     .trust-badge {
         display: flex;
@@ -39,137 +31,88 @@
         color: #534434;
         font-size: 0.8rem;
     }
-    .trust-badge .material-icons-round {
-        font-size: 1.1rem;
-        color: #855300;
-    }
-    .price-tag {
-        font-family: 'Noto Serif', serif;
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #855300;
-        line-height: 1;
-    }
-    .course-card {
-        background: #ffffff;
-        border-radius: 1rem;
-        overflow: hidden;
-        box-shadow: 0 8px 32px rgba(31, 27, 20, 0.06);
-    }
-    .quote-bar {
-        background: linear-gradient(135deg, #855300 0%, #f59e0b 100%);
-        color: #ffffff;
-        font-family: 'Noto Serif', serif;
-        font-style: italic;
-        font-size: 0.9rem;
-        line-height: 1.6;
-        padding: 1.25rem 2rem;
-        text-align: center;
-    }
-    /* Spinner animation */
+    .trust-badge .material-icons-round { font-size: 1.1rem; color: #855300; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .spinner {
         display: inline-block;
         width: 1rem;
         height: 1rem;
-        border: 2px solid rgba(255,255,255,0.4);
+        border: 2px solid rgba(255, 255, 255, 0.4);
         border-top-color: #ffffff;
         border-radius: 50%;
         animation: spin 0.7s linear infinite;
         vertical-align: middle;
         margin-right: 0.4rem;
     }
-    /* Hide base.html nav/footer overlap */
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="payment-page">
+<div class="page-shell page-section payment-shell">
+    <div class="w-full max-w-lg">
 
-    {# ── Minimal Nav ── #}
+        <p class="page-eyebrow text-center">Course Selection</p>
 
-    <div class="pt-10 pb-20 px-4 md:px-6 min-h-screen flex items-center justify-center">
-        <div class="w-full max-w-lg">
+        <div class="page-card">
+            <div class="border-b border-[#d8c3ad]/40 bg-[#fdf2e7] px-8 pb-6 pt-7">
+                <h1 class="font-serif text-xl font-bold rs-text-on-surface">{{ course.title }}</h1>
+                {% if course.description %}
+                <p class="mt-2 text-sm leading-relaxed rs-text-on-surface-variant">
+                    {{ course.description|plain_text|truncatechars:120 }}
+                </p>
+                {% endif %}
+                <p class="mt-2 text-xs rs-text-outline">
+                    Includes digital manual &amp; lifetime access
+                </p>
+            </div>
 
-            {# ── Step label ── #}
-            <p class="text-xs uppercase tracking-widest font-semibold mb-3 text-center" style="color:#867461;">
-                Course Selection
-            </p>
+            <div class="px-8 py-7">
 
-            {# ── Main card ── #}
-            <div class="course-card">
-
-                {# Course header band #}
-                <div class="px-8 pt-8 pb-6" style="background:#fdf2e7;">
-                    <h1 class="rs-headline text-xl font-bold mb-1" style="color:#1f1b14;">{{ course.title }}</h1>
-                    {% if course.description %}
-                    <p class="text-sm leading-relaxed mb-3" style="color:#534434;">
-                        {{ course.description|plain_text|truncatechars:120 }}
-                    </p>
+                <div class="mb-6 flex items-end justify-between">
+                    <div>
+                        <p class="mb-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Total</p>
+                        <div class="price-tag">${{ course.price|floatformat:2 }}</div>
+                    </div>
+                    {% if course.instructor_name %}
+                    <div class="text-right">
+                        <p class="mb-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Instructor</p>
+                        <p class="text-sm font-semibold rs-text-on-surface-variant">{{ course.instructor_name }}</p>
+                    </div>
                     {% endif %}
-                    <p class="text-xs" style="color:#867461;">
-                        Includes digital manual &amp; lifetime access
-                    </p>
                 </div>
 
-                {# Divider via tonal shift — no border #}
-                <div class="px-8 py-6" style="background:#ffffff;">
+                <button id="paystack-button"
+                        class="rs-btn-primary mb-4 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-semibold text-white">
+                    <span class="material-icons-round text-lg" aria-hidden="true">arrow_forward</span>
+                    Complete Enrollment
+                </button>
 
-                    {# Price row #}
-                    <div class="flex items-end justify-between mb-6">
-                        <div>
-                            <p class="text-xs uppercase tracking-widest mb-1" style="color:#867461;">Total</p>
-                            <div class="price-tag">${{ course.price|floatformat:2 }}</div>
-                        </div>
-                        {% if course.instructor_name %}
-                        <div class="text-right">
-                            <p class="text-xs uppercase tracking-widest mb-1" style="color:#867461;">Instructor</p>
-                            <p class="text-sm font-semibold" style="color:#534434;">{{ course.instructor_name }}</p>
-                        </div>
-                        {% endif %}
+                <div id="payment-status" class="min-h-[1.5rem] text-center text-sm rs-text-on-surface-variant" role="status" aria-live="polite"></div>
+
+                <div class="mt-5 flex items-center justify-center gap-6 border-t border-[#d8c3ad]/30 pt-5">
+                    <div class="trust-badge">
+                        <span class="material-icons-round" aria-hidden="true">lock</span>
+                        <span>Secure Checkout</span>
                     </div>
-
-                    {# CTA button #}
-                    <button id="paystack-button"
-                            class="rs-btn-primary w-full py-4 rounded-xl font-semibold text-base flex items-center justify-center gap-2 mb-4">
-                        <span class="material-icons-round text-lg">arrow_forward</span>
-                        Complete Enrollment
-                    </button>
-
-                    {# Status message #}
-                    <div id="payment-status" class="text-sm text-center min-h-[1.5rem]" style="color:#534434;"></div>
-
-                    {# Trust badges #}
-                    <div class="flex items-center justify-center gap-6 mt-5 pt-5" style="border-top: 1px solid rgba(216,195,173,0.3);">
-                        <div class="trust-badge">
-                            <span class="material-icons-round">lock</span>
-                            <span>Secure Checkout</span>
-                        </div>
-                        <div class="trust-badge">
-                            <span class="material-icons-round">verified_user</span>
-                            <span>Guaranteed Access</span>
-                        </div>
+                    <div class="trust-badge">
+                        <span class="material-icons-round" aria-hidden="true">verified_user</span>
+                        <span>Guaranteed Access</span>
                     </div>
-                </div>
-
-                {# Quote bar #}
-                <div class="quote-bar">
-                    "Breath by breath, let the sanctuary within you grow."
                 </div>
             </div>
 
-            {# Sign-in nudge for guests #}
-            {% if not user.is_authenticated %}
-            <p class="text-center text-sm mt-6" style="color:#867461;">
-                Already have an account?
-                <a href="{% url 'login' %}?next={{ request.path }}" style="color:#855300;" class="font-semibold hover:underline">Sign In</a>
-            </p>
-            {% endif %}
-
+            <div class="quote-bar">
+                &ldquo;Breath by breath, let the sanctuary within you grow.&rdquo;
+            </div>
         </div>
-    </div>
 
-    {# ── Footer ── #}
+        {% if not user.is_authenticated %}
+        <p class="mt-6 text-center text-sm rs-text-outline">
+            Already have an account?
+            <a href="{% url 'login' %}?next={{ request.path }}" class="font-semibold rs-text-primary hover:underline underline-offset-4">Sign In</a>
+        </p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
 
@@ -199,9 +142,16 @@
         }
     }
 
+    function resetButton() {
+        if (paymentButton) {
+            paymentButton.disabled = false;
+            paymentButton.innerHTML = '<span class="material-icons-round text-lg">arrow_forward</span> Complete Enrollment';
+        }
+    }
+
     function payWithPaystack() {
         const publicKey = "{{ public_key }}";
-        const email = "{{ email }}";
+        const email = "{{ email|escapejs }}";
         const amount = "{{ amount }}";
         const transactionReference = "{{ transaction_reference }}";
 
@@ -218,7 +168,6 @@
             return;
         }
 
-        // Update button to loading state
         if (paymentButton) {
             paymentButton.disabled = true;
             paymentButton.innerHTML = '<span class="spinner"></span> Opening secure checkout…';
@@ -239,29 +188,20 @@
                             paymentButton.innerHTML = '<span class="spinner"></span> Verifying payment…';
                         }
                         setStatus('Payment successful — verifying your enrollment…', '#855300');
-                        window.location.href = "{% url 'verify_payment' %}?reference=" + response.reference;
+                        window.location.href = "{% url 'verify_payment' %}?reference=" + encodeURIComponent(response.reference);
                     } else {
-                        if (paymentButton) {
-                            paymentButton.disabled = false;
-                            paymentButton.innerHTML = '<span class="material-icons-round text-lg">arrow_forward</span> Complete Enrollment';
-                        }
+                        resetButton();
                         setStatus('Payment was not completed. You can try again.', '#a73a00');
                     }
                 },
                 onClose: function () {
-                    if (paymentButton) {
-                        paymentButton.disabled = false;
-                        paymentButton.innerHTML = '<span class="material-icons-round text-lg">arrow_forward</span> Complete Enrollment';
-                    }
+                    resetButton();
                     setStatus('Checkout closed. Click above when you\'re ready to continue.', '#867461');
                 },
             });
             handler.openIframe();
         } catch (e) {
-            if (paymentButton) {
-                paymentButton.disabled = false;
-                paymentButton.innerHTML = '<span class="material-icons-round text-lg">arrow_forward</span> Complete Enrollment';
-            }
+            resetButton();
             setStatus('An error occurred opening the payment window. Please try again.', '#a73a00');
         }
     }

@@ -25,43 +25,13 @@
     {% block extra_css %}{% endblock %}
 
     <style>
-        /* === Radiant Sanctuary Design System === */
-        :root {
-            --rs-surface: #fff8f3;
-            --rs-surface-container: #f7ece1;
-            --rs-surface-container-low: #fdf2e7;
-            --rs-surface-container-lowest: #ffffff;
-            --rs-surface-container-high: #f1e7db;
-            --rs-surface-container-highest: #ebe1d6;
-            --rs-surface-dim: #e2d8cd;
-            --rs-on-surface: #1f1b14;
-            --rs-on-surface-variant: #534434;
-            --rs-primary: #855300;
-            --rs-secondary: #a73a00;
-            --rs-outline: #867461;
-            --rs-outline-variant: #d8c3ad;
-            --rs-primary-container: #f59e0b;
-            --rs-on-primary: #ffffff;
-        }
-        
+        /* Design tokens and shared primitives live in css/design_tokens.css */
         body {
             font-family: 'Manrope', sans-serif;
             background-color: var(--rs-surface);
             color: var(--rs-on-surface);
         }
-        .rs-headline { font-family: 'Noto Serif', serif; line-height: 1.4; }
-        .rs-glass {
-            background-color: rgba(255, 248, 243, 0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-        }
-        .rs-btn-primary {
-            background: linear-gradient(135deg, #855300 0%, #f59e0b 100%);
-            color: #ffffff;
-            transition: all 0.3s ease;
-        }
-        .rs-btn-primary:hover { opacity: 0.92; transform: scale(1.02); }
-        
+
         /* Global form styling */
         .form-field-wrapper { margin-bottom: 1rem; }
         .form-field-wrapper label {

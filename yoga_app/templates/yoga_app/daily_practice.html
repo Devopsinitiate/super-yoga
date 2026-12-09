@@ -5,243 +5,265 @@
 {% block meta_description %}Log your daily yoga practice — track poses, breathing, mudras, meditation, mood, and personal reflections.{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    body { font-family:'Manrope',sans-serif; background:#fff8f3; }
-    .rs-headline { font-family:'Noto Serif',serif; line-height:1.4; }
-    .rs-glass { background:rgba(255,248,243,0.85); backdrop-filter:blur(20px); }
-    .rs-btn-primary { background:linear-gradient(135deg,#855300 0%,#f59e0b 100%); color:#fff; transition:all .3s; }
-    .rs-btn-primary:hover { opacity:.92; transform:scale(1.02); }
-    .rs-btn-secondary { background-color:#f1e7db; color:#855300; transition:all .3s; }
-    .mood-btn { transition:all .2s; border:2px solid transparent; cursor:pointer; }
-    .mood-btn.selected { border-color:#855300; background:#fdf2e7; }
-    .mood-btn:hover:not(.selected) { background:#f1e7db; }
-    .practice-checkbox { display:none; }
-    .practice-label { display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; border-radius:.5rem; cursor:pointer; transition:all .2s; font-size:.85rem; }
-    .practice-label:hover { background:#f1e7db; }
-    .practice-checkbox:checked + .practice-label { background:#fdf2e7; color:#855300; font-weight:600; }
-    .practice-checkbox:checked + .practice-label::before { content:'✓'; color:#855300; font-weight:700; }
+    .mood-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: 2px solid transparent;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .mood-btn.selected { border-color: var(--rs-primary); background: var(--rs-surface-container-low); }
+    .mood-btn:hover:not(.selected) { background: var(--rs-surface-container-high); }
+    .practice-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.25rem;
+        max-height: 10rem;
+        overflow-y: auto;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        background: var(--rs-surface-container);
+    }
+    @media (min-width: 768px) { .practice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .practice-checkbox { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .practice-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--rs-on-surface-variant);
+        transition: background-color 0.2s ease;
+    }
+    .practice-label:hover { background: var(--rs-surface-container-high); }
+    .practice-checkbox:checked + .practice-label { background: var(--rs-surface-container-lowest); color: var(--rs-primary); font-weight: 600; }
+    .practice-checkbox:checked + .practice-label::before { content: '\2713'; color: var(--rs-primary); font-weight: 700; }
+    .practice-checkbox:focus-visible + .practice-label { outline: 2px solid var(--rs-primary); outline-offset: 2px; }
     .streak-flame { animation: flicker 2s ease-in-out infinite alternate; }
-    @keyframes flicker { 0%{transform:scale(1) rotate(-2deg);} 100%{transform:scale(1.1) rotate(2deg);} }
+    @keyframes flicker { 0% { transform: scale(1) rotate(-2deg); } 100% { transform: scale(1.1) rotate(2deg); } }
+    .stat-tile { background: var(--rs-surface-container); border-radius: 0.75rem; padding: 1rem; text-align: center; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="detail-page min-h-screen" style="background:#fff8f3;">
+<div class="page-shell page-section">
 
-    <div class="pt-6 pb-20 px-6 md:px-12 max-w-7xl mx-auto">
+    {# Page header #}
+    <header class="page-head">
+        <div>
+            <p class="page-eyebrow">Your Journey</p>
+            <h1 class="page-title">Daily Practice Journal</h1>
+            <p class="page-lede">{{ today|date:"l, F j, Y" }}</p>
+        </div>
+    </header>
 
-        {# Page header #}
-        <div class="mb-10">
-            <p class="text-xs uppercase tracking-widest font-semibold mb-2" style="color:#867461;">Your Journey</p>
-            <h1 class="rs-headline text-4xl font-bold" style="color:#855300;">Daily Practice Journal</h1>
-            <p style="color:#534434;">{{ today|date:"l, F j, Y" }}</p>
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+        {# ── Left: Stats + History ── #}
+        <div class="space-y-6">
+
+            {# Stats cards #}
+            <div class="grid grid-cols-3 gap-4">
+                <div class="stat-tile">
+                    <div class="streak-flame mb-1 text-2xl" aria-hidden="true">&#128293;</div>
+                    <p class="font-serif text-2xl font-bold rs-text-primary">{{ streak }}</p>
+                    <p class="text-xs uppercase tracking-widest rs-text-outline">Day Streak</p>
+                </div>
+                <div class="stat-tile">
+                    <div class="mb-1 text-2xl" aria-hidden="true">&#129496;</div>
+                    <p class="font-serif text-2xl font-bold rs-text-primary">{{ total_sessions }}</p>
+                    <p class="text-xs uppercase tracking-widest rs-text-outline">Sessions</p>
+                </div>
+                <div class="stat-tile">
+                    <div class="mb-1 text-2xl" aria-hidden="true">&#9201;</div>
+                    <p class="font-serif text-2xl font-bold rs-text-primary">{{ total_minutes }}</p>
+                    <p class="text-xs uppercase tracking-widest rs-text-outline">Minutes</p>
+                </div>
+            </div>
+
+            {# Recent history #}
+            <div class="page-card overflow-hidden">
+                <div class="border-b border-[#d8c3ad]/30 bg-[#fdf2e7] px-5 py-4">
+                    <h3 class="font-serif font-bold rs-text-primary">Recent Sessions</h3>
+                </div>
+                {% if recent_practices %}
+                <div class="divide-y divide-[#d8c3ad]/20">
+                    {% for p in recent_practices %}
+                    <div class="flex items-center justify-between px-5 py-3">
+                        <div>
+                            <p class="text-sm font-semibold rs-text-on-surface">{{ p.date|date:"M j" }}</p>
+                            <p class="text-xs rs-text-outline">{{ p.duration_minutes }} min</p>
+                        </div>
+                        {% if p.mood_after %}
+                        <span class="text-lg" aria-label="Mood after practice">{% if p.mood_after == '5' %}&#128522;{% elif p.mood_after == '4' %}&#128578;{% elif p.mood_after == '3' %}&#128528;{% elif p.mood_after == '2' %}&#128532;{% else %}&#128542;{% endif %}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="px-5 py-8 text-center">
+                    <p class="text-sm rs-text-outline">No sessions logged yet. Start today!</p>
+                </div>
+                {% endif %}
+            </div>
+
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-            {# ── Left: Stats + History ── #}
-            <div class="space-y-6">
-
-                {# Stats cards #}
-                <div class="grid grid-cols-3 gap-4">
-                    <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                        <div class="streak-flame text-2xl mb-1">🔥</div>
-                        <p class="rs-headline text-2xl font-bold" style="color:#855300;">{{ streak }}</p>
-                        <p class="text-xs uppercase tracking-widest" style="color:#867461;">Day Streak</p>
-                    </div>
-                    <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                        <div class="text-2xl mb-1">🧘</div>
-                        <p class="rs-headline text-2xl font-bold" style="color:#855300;">{{ total_sessions }}</p>
-                        <p class="text-xs uppercase tracking-widest" style="color:#867461;">Sessions</p>
-                    </div>
-                    <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                        <div class="text-2xl mb-1">⏱</div>
-                        <p class="rs-headline text-2xl font-bold" style="color:#855300;">{{ total_minutes }}</p>
-                        <p class="text-xs uppercase tracking-widest" style="color:#867461;">Minutes</p>
-                    </div>
+        {# ── Right: Today's log form ── #}
+        <div class="lg:col-span-2">
+            <div class="page-card overflow-hidden">
+                <div class="border-b border-[#d8c3ad]/40 bg-[#fdf2e7] px-8 py-6">
+                    <h2 class="font-serif text-2xl font-bold rs-text-primary">
+                        {% if today_entry %}Edit Today's Practice{% else %}Log Today's Practice{% endif %}
+                    </h2>
+                    <p class="mt-1 text-sm rs-text-outline">{{ today|date:"l, F j" }}</p>
                 </div>
 
-                {# Recent history #}
-                <div class="rounded-2xl overflow-hidden" style="background:#fdf2e7;">
-                    <div class="px-5 py-4" style="border-bottom:1px solid rgba(216,195,173,0.3);">
-                        <h3 class="rs-headline font-bold" style="color:#855300;">Recent Sessions</h3>
+                <form method="POST" action="{% url 'log_practice' %}" class="space-y-8 p-8">
+                    {% csrf_token %}
+
+                    {# Duration #}
+                    <div class="page-field">
+                        <label for="duration-minutes">Session Duration (minutes)</label>
+                        <input type="number" id="duration-minutes" name="duration_minutes" min="0" max="480"
+                               value="{{ today_entry.duration_minutes|default:'' }}"
+                               placeholder="e.g. 30">
                     </div>
-                    {% if recent_practices %}
-                    <div class="divide-y" style="divide-color:rgba(216,195,173,0.2);">
-                        {% for p in recent_practices %}
-                        <div class="px-5 py-3 flex items-center justify-between">
+
+                    {# Mood before #}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">How do you feel <em>before</em> practice?</legend>
+                        <div class="flex flex-wrap gap-3">
+                            {% for val, label in mood_choices %}
+                            <label class="mood-btn {% if today_entry.mood_before == val %}selected{% endif %}">
+                                <input type="radio" name="mood_before" value="{{ val }}" class="sr-only" {% if today_entry.mood_before == val %}checked{% endif %}>
+                                {% if val == '5' %}&#128522;{% elif val == '4' %}&#128578;{% elif val == '3' %}&#128528;{% elif val == '2' %}&#128532;{% else %}&#128542;{% endif %}
+                                {{ label }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    {# Poses #}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">Poses practiced</legend>
+                        <div class="practice-grid">
+                            {% for pose in poses %}
                             <div>
-                                <p class="text-sm font-semibold" style="color:#1f1b14;">{{ p.date|date:"M j" }}</p>
-                                <p class="text-xs" style="color:#867461;">{{ p.duration_minutes }} min</p>
+                                <input type="checkbox" name="poses" value="{{ pose.id }}" id="pose_{{ pose.id }}" class="practice-checkbox"
+                                       {% if today_entry and pose in today_entry.poses.all %}checked{% endif %}>
+                                <label for="pose_{{ pose.id }}" class="practice-label">{{ pose.name }}</label>
                             </div>
-                            {% if p.mood_after %}
-                            <span class="text-lg">{% if p.mood_after == '5' %}😊{% elif p.mood_after == '4' %}🙂{% elif p.mood_after == '3' %}😐{% elif p.mood_after == '2' %}😔{% else %}😞{% endif %}</span>
-                            {% endif %}
+                            {% endfor %}
                         </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="px-5 py-8 text-center">
-                        <p class="text-sm" style="color:#867461;">No sessions logged yet. Start today!</p>
-                    </div>
+                    </fieldset>
+
+                    {# Breathing #}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">Breathing techniques</legend>
+                        <div class="practice-grid" style="max-height:8rem;">
+                            {% for bt in breathing_techniques %}
+                            <div>
+                                <input type="checkbox" name="breathing_techniques" value="{{ bt.id }}" id="bt_{{ bt.id }}" class="practice-checkbox"
+                                       {% if today_entry and bt in today_entry.breathing_techniques.all %}checked{% endif %}>
+                                <label for="bt_{{ bt.id }}" class="practice-label">{{ bt.name }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    {# Mudras #}
+                    {% if mudras %}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">Mudras</legend>
+                        <div class="practice-grid" style="max-height:8rem;">
+                            {% for mudra in mudras %}
+                            <div>
+                                <input type="checkbox" name="mudras" value="{{ mudra.id }}" id="mudra_{{ mudra.id }}" class="practice-checkbox"
+                                       {% if today_entry and mudra in today_entry.mudras.all %}checked{% endif %}>
+                                <label for="mudra_{{ mudra.id }}" class="practice-label">{{ mudra.name }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
                     {% endif %}
-                </div>
 
-            </div>
+                    {# Meditations #}
+                    {% if meditations %}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">Meditations</legend>
+                        <div class="practice-grid" style="max-height:8rem;">
+                            {% for med in meditations %}
+                            <div>
+                                <input type="checkbox" name="meditations" value="{{ med.id }}" id="med_{{ med.id }}" class="practice-checkbox"
+                                       {% if today_entry and med in today_entry.meditations.all %}checked{% endif %}>
+                                <label for="med_{{ med.id }}" class="practice-label">{{ med.title }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    {% endif %}
 
-            {# ── Right: Today's log form ── #}
-            <div class="lg:col-span-2">
-                <div class="rounded-2xl overflow-hidden" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
-                    <div class="px-8 py-6" style="background:linear-gradient(135deg,#855300,#f59e0b);">
-                        <h2 class="rs-headline text-2xl font-bold text-white">
-                            {% if today_entry %}Edit Today's Practice{% else %}Log Today's Practice{% endif %}
-                        </h2>
-                        <p class="text-white/80 text-sm mt-1">{{ today|date:"l, F j" }}</p>
+                    {# Kriyas #}
+                    {% if kriyas %}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">Kriya Sessions</legend>
+                        <div class="practice-grid" style="max-height:8rem;">
+                            {% for kriya in kriyas %}
+                            <div>
+                                <input type="checkbox" name="kriyas" value="{{ kriya.id }}" id="kriya_{{ kriya.id }}" class="practice-checkbox"
+                                       {% if today_entry and kriya in today_entry.kriyas.all %}checked{% endif %}>
+                                <label for="kriya_{{ kriya.id }}" class="practice-label">{{ kriya.name }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    {% endif %}
+
+                    {# Mood after #}
+                    <fieldset>
+                        <legend class="mb-3 block text-sm font-bold rs-text-on-surface-variant">How do you feel <em>after</em> practice?</legend>
+                        <div class="flex flex-wrap gap-3">
+                            {% for val, label in mood_choices %}
+                            <label class="mood-btn {% if today_entry.mood_after == val %}selected{% endif %}">
+                                <input type="radio" name="mood_after" value="{{ val }}" class="sr-only" {% if today_entry.mood_after == val %}checked{% endif %}>
+                                {% if val == '5' %}&#128522;{% elif val == '4' %}&#128578;{% elif val == '3' %}&#128528;{% elif val == '2' %}&#128532;{% else %}&#128542;{% endif %}
+                                {{ label }}
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    {# Notes #}
+                    <div class="page-field">
+                        <label for="practice-notes">Reflections &amp; Notes</label>
+                        <textarea name="notes" id="practice-notes" rows="4"
+                                  placeholder="How was your practice today? Any insights, challenges, or gratitude...">{{ today_entry.notes|default:'' }}</textarea>
                     </div>
 
-                    <form method="POST" action="{% url 'log_practice' %}" class="p-8 space-y-8">
-                        {% csrf_token %}
-
-                        {# Duration #}
-                        <div>
-                            <label class="block text-sm font-bold mb-2" style="color:#534434;">Session Duration (minutes)</label>
-                            <input type="number" name="duration_minutes" min="0" max="480"
-                                   value="{{ today_entry.duration_minutes|default:'' }}"
-                                   placeholder="e.g. 30"
-                                   class="w-full px-4 py-3 rounded-lg border-none outline-none focus:ring-1 focus:ring-[#855300]"
-                                   style="background:#fdf2e7;color:#1f1b14;">
-                        </div>
-
-                        {# Mood before #}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">How do you feel <em>before</em> practice?</label>
-                            <div class="flex gap-3 flex-wrap">
-                                {% for val, label in mood_choices %}
-                                <label class="mood-btn px-4 py-2 rounded-lg text-sm {% if today_entry.mood_before == val %}selected{% endif %}">
-                                    <input type="radio" name="mood_before" value="{{ val }}" class="hidden" {% if today_entry.mood_before == val %}checked{% endif %}>
-                                    {% if val == '5' %}😊{% elif val == '4' %}🙂{% elif val == '3' %}😐{% elif val == '2' %}😔{% else %}😞{% endif %}
-                                    {{ label }}
-                                </label>
-                                {% endfor %}
-                            </div>
-                        </div>
-
-                        {# Poses #}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">Poses practiced</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-40 overflow-y-auto p-2 rounded-lg" style="background:#fdf2e7;">
-                                {% for pose in poses %}
-                                <div>
-                                    <input type="checkbox" name="poses" value="{{ pose.id }}" id="pose_{{ pose.id }}" class="practice-checkbox"
-                                           {% if today_entry and pose in today_entry.poses.all %}checked{% endif %}>
-                                    <label for="pose_{{ pose.id }}" class="practice-label" style="color:#534434;">{{ pose.name }}</label>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-
-                        {# Breathing #}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">Breathing techniques</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-32 overflow-y-auto p-2 rounded-lg" style="background:#fdf2e7;">
-                                {% for bt in breathing_techniques %}
-                                <div>
-                                    <input type="checkbox" name="breathing_techniques" value="{{ bt.id }}" id="bt_{{ bt.id }}" class="practice-checkbox"
-                                           {% if today_entry and bt in today_entry.breathing_techniques.all %}checked{% endif %}>
-                                    <label for="bt_{{ bt.id }}" class="practice-label" style="color:#534434;">{{ bt.name }}</label>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-
-                        {# Mudras #}
-                        {% if mudras %}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">Mudras</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-32 overflow-y-auto p-2 rounded-lg" style="background:#fdf2e7;">
-                                {% for mudra in mudras %}
-                                <div>
-                                    <input type="checkbox" name="mudras" value="{{ mudra.id }}" id="mudra_{{ mudra.id }}" class="practice-checkbox"
-                                           {% if today_entry and mudra in today_entry.mudras.all %}checked{% endif %}>
-                                    <label for="mudra_{{ mudra.id }}" class="practice-label" style="color:#534434;">{{ mudra.name }}</label>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        {# Meditations #}
-                        {% if meditations %}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">Meditations</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-32 overflow-y-auto p-2 rounded-lg" style="background:#fdf2e7;">
-                                {% for med in meditations %}
-                                <div>
-                                    <input type="checkbox" name="meditations" value="{{ med.id }}" id="med_{{ med.id }}" class="practice-checkbox"
-                                           {% if today_entry and med in today_entry.meditations.all %}checked{% endif %}>
-                                    <label for="med_{{ med.id }}" class="practice-label" style="color:#534434;">{{ med.title }}</label>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        {# Kriyas #}
-                        {% if kriyas %}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">Kriya Sessions</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-32 overflow-y-auto p-2 rounded-lg" style="background:#fdf2e7;">
-                                {% for kriya in kriyas %}
-                                <div>
-                                    <input type="checkbox" name="kriyas" value="{{ kriya.id }}" id="kriya_{{ kriya.id }}" class="practice-checkbox"
-                                           {% if today_entry and kriya in today_entry.kriyas.all %}checked{% endif %}>
-                                    <label for="kriya_{{ kriya.id }}" class="practice-label" style="color:#534434;">{{ kriya.name }}</label>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        {# Mood after #}
-                        <div>
-                            <label class="block text-sm font-bold mb-3" style="color:#534434;">How do you feel <em>after</em> practice?</label>
-                            <div class="flex gap-3 flex-wrap">
-                                {% for val, label in mood_choices %}
-                                <label class="mood-btn px-4 py-2 rounded-lg text-sm {% if today_entry.mood_after == val %}selected{% endif %}">
-                                    <input type="radio" name="mood_after" value="{{ val }}" class="hidden" {% if today_entry.mood_after == val %}checked{% endif %}>
-                                    {% if val == '5' %}😊{% elif val == '4' %}🙂{% elif val == '3' %}😐{% elif val == '2' %}😔{% else %}😞{% endif %}
-                                    {{ label }}
-                                </label>
-                                {% endfor %}
-                            </div>
-                        </div>
-
-                        {# Notes #}
-                        <div>
-                            <label class="block text-sm font-bold mb-2" style="color:#534434;">Reflections & Notes</label>
-                            <textarea name="notes" rows="4" placeholder="How was your practice today? Any insights, challenges, or gratitude..."
-                                      class="w-full px-4 py-3 rounded-lg border-none outline-none focus:ring-1 focus:ring-[#855300] resize-none"
-                                      style="background:#fdf2e7;color:#1f1b14;">{{ today_entry.notes|default:'' }}</textarea>
-                        </div>
-
-                        <button type="submit" class="rs-btn-primary w-full py-4 rounded-xl font-bold text-base">
-                            {% if today_entry %}Update Practice Log{% else %}Save Practice Log{% endif %}
-                        </button>
-                    </form>
-                </div>
+                    <button type="submit" class="rs-btn-primary w-full rounded-xl py-4 text-base font-bold text-white">
+                        {% if today_entry %}Update Practice Log{% else %}Save Practice Log{% endif %}
+                    </button>
+                </form>
             </div>
-
         </div>
+
     </div>
 </div>
 
 <script nonce="{{ request.csp_nonce }}">
 // Make mood buttons work as radio selectors visually
-document.querySelectorAll('.mood-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const name = this.querySelector('input').name;
-        document.querySelectorAll(`.mood-btn input[name="${name}"]`).forEach(inp => {
+document.querySelectorAll('.mood-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var name = this.querySelector('input').name;
+        document.querySelectorAll('.mood-btn input[name="' + name + '"]').forEach(function (inp) {
             inp.closest('.mood-btn').classList.remove('selected');
         });
         this.classList.add('selected');

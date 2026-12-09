@@ -4,161 +4,153 @@
 {% block title %}Booking Management — Yoga Kailaasa{% endblock %}
 
 {% block extra_css %}
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    body { font-family:'Manrope',sans-serif; background:#fff8f3; }
-    .rs-headline { font-family:'Noto Serif',serif; line-height:1.4; }
-    .status-badge { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .75rem; border-radius:999px; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-    .status-pending  { background:#fef3c7; color:#92400e; }
-    .status-confirmed { background:#d1fae5; color:#065f46; }
-    .status-cancelled { background:#fee2e2; color:#991b1b; }
-    .status-completed { background:#ede9fe; color:#4c1d95; }
-    .row-hover:hover { background:#fdf2e7; }
-    select.inline-status { border:none; background:transparent; font-size:.75rem; font-weight:700; cursor:pointer; outline:none; }
+    select.inline-status {
+        border: none;
+        background: transparent;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        outline: none;
+    }
+    select.inline-status:focus-visible {
+        outline: 2px solid var(--rs-primary);
+        outline-offset: 3px;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="teacher-page min-h-screen" style="background:#fff8f3;">
+<div class="page-shell page-section">
 
-    {# Top nav #}
-
-    <div class="pt-6 pb-20 px-6 md:px-10 max-w-7xl mx-auto">
-
-        {# Header #}
-        <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <p class="text-xs uppercase tracking-widest font-semibold mb-1" style="color:#867461;">Staff Portal</p>
-                <h1 class="rs-headline text-4xl font-bold" style="color:#855300;">Booking Management</h1>
-            </div>
-            <div class="flex gap-3">
-                <a href="{% url 'teacher_payments' %}"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold"
-                   style="background:#f1e7db;color:#855300;">
-                    <i class="fas fa-receipt"></i> Payment Verification
-                </a>
-                <a href="{% url 'booking' %}" target="_blank"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white"
-                   style="background:linear-gradient(135deg,#855300,#f59e0b);">
-                    <i class="fas fa-external-link-alt text-xs"></i> View Booking Page
-                </a>
-            </div>
+    {# Header #}
+    <div class="page-head">
+        <div>
+            <p class="page-eyebrow">Staff Portal</p>
+            <h1 class="page-title">Booking Management</h1>
+            <p class="page-lede">Review upcoming sessions, update booking status, and keep students informed.</p>
         </div>
-
-        {# Stats row #}
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-            <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                <p class="rs-headline text-3xl font-bold" style="color:#855300;">{{ stats.total }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#867461;">Total</p>
-            </div>
-            <div class="p-4 rounded-xl text-center" style="background:#fef3c7;">
-                <p class="rs-headline text-3xl font-bold" style="color:#92400e;">{{ stats.pending }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#92400e;">Pending</p>
-            </div>
-            <div class="p-4 rounded-xl text-center" style="background:#d1fae5;">
-                <p class="rs-headline text-3xl font-bold" style="color:#065f46;">{{ stats.confirmed }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#065f46;">Confirmed</p>
-            </div>
-            <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                <p class="rs-headline text-3xl font-bold" style="color:#855300;">{{ stats.today }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#867461;">Today</p>
-            </div>
-            <div class="p-4 rounded-xl text-center" style="background:#fdf2e7;">
-                <p class="rs-headline text-3xl font-bold" style="color:#855300;">{{ stats.upcoming }}</p>
-                <p class="text-xs uppercase tracking-widest mt-1" style="color:#867461;">Upcoming</p>
-            </div>
+        <div class="page-actions">
+            <a href="{% url 'teacher_payments' %}" class="rs-btn-secondary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors">
+                <i class="fas fa-receipt" aria-hidden="true"></i> Payment Verification
+            </a>
+            <a href="{% url 'booking' %}" target="_blank" rel="noopener noreferrer" class="rs-btn-primary inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-lg">
+                <i class="fas fa-external-link-alt text-xs" aria-hidden="true"></i> View Booking Page
+            </a>
         </div>
-
-        {# Filters #}
-        <form method="GET" action="{% url 'teacher_dashboard' %}"
-              class="flex flex-wrap gap-3 mb-6 p-4 rounded-xl" style="background:#fdf2e7;">
-            <div class="flex-1 min-w-[180px] relative">
-                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color:#867461;"></i>
-                <input type="search" name="q" value="{{ search }}" placeholder="Search name, email, phone..."
-                       class="w-full pl-8 pr-3 py-2 rounded-lg border-none outline-none text-sm"
-                       style="background:#ffffff;color:#1f1b14;">
-            </div>
-            <select name="status" class="px-3 py-2 rounded-lg border-none outline-none text-sm" style="background:#f1e7db;color:#534434;">
-                <option value="">All Statuses</option>
-                {% for val, label in status_choices %}
-                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <input type="date" name="date" value="{{ date_filter }}"
-                   class="px-3 py-2 rounded-lg border-none outline-none text-sm" style="background:#f1e7db;color:#534434;">
-            <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold text-white" style="background:#855300;">Filter</button>
-            {% if search or status_filter or date_filter %}
-            <a href="{% url 'teacher_dashboard' %}" class="px-5 py-2 rounded-lg text-sm font-semibold" style="background:#ebe1d6;color:#534434;">Clear</a>
-            {% endif %}
-        </form>
-
-        {# Bookings table #}
-        <div class="rounded-2xl overflow-hidden" style="background:#ffffff;box-shadow:0 4px 24px rgba(133,83,0,0.06);">
-            {% if bookings %}
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead>
-                        <tr style="background:#f1e7db;color:#534434;">
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">#</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Student</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Date & Time</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Contact</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Status</th>
-                            <th class="text-left px-5 py-3 text-xs uppercase tracking-widest font-semibold">Booked</th>
-                            <th class="px-5 py-3"></th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y" style="divide-color:rgba(216,195,173,0.2);">
-                        {% for booking in bookings %}
-                        <tr class="row-hover transition-colors" id="row-{{ booking.id }}">
-                            <td class="px-5 py-4 font-mono text-xs" style="color:#867461;">#{{ booking.id }}</td>
-                            <td class="px-5 py-4">
-                                <p class="font-semibold" style="color:#1f1b14;">{{ booking.full_name }}</p>
-                                {% if booking.user %}
-                                <p class="text-xs" style="color:#867461;">@{{ booking.user.username }}</p>
-                                {% endif %}
-                            </td>
-                            <td class="px-5 py-4">
-                                <p class="font-semibold" style="color:#1f1b14;">{{ booking.preferred_date|date:"M j, Y" }}</p>
-                                <p class="text-xs" style="color:#867461;">{{ booking.preferred_time }}</p>
-                            </td>
-                            <td class="px-5 py-4">
-                                <p style="color:#534434;">{{ booking.email }}</p>
-                                {% if booking.phone_number %}
-                                <p class="text-xs" style="color:#867461;">{{ booking.phone_number }}</p>
-                                {% endif %}
-                            </td>
-                            <td class="px-5 py-4">
-                                {# Inline status selector #}
-                                <select class="inline-status status-badge status-{{ booking.status }}"
-                                        data-booking-id="{{ booking.id }}">
-                                    {% for val, label in status_choices %}
-                                    <option value="{{ val }}" {% if booking.status == val %}selected{% endif %}>{{ label }}</option>
-                                    {% endfor %}
-                                </select>
-                            </td>
-                            <td class="px-5 py-4 text-xs" style="color:#867461;">{{ booking.booked_at|date:"M j" }}</td>
-                            <td class="px-5 py-4">
-                                <a href="{% url 'teacher_booking_detail' booking.id %}"
-                                   class="text-xs font-semibold hover:underline" style="color:#855300;">
-                                    View →
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="text-center py-16">
-                <i class="fas fa-calendar-times text-5xl mb-4" style="color:#d8c3ad;"></i>
-                <p class="rs-headline text-xl mb-2" style="color:#855300;">No bookings found</p>
-                <p class="text-sm" style="color:#534434;">Try adjusting your filters.</p>
-            </div>
-            {% endif %}
-        </div>
-
     </div>
+
+    {# Stats row #}
+    <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-5">
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-4 text-center">
+            <p class="font-serif text-3xl font-bold rs-text-primary">{{ stats.total }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Total</p>
+        </div>
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#fef3c7] p-4 text-center">
+            <p class="font-serif text-3xl font-bold text-[#92400e]">{{ stats.pending }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest text-[#92400e]">Pending</p>
+        </div>
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#d1fae5] p-4 text-center">
+            <p class="font-serif text-3xl font-bold text-[#065f46]">{{ stats.confirmed }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest text-[#065f46]">Confirmed</p>
+        </div>
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-4 text-center">
+            <p class="font-serif text-3xl font-bold rs-text-primary">{{ stats.today }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Today</p>
+        </div>
+        <div class="rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-4 text-center">
+            <p class="font-serif text-3xl font-bold rs-text-primary">{{ stats.upcoming }}</p>
+            <p class="mt-1 text-xs font-semibold uppercase tracking-widest rs-text-outline">Upcoming</p>
+        </div>
+    </div>
+
+    {# Filters #}
+    <form method="GET" action="{% url 'teacher_dashboard' %}" class="mb-6 flex flex-wrap gap-3 rounded-xl border border-[#d8c3ad]/50 bg-[#fdf2e7] p-4">
+        <div class="relative min-w-[180px] flex-1">
+            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-xs rs-text-outline" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ search }}" placeholder="Search name, email, phone..."
+                   class="w-full rounded-lg border border-[#d8c3ad]/60 bg-white py-2 pl-8 pr-3 text-sm rs-text-on-surface outline-none focus:border-[#855300]">
+        </div>
+        <select name="status" class="rs-select px-3 py-2 text-sm" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="date" value="{{ date_filter }}" aria-label="Filter by date"
+               class="rs-input-field w-auto px-3 py-2 text-sm">
+        <button type="submit" class="rs-btn-primary rounded-lg px-5 py-2 text-sm font-semibold text-white">Filter</button>
+        {% if search or status_filter or date_filter %}
+        <a href="{% url 'teacher_dashboard' %}" class="inline-flex items-center rounded-lg bg-[#ebe1d6] px-5 py-2 text-sm font-semibold rs-text-on-surface-variant transition-colors hover:bg-[#e2d8cd]">Clear</a>
+        {% endif %}
+    </form>
+
+    {# Bookings table #}
+    <div class="page-card">
+        {% if bookings %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-[#f1e7db] rs-text-on-surface-variant">
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">#</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Student</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Date &amp; Time</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Contact</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Status</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-widest">Booked</th>
+                        <th class="px-5 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#d8c3ad]/20">
+                    {% for booking in bookings %}
+                    <tr class="transition-colors hover:bg-[#fdf2e7]" id="row-{{ booking.id }}">
+                        <td class="px-5 py-4 font-mono text-xs rs-text-outline">#{{ booking.id }}</td>
+                        <td class="px-5 py-4">
+                            <p class="font-semibold rs-text-on-surface">{{ booking.full_name }}</p>
+                            {% if booking.user %}
+                            <p class="text-xs rs-text-outline">@{{ booking.user.username }}</p>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-4">
+                            <p class="font-semibold rs-text-on-surface">{{ booking.preferred_date|date:"M j, Y" }}</p>
+                            <p class="text-xs rs-text-outline">{{ booking.preferred_time }}</p>
+                        </td>
+                        <td class="px-5 py-4">
+                            <p class="rs-text-on-surface-variant">{{ booking.email }}</p>
+                            {% if booking.phone_number %}
+                            <p class="text-xs rs-text-outline">{{ booking.phone_number }}</p>
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-4">
+                            {# Inline status selector — listener attached in the nonce script below #}
+                            <select class="inline-status status-badge status-{{ booking.status }}"
+                                    data-booking-id="{{ booking.id }}"
+                                    aria-label="Update status for booking #{{ booking.id }}">
+                                {% for val, label in status_choices %}
+                                <option value="{{ val }}" {% if booking.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="px-5 py-4 text-xs rs-text-outline">{{ booking.booked_at|date:"M j" }}</td>
+                        <td class="px-5 py-4">
+                            <a href="{% url 'teacher_booking_detail' booking.id %}" class="text-xs font-semibold rs-text-primary hover:underline underline-offset-4">
+                                View &rarr;
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="page-empty m-4">
+            <i class="fas fa-calendar-times" aria-hidden="true"></i>
+            <h3>No bookings found</h3>
+            <p>Try adjusting your filters.</p>
+        </div>
+        {% endif %}
+    </div>
+
 </div>
 
 <script nonce="{{ request.csp_nonce }}">
