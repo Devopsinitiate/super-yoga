@@ -356,6 +356,13 @@
 @media (min-width: 640px) { .page-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .page-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* Compact variant — denser headers, sections and forms for content-heavy pages */
+.page-compact.page-section { padding-block: clamp(1.6rem, 3.2vw, 2.6rem); }
+.page-compact .page-title { font-size: clamp(1.8rem, 3.6vw, 2.7rem); margin: 0.4rem 0 0.6rem; }
+.page-compact .page-head { margin-bottom: clamp(1rem, 2vw, 1.5rem); }
+.page-compact .page-actions { margin-top: 0.9rem; }
+.page-compact .page-form { gap: 0.8rem; padding: clamp(1rem, 2.4vw, 1.4rem); }
+
 .page-card {
   display: flex;
   flex-direction: column;

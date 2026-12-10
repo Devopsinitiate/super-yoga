@@ -22,11 +22,11 @@
     .tag-checkbox:focus-visible + .tag-label { outline: 2px solid var(--rs-primary); outline-offset: 2px; }
     .editor-field input[type="file"] { padding: 0.5rem; }
 
-    /* Make CKEditor editor area taller */
-    .ck-editor__editable { min-height: 380px !important; }
+    /* Make CKEditor editor area compact */
+    .ck-editor__editable { min-height: 240px !important; }
     .ck.ck-editor { border-radius: 0.5rem; overflow: hidden; }
-    .ck.ck-editor__editable_inline { min-height: 380px !important; padding: 1rem 1.5rem !important; }
-    .ck.ck-editor__editable:not(.ck-editor__nested-editable) { min-height: 380px !important; }
+    .ck.ck-editor__editable_inline { min-height: 240px !important; padding: 0.85rem 1.2rem !important; }
+    .ck.ck-editor__editable:not(.ck-editor__nested-editable) { min-height: 240px !important; }
 
     /* Force full width — CKEditor 5 defaults to inline-block */
     .django-ckeditor-widget,
@@ -43,10 +43,10 @@
 {% endblock %}
 
 {% block content %}
-<div class="page-shell page-section">
+<div class="page-shell page-section page-compact">
     <div class="mx-auto max-w-4xl">
 
-        <header class="mb-8">
+        <header class="mb-5">
             <p class="page-eyebrow">
                 {% if action == 'edit' %}Editing{% else %}New Post{% endif %}
             </p>
@@ -56,7 +56,7 @@
             {% endif %}
         </header>
 
-        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+        <form method="POST" enctype="multipart/form-data" class="space-y-4">
             {% csrf_token %}
 
             {% if form.non_field_errors %}
@@ -76,7 +76,7 @@
             {# Excerpt #}
             <div class="page-field editor-field">
                 <label for="blog-excerpt">Excerpt <span class="normal-case font-normal">(optional &mdash; shown in listing)</span></label>
-                <textarea id="blog-excerpt" name="excerpt" rows="3" placeholder="A short summary of your post...">{{ form.excerpt.value|default:'' }}</textarea>
+                <textarea id="blog-excerpt" name="excerpt" rows="2" placeholder="A short summary of your post...">{{ form.excerpt.value|default:'' }}</textarea>
             </div>
 
             {# Content — CKEditor renders via the form widget #}
@@ -88,7 +88,7 @@
                 {% if form.content.errors %}<p class="mt-1 text-xs rs-text-error">{{ form.content.errors.0 }}</p>{% endif %}
             </div>
 
-            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {# Category #}
                 <div class="page-field editor-field">
                     <label for="blog-category">Category</label>

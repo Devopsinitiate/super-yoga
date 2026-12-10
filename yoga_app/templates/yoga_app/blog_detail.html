@@ -15,13 +15,6 @@
 <style>
     body { font-family: 'Manrope', sans-serif; }
     .rs-body { font-family: 'Manrope', sans-serif; }
-    .rs-primary-bg { background-color: #855300; }
-    .rs-primary-container-bg { background-color: #f59e0b; }
-    .rs-secondary-fixed { background-color: #ffdbce; }
-    .rs-on-secondary-fixed { color: #370e00; }
-    .rs-tertiary-container { background-color: #f79a6c; }
-    .rs-primary-fixed-dim { color: #ffb95f; }
-    .rs-primary-fixed-dim-bg { background-color: #ffb95f; }
     
     .rs-related-card:hover .rs-related-image {
         transform: scale(1.05);
@@ -30,46 +23,36 @@
         transition: transform 0.7s ease;
     }
     
-    .rs-input {
-        background-color: #fdf2e7;
-        border: none;
-        transition: all 0.3s ease;
-    }
-    .rs-input:focus {
-        outline: none;
-        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5);
-    }
-    
     /* CKEditor content styling */
     .rs-blog-content h1, .rs-blog-content h2, .rs-blog-content h3 {
         font-family: 'Noto Serif', serif;
         color: #1f1b14;
-        margin-top: 2rem;
-        margin-bottom: 1rem;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
     }
-    .rs-blog-content h1 { font-size: 2rem; }
-    .rs-blog-content h2 { font-size: 1.5rem; }
-    .rs-blog-content h3 { font-size: 1.25rem; }
+    .rs-blog-content h1 { font-size: 1.75rem; }
+    .rs-blog-content h2 { font-size: 1.35rem; }
+    .rs-blog-content h3 { font-size: 1.15rem; }
     .rs-blog-content p {
-        margin-bottom: 1.25rem;
-        line-height: 1.8;
+        margin-bottom: 1rem;
+        line-height: 1.7;
         color: #534434;
-        font-size: 1.125rem;
+        font-size: 1rem;
     }
     .rs-blog-content ul, .rs-blog-content ol {
         margin-left: 1.5rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1rem;
     }
     .rs-blog-content img {
         border-radius: 0.75rem;
-        margin: 1.5rem 0;
+        margin: 1rem 0;
         max-width: 100%;
         height: auto;
     }
     .rs-blog-content blockquote {
         border-left: 3px solid #855300;
         padding-left: 1rem;
-        margin: 1.5rem 0;
+        margin: 1rem 0;
         font-style: italic;
         color: #534434;
     }
@@ -83,21 +66,13 @@
     
     /* Drop cap for first paragraph */
     .rs-drop-cap::first-letter {
-        font-size: 3rem;
+        font-size: 2.5rem;
         font-weight: bold;
         float: left;
-        margin-right: 0.5rem;
+        margin-right: 0.4rem;
         line-height: 1;
         color: #855300;
         font-family: 'Noto Serif', serif;
-    }
-    
-    /* Line clamp utility */
-    .line-clamp-3 {
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
     }
     
     /* Like button */
@@ -125,33 +100,33 @@
 <div class="blog-detail-page rs-surface min-h-screen selection:bg-[#f59e0b]/30">
     {# Top Navigation Bar #}
 
-    <div class="pt-6 pb-20">
+    <div class="pt-4 pb-12">
         {# Back to Blog #}
-        <div class="max-w-6xl mx-auto px-6 mb-8">
+        <div class="max-w-6xl mx-auto px-6 mb-5">
             <a href="{% url 'blog_list' %}" class="inline-flex items-center gap-2 rs-secondary font-medium group transition-all duration-300">
                 <i class="fas fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
                 <span class="text-sm uppercase tracking-widest">Back to Journal</span>
             </a>
         </div>
         {# Hero Section #}
-        <header class="mb-16">
+        <header class="mb-8">
             <div class="max-w-6xl mx-auto px-6">
-                <div class="max-w-3xl mx-auto text-center mb-12">
+                <div class="max-w-3xl mx-auto text-center mb-6">
                     {% if post.category %}
-                    <span class="font-label uppercase tracking-[0.2em] rs-secondary text-xs font-semibold mb-4 block">{{ post.category.name }}</span>
+                    <span class="font-label uppercase tracking-[0.2em] rs-secondary text-xs font-semibold mb-3 block">{{ post.category.name }}</span>
                     {% endif %}
-                    <h1 class="text-4xl md:text-6xl rs-headline leading-tight rs-on-surface mb-6">{{ post.title }}</h1>
+                    <h1 class="text-3xl md:text-5xl rs-headline leading-tight rs-on-surface mb-3">{{ post.title }}</h1>
                     {% if post.excerpt %}
-                    <p class="text-lg rs-on-surface-variant font-body leading-relaxed italic">{{ post.excerpt|plain_text|truncatechars:200 }}</p>
+                    <p class="text-base rs-on-surface-variant font-body leading-relaxed italic">{{ post.excerpt|plain_text|truncatechars:200 }}</p>
                     {% endif %}
                 </div>
                 {% if post.featured_image %}
-                <div class="aspect-[16/9] w-full rounded-xl overflow-hidden rs-surface-container-low relative">
+                <div class="aspect-[16/9] md:aspect-[21/9] w-full rounded-xl overflow-hidden rs-surface-container-low relative">
                     <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                 </div>
                 {% else %}
-                <div class="aspect-[16/9] w-full rounded-xl overflow-hidden rs-surface-container-low relative flex items-center justify-center">
+                <div class="aspect-[16/9] md:aspect-[21/9] w-full rounded-xl overflow-hidden rs-surface-container-low relative flex items-center justify-center">
                     <i class="fas fa-newspaper text-8xl text-[#855300]/10"></i>
                 </div>
                 {% endif %}
@@ -160,14 +135,14 @@
 
         {# Article Content #}
         <article class="max-w-3xl mx-auto px-6">
-            <div class="flex items-center justify-between mb-12 py-6 border-y border-[#d8c3ad]/10">
-                <div class="flex items-center gap-4">
+            <div class="flex items-center justify-between mb-8 py-4 border-y border-[#d8c3ad]/10">
+                <div class="flex items-center gap-3">
                     {% if post.author.profile.profile_picture %}
-                    <div class="w-12 h-12 rounded-full overflow-hidden rs-surface-container-high">
+                    <div class="w-10 h-10 rounded-full overflow-hidden rs-surface-container-high">
                         <img src="{{ post.author.profile.profile_picture.url }}" alt="{{ post.author.username }}" class="w-full h-full object-cover">
                     </div>
                     {% else %}
-                    <div class="w-12 h-12 rounded-full overflow-hidden rs-surface-container-high flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-full overflow-hidden rs-surface-container-high flex items-center justify-center">
                         <i class="fas fa-user rs-primary"></i>
                     </div>
                     {% endif %}
@@ -193,7 +168,7 @@
 
             {# Tags #}
             {% if post.tags.all %}
-            <div class="mt-12 flex flex-wrap gap-2">
+            <div class="mt-8 flex flex-wrap gap-2">
                 {% for tag in post.tags.all %}
                 <a href="{% url 'blog_list' %}?tag_slug={{ tag.slug }}" class="inline-block rs-surface-container-high rs-on-surface-variant text-xs px-3 py-1 rounded-full hover:rs-primary hover:text-white transition duration-200">
                     <i class="fas fa-tag mr-1"></i> {{ tag.name }}
@@ -203,16 +178,16 @@
             {% endif %}
 
             {# Like & Interaction #}
-            <div class="mt-20 flex flex-col items-center gap-6">
+            <div class="mt-10 flex flex-col items-center gap-4">
                 {% if user.is_authenticated %}
                 <button id="likeButton" data-post-slug="{{ post.slug }}"
-                        class="rs-like-btn group flex items-center gap-3 px-8 py-4 rs-surface-container-high rs-on-surface-variant hover:rs-primary-container hover:rs-on-primary-container transition-all duration-500 rounded-full shadow-sm {% if is_liked_by_user %}liked{% endif %}">
+                        class="rs-like-btn group flex items-center gap-3 px-7 py-3 rs-surface-container-high rs-on-surface-variant hover:rs-primary-container hover:rs-on-primary-container transition-all duration-500 rounded-full shadow-sm {% if is_liked_by_user %}liked{% endif %}">
                     <i class="fas fa-heart transition-transform {% if is_liked_by_user %}rs-primary{% endif %}"></i>
                     <span class="font-label font-semibold tracking-wide">Graceful Appreciation</span>
                     <span id="likesCount" class="text-sm">({{ likes_count }})</span>
                 </button>
                 {% else %}
-                <div class="rs-surface-container-high px-8 py-4 rounded-full shadow-sm rs-on-surface-variant cursor-not-allowed">
+                <div class="rs-surface-container-high px-7 py-3 rounded-full shadow-sm rs-on-surface-variant cursor-not-allowed">
                     <i class="fas fa-heart mr-2"></i>
                     <span id="likesCount">{{ likes_count }}</span> Likes
                 </div>
@@ -226,18 +201,18 @@
 
         {# Related Articles Grid #}
         {% if related_posts %}
-        <section class="mt-32 pt-20 rs-surface-container-low">
+        <section class="mt-14 pt-10 rs-surface-container-low">
             <div class="max-w-6xl mx-auto px-6">
-                <div class="flex justify-between items-end mb-12">
-                    <h2 class="text-3xl rs-headline rs-on-surface">Further Reflections</h2>
+                <div class="flex justify-between items-end mb-6">
+                    <h2 class="text-2xl rs-headline rs-on-surface">Further Reflections</h2>
                     <a href="{% url 'blog_list' %}" class="text-sm font-label uppercase tracking-widest rs-secondary hover:rs-primary transition-colors flex items-center gap-2">
                         View Journal <i class="fas fa-arrow-right text-sm"></i>
                     </a>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     {% for r_post in related_posts|slice:":3" %}
                     <a href="{% url 'blog_detail' r_post.slug %}" class="group cursor-pointer rs-related-card">
-                        <div class="aspect-[4/5] rounded-xl overflow-hidden mb-6 rs-surface-container-high relative">
+                        <div class="aspect-[4/3] rounded-xl overflow-hidden mb-3 rs-surface-container-high relative">
                             {% if r_post.featured_image %}
                             <img src="{{ r_post.featured_image.url }}" alt="{{ r_post.title }}" class="w-full h-full object-cover rs-related-image">
                             {% else %}
@@ -247,9 +222,9 @@
                             {% endif %}
                         </div>
                         {% if r_post.category %}
-                        <span class="text-xs font-label uppercase tracking-widest rs-secondary mb-2 block">{{ r_post.category.name }}</span>
+                        <span class="text-xs font-label uppercase tracking-widest rs-secondary mb-1.5 block">{{ r_post.category.name }}</span>
                         {% endif %}
-                        <h3 class="text-xl rs-headline rs-on-surface group-hover:rs-primary transition-colors">{{ r_post.title }}</h3>
+                        <h3 class="text-lg rs-headline rs-on-surface group-hover:rs-primary transition-colors">{{ r_post.title }}</h3>
                     </a>
                     {% endfor %}
                 </div>
@@ -258,13 +233,13 @@
         {% endif %}
 
         {# Comments Section #}
-        <section class="max-w-screen-md mx-auto px-6 mt-32">
-            <h2 class="text-2xl rs-headline rs-on-surface mb-10 text-center">Community Resonance</h2>
+        <section class="max-w-screen-md mx-auto px-6 mt-14">
+            <h2 class="text-2xl rs-headline rs-on-surface mb-6 text-center">Community Resonance</h2>
             
             {% if comments %}
-            <div class="space-y-12">
+            <div class="space-y-6">
                 {% for comment in comments %}
-                <div class="flex gap-6 items-start">
+                <div class="flex gap-5 items-start">
                     {% if comment.user.profile.profile_picture %}
                     <div class="w-10 h-10 rounded-full rs-surface-container-highest shrink-0 overflow-hidden">
                         <img src="{{ comment.user.profile.profile_picture.url }}" alt="{{ comment.user.username }}" class="w-full h-full object-cover">
@@ -274,7 +249,7 @@
                         {{ comment.user.username|slice:":2"|upper }}
                     </div>
                     {% endif %}
-                    <div class="flex-1 border-b border-[#d8c3ad]/10 pb-8">
+                    <div class="flex-1 border-b border-[#d8c3ad]/10 pb-5">
                         <div class="flex justify-between items-center mb-2">
                             <span class="font-semibold rs-on-surface">{{ comment.user.username }}</span>
                             <span class="text-xs rs-on-surface-variant">{{ comment.created_at|timesince }} ago</span>
@@ -285,37 +260,37 @@
                 {% endfor %}
             </div>
             {% else %}
-            <p class="text-center rs-on-surface-variant mb-12">No comments yet. Be the first to share your thoughts!</p>
+            <p class="text-center rs-on-surface-variant mb-8">No comments yet. Be the first to share your thoughts!</p>
             {% endif %}
 
             {# Comment Input #}
             {% if user.is_authenticated %}
-            <div class="mt-16 rs-surface-container-low p-8 rounded-xl">
-                <label class="block text-sm font-label uppercase tracking-widest rs-on-surface mb-4">Share your resonance</label>
-                <form method="post" action="{% url 'add_blog_comment' post.slug %}" class="space-y-4">
+            <div class="mt-8 rs-surface-container-low p-5 rounded-xl">
+                <label class="block text-sm font-label uppercase tracking-widest rs-on-surface mb-3">Share your resonance</label>
+                <form method="post" action="{% url 'add_blog_comment' post.slug %}" class="space-y-3">
                     {% csrf_token %}
                     <textarea name="content" id="id_content" 
                               class="w-full rs-surface border-none focus:ring-1 focus:ring-[#ffb95f] rounded-lg p-4 rs-on-surface-variant font-body placeholder:text-[#d8c3ad]/50"
-                              placeholder="Let your thoughts flow..." rows="4" required></textarea>
+                              placeholder="Let your thoughts flow..." rows="3" required></textarea>
                     {% if comment_form.content.errors %}
                     <p class="text-red-500 text-xs">{{ comment_form.content.errors }}</p>
                     {% endif %}
-                    <div class="mt-6 flex justify-end">
-                        <button type="submit" class="rs-btn-primary px-10 py-3 rounded-lg font-label font-semibold tracking-wide shadow-lg shadow-[#855300]/20 hover:scale-[1.02] transition-transform">
+                    <div class="mt-4 flex justify-end">
+                        <button type="submit" class="rs-btn-primary px-8 py-3 rounded-lg font-label font-semibold tracking-wide shadow-lg shadow-[#855300]/20 hover:scale-[1.02] transition-transform">
                             Post Reflection
                         </button>
                     </div>
                 </form>
             </div>
             {% else %}
-            <div class="mt-16 rs-surface-container-low p-8 rounded-xl text-center">
-                <p class="rs-on-surface-variant mb-4">Please <a href="{% url 'login' %}" class="rs-primary hover:underline">log in</a> to leave a comment.</p>
+            <div class="mt-8 rs-surface-container-low p-5 rounded-xl text-center">
+                <p class="rs-on-surface-variant mb-0">Please <a href="{% url 'login' %}" class="rs-primary hover:underline">log in</a> to leave a comment.</p>
             </div>
             {% endif %}
         </section>
 
         {# Back to Blog Button #}
-        <div class="text-center mt-16">
+        <div class="text-center mt-10">
             <a href="{% url 'blog_list' %}" class="inline-flex items-center rs-btn-secondary px-8 py-4 rounded-lg font-semibold">
                 <i class="fas fa-arrow-left mr-2"></i> Back to Journal
             </a>
