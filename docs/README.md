@@ -1,7 +1,13 @@
 # Documentation Index
 
+> **New to the project?** Start with [`../ONBOARDING.md`](../ONBOARDING.md) and
+> the modules in [`onboarding/`](onboarding/README.md), then come back here for
+> deep references.
+
 | Document | Purpose |
 |---|---|
+| [`../ONBOARDING.md`](../ONBOARDING.md) | New-developer entry point: setup, code map, workflows, domain flows, first tasks, troubleshooting, checklists |
+| [`onboarding/`](onboarding/README.md) | Onboarding modules and pre-flight checklists |
 | [`../README.md`](../README.md) | Project landing page, quick start, feature overview |
 | [`../Project_Documentation.md`](../Project_Documentation.md) | Complete technical reference: architecture, models, routes, services, tasks, security, testing, deployment |
 | [`booking_phase1_deployment.md`](booking_phase1_deployment.md) | Production runbook for consultant bookings, Paystack, Gmail SMTP, private proof storage, scheduled tasks, smoke tests, and rollback |

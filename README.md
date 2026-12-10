@@ -7,6 +7,10 @@ consultant bookings, and community engagement.
 >
 > **Baseline:** 459 tests passing · 84.17% coverage · 44 migrations
 
+> **New to the project?** Start with [`ONBOARDING.md`](ONBOARDING.md). It takes
+> you from a fresh clone to a safe first contribution without reading the full
+> technical reference first.
+
 ## Features
 
 - **Course platform** — structured video lessons, progress tracking, and PDF
@@ -142,6 +146,7 @@ Coverage threshold: 70% (enforced in CI). Current baseline: 459 tests,
 
 | Document | Purpose |
 |---|---|
+| [`ONBOARDING.md`](ONBOARDING.md) | New-developer path: setup, code map, workflows, domain flows, first tasks, troubleshooting, checklists |
 | [`docs/README.md`](docs/README.md) | Documentation index and most-used commands |
 | [`Project_Documentation.md`](Project_Documentation.md) | Complete technical reference: models, routes, services, tasks, security, testing, deployment |
 | [`docs/booking_phase1_deployment.md`](docs/booking_phase1_deployment.md) | Production runbook for bookings, Paystack, Gmail SMTP, private storage, scheduled tasks, smoke tests, rollback |
